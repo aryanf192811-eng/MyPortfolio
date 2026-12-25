@@ -52,8 +52,8 @@ const speculation = { prefetch: [{ where: { href_matches: '/*' }, eagerness: 'mo
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="en_IN" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for AI assistants" />
     <link rel="preload" href={gabarito} as="font" type="font/woff2" crossorigin />
@@ -64,7 +64,7 @@ const speculation = { prefetch: [{ where: { href_matches: '/*' }, eagerness: 'mo
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
-      <a class="brand" href="/" aria-label="Ganpati Kumar, home">Ganpati Kumar</a>
+      <a class="brand" href="/" aria-label="Ganpati Kumar, home"><img src="/logo.webp" alt="Portrait of Ganpati Kumar" width="40" height="40" />Ganpati Kumar</a>
       <nav aria-label="Main" class="wide">
         {nav.map(([label, href]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
       </nav>
