@@ -1,0 +1,43 @@
+<div class="demo" id="sms">
+  <fieldset>
+    <legend>Pick what the tourist does</legend>
+    <div class="row">
+      <button type="button" data-m="sos" aria-pressed="true">Press SOS with no data</button>
+      <button type="button" data-m="safe" aria-pressed="false">Text SAFE by hand</button>
+      <button type="button" data-m="chat" aria-pressed="false">Text “just checking in”</button>
+    </div>
+  </fieldset>
+  <label for="sms-body">The text message, which you can edit</label>
+  <textarea id="sms-body" rows="4" spellcheck="false"></textarea>
+  <output class="verdict" aria-live="polite"></output>
+  <dl class="got"></dl>
+</div>
+<style>
+  textarea { width: 100%; border: 2px solid var(--ink); padding: 0.8rem; font: 0.95rem/1.5 var(--mono); border-radius: 10px; resize: vertical; word-break: break-all; }
+  .got { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem 1.5rem; }
+  .got :global(dt) { font-size: 0.9rem; } .got :global(dd) { font-weight: 700; }
+</style>
+<script>
+  // The same two patterns the Aaraksha server runs on every inbound text.
+  const SOS = /AARAKSHA_SOS\|ID:([a-f0-9-]{36})\|LAT:(-?\d+\.?\d*)\|LNG:(-?\d+\.?\d*)\|CAT:([A-Z]+)\|BATT:(\d+)\|TIME:(\d+)/
+  const SAFE = /^\s*(?:i'?m\s+)?(SAFE|OK|OKAY|CHECKIN|CHECK-IN)\b/i
+  const root = document.querySelector('#sms')!, ta = root.querySelector('textarea')!, out = root.querySelector<HTMLElement>('.verdict')!, got = root.querySelector('dl')!
+  const text: Record<string, () => string> = {
+    sos: () => `AARAKSHA_SOS|ID:3f2b8c1e-5d47-4a90-9c11-7e60b1d2a4f8|LAT:27.5861|LNG:91.8594|CAT:TRAPPED|BATT:14|TIME:${Math.floor(Date.now() / 1000)}`,
+    safe: () => 'safe', chat: () => 'just checking in, all is well',
+  }
+  const say = (ok: string, b: string, t: string) => { out.dataset.ok = ok; out.replaceChildren(Object.assign(document.createElement('b'), { textContent: b }), t) }
+  const read = () => {
+    got.replaceChildren()
+    const m = ta.value.match(SOS)
+    if (SAFE.test(ta.value)) return say('true', 'Checked in.', 'You’re marked safe. Any active Dead Man’s Switch has been reset.')
+    if (!m) return say('false', 'No false comfort.', 'Aaraksha couldn’t understand that message. Text SAFE to check in, or use the app’s SOS button for emergencies.')
+    say('true', 'SOS received.', 'Emergency contacts and government rescue teams are being notified. No internet was used by the phone.')
+    const rows = [['Latitude', m[2]], ['Longitude', m[3]], ['Emergency', m[4].toLowerCase()], ['Battery', `${m[5]}%`], ['Sent at', new Date(+m[6] * 1000).toLocaleTimeString('en-IN')]]
+    for (const [k, v] of rows) { const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); got.append(d) }
+  }
+  root.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b, _, all) => b.addEventListener('click', () => {
+    all.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); ta.value = text[b.dataset.m!](); read()
+  }))
+  ta.addEventListener('input', read); ta.value = text.sos(); read()
+</script>

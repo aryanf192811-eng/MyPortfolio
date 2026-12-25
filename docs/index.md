@@ -1,3 +1,5 @@
+> **Out of date.** These pages describe the old React version of the site, up to commit `c45669c`. The current site is built with Astro; see the [README](../README.md).
+
 # Aryan Portfolio — Documentation Index
 
 > **Reverse-Engineering Course** · Generated from actual source code · v1.0

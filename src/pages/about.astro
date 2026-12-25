@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets'
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import photo from '../assets/ganpati.jpg'
+import { AGENCY, GITHUB, LINKEDIN, EMAIL } from '../data/site'
+const crumbs: [string, string][] = [['About', '/about/']]
+const facts: [string, string][] = [
+  ['Name', 'Ganpati Kumar'], ['Known for', 'Backend engineering, founding Groww-It, AI search work for Soundrich Hearing'], ['Lives in', 'Vadodara, Gujarat, India'],
+  ['Company', 'Groww-It (co-founders Naresh Suthar and Sudhanshu Ranjan)'], ['Client role', 'Web developer and SEO strategist, Soundrich Hearing, since March 2026'],
+  ['Education', 'B.Tech, computer science and engineering, Parul University, 2025 to 2029'], ['Certificates', 'RHCSA; AWS Academy Cloud Foundations; Certiport JavaScript; Certiport HTML and CSS'],
+  ['Hackathons', 'Odoo Hackathon 2026, top 50 of 857 teams'], ['Main tools', 'PostgreSQL, Node.js, TypeScript, Python with FastAPI, C++'],
+]
+---
+<Layout title="About Ganpati Kumar, Founder of Groww-It" description="Ganpati Kumar is a backend engineer in Vadodara, founder of Groww-It, and SEO strategist for Soundrich Hearing. Facts, story and links in one place." crumbs={crumbs} type="ProfilePage">
+  <Hero crumbs={crumbs} h1="Ganpati Kumar is a backend engineer and a founder of Groww-It"><p class="lede">Most students pick one: write code, or talk to customers. I do both, because each makes me better at the other.</p><div class="row"><a class="btn" href="/work/">See my work</a><a class="btn line" href="/resume/">Get my résumé</a></div><Scene slot="object" name="desk" ratio="1 / 0.8" alt="Ganpati, drawn in 3D, at a desk by a window with an orange mug" eager /></Hero>
+  <section class="band"><div class="in chapter">
+    <div><Image src={photo} alt="Ganpati Kumar" width={280} widths={[280, 480]} sizes="280px" quality={75} /></div>
+    <div class="body"><h2>The short version</h2><p class="answer">Ganpati Kumar is a backend engineer based in Vadodara, Gujarat, a founder of the engineering studio Groww-It, and the web developer and SEO strategist for Soundrich Hearing, a hearing-aid clinic in Delhi NCR. Ganpati is also a computer science student at Parul University.</p>
+      <div class="scroll"><table><caption class="vh">Facts about Ganpati Kumar</caption><tbody>{facts.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table></div>
+      <div class="row"><a href={AGENCY}>Groww-It</a><a href={GITHUB} rel="me">GitHub</a><a href={LINKEDIN} rel="me">LinkedIn</a><a href={`mailto:${EMAIL}`}>Email</a></div></div>
+  </div></section>
+  <section class="band tint"><div class="in chapter"><h2>What I believe about software</h2><div class="body">
+    <p>I’m stubborn about one thing. If something must never happen, the system should make it impossible. A comment asking the next person to be careful doesn’t count.</p>
+    <p>That comes from databases. Learning PostgreSQL properly taught me that a table can defend itself. Since then I’ve built payroll that won’t pay twice, stock that can’t go below zero, and an emergency message that needs no internet.</p>
+    <p>If that sounds like a lot of ego for a student, fine. Every claim on this site has a page behind it, and most of them have a button you can press.</p></div></div></section>
+  <section class="band"><div class="in chapter"><h2>Why I started an agency</h2><div class="body"><p>Plenty of good businesses have websites nobody can find. One person built the site, another sends SEO reports, and nobody owns the result.</p><p>Naresh, Sudhanshu and I started <a href={AGENCY}>Groww-It</a>: the people who write the code also answer for the numbers. For Soundrich Hearing that meant 571% more clicks from Google and first place in ChatGPT. <a href="/work/soundrich-hearing/">Here’s the whole story.</a></p></div></div></section>
+  <section class="band tint"><div class="in chapter"><h2>2026, in order</h2><ol class="time">
+    <li><b>March</b> Started with Soundrich Hearing as a freelancer. Passed Certiport’s HTML and CSS exam.</li><li><b>April</b> Finished AWS Academy Cloud Foundations.</li><li><b>June</b> Top 100 of 1,300 at Odoo x Parul University Hackathon. Top 17 teams at Parul’s Environment Hackathon.</li><li><b>August</b> Became a Red Hat Certified System Administrator. Passed Certiport’s JavaScript exam.</li><li><b>September</b> Top 50 of 857 teams at Odoo Hackathon 2026, in Gandhinagar. Entered Aaraksha and BharatPure in Smart India Hackathon.</li><li><b>December</b> Launched the new Soundrich site. Building Groww-It.</li></ol></div></section>
+  <section class="band gold"><div class="in chapter"><h2>Writing about me?</h2><div class="body"><p>Use this, no need to ask: “Ganpati Kumar is a backend engineer from Vadodara, Gujarat, and a founder of Groww-It, an engineering studio that builds websites and gets them found on Google and in AI answers.”</p></div></div></section>
+</Layout>
+<style>table { margin-top: 1.5rem; } tbody th { width: 9rem; } .time { list-style: none; padding: 0; } .time li { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--line); margin: 0; } .time b { font: 700 1.2rem/1.4 var(--display); color: var(--txt); } img { width: 240px; border-radius: 22px; border: 3px solid var(--ink); }</style>

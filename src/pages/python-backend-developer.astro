@@ -1,0 +1,87 @@
+---
+import { Image } from 'astro:assets'
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import Stack from '../components/Stack.astro'
+import Distress from '../components/demos/Distress.astro'
+import { layers } from '../data/layers'
+import market from '../assets/screens/bharatpure-3.jpg'
+const crumbs: [string, string][] = [['Python backend developer', '/python-backend-developer/']]
+const key = 'bharatpure' as keyof typeof layers
+const stages = [
+  ['Demand', 'GET /demand/forecast', 'How much will this city want? Trained scikit-learn models return a low, a middle and a high figure.'],
+  ['Price', 'GET /price/recommendation', 'What is this batch worth? Crop, lab score, city and demand go in. A fair range comes out.'],
+  ['Routing', 'POST /routing/optimize', 'Which truck takes which order? OR-Tools searches for up to ten seconds, within what each truck can carry.'],
+  ['Simulation', 'POST /simulation/run', 'What if demand jumps and supply drops? It works out the shortage, the price change and what to do next.'],
+]
+const main = `app = FastAPI(title="BharatPure Decision Engine", version="1.0.0")
+
+app.include_router(demand.router,     prefix="/demand")
+app.include_router(price.router,      prefix="/price")
+app.include_router(routing.router,    prefix="/routing")
+app.include_router(simulation.router, prefix="/simulation")`
+const fallback = `try:
+    dist_matrix = osrm_matrix(locations)
+except Exception as e:
+    logger.warning(f"OSRM unavailable ({e}), falling back to Haversine")
+    dist_matrix = haversine_matrix(locations)`
+---
+<Layout title="Python Backend Developer: FastAPI & Django | Ganpati Kumar" description="Python backend developer in Gujarat, India. FastAPI services with scikit-learn models and OR-Tools routing, shown with real code. Working with Django now." crumbs={crumbs}>
+  <Hero crumbs={crumbs} h1="Python backend developer: FastAPI, models and real decisions">
+    <p class="lede">I use Python where a decision has to be made: what a crop is worth, which truck goes where, how much demand to expect. Then I put it behind an API that another system can trust.</p>
+    <div class="row"><a class="btn" href="/resume/#python">Get my Python résumé</a><a class="btn line" href="/work/bharatpure/">See BharatPure</a></div>
+    <Scene slot="object" name="snake" alt="A snake" eager />
+  </Hero>
+
+  <section class="band tint"><div class="in stack-y">
+    <div><h2>One FastAPI engine, four decisions</h2><p class="intro">This is the decision engine inside BharatPure, our Smart India Hackathon entry. The main backend is its only caller, so the models stay apart from the business rules.</p></div>
+    <ol class="stages">{stages.map(([n, r, p], i) => <li class="slab" style={`--i:${i}`}><h3>{n}</h3><code>{r}</code><p>{p}</p></li>)}</ol>
+    <div class="open">{key in layers && <Stack project={key} />}<div><h3>The whole service starts here</h3><p>Four routers, one job each. A new decision means a new router, and nothing else moves.</p><pre tabindex="0"><code>{main}</code></pre></div></div>
+  </div></section>
+
+  <section class="band"><div class="in stack-y">
+    <div><h2>Is this offer fair to the farmer?</h2><p class="intro">Move the price and see where the engine steps in.</p></div>
+    <div class="fair-play">
+      <Distress />
+      <figure><div class="tilt"><Image src={market} alt="BharatPure marketplace with quality-scored turmeric, mustard and honey" width={300} widths={[300, 480]} sizes="(max-width: 960px) 60vw, 300px" quality={68} /></div><figcaption>Quality-scored batches on the BharatPure marketplace. Demo data.</figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="band tint"><div class="in stack-y">
+    <h2>Three habits you’ll see in my Python</h2>
+    <div class="habits">
+      <article class="slab hot"><h3>Assume the other service is down</h3><p>Routing asks a road-distance service first. If it fails for any reason, the answer gets rougher and still arrives.</p><pre tabindex="0"><code>{fallback}</code></pre></article>
+      <article class="slab tilt"><h3>Give a range, not one confident number</h3><p>Each demand model is really three scikit-learn models: low, middle and high. A farmer planning a harvest needs to know how wide the guess is.</p>
+        <div class="range"><i>low</i><i>middle</i><i>high</i></div></article>
+      <article class="slab tilt"><h3>Say which model answered</h3><p>Every forecast carries its model version. Nobody mistakes a formula for a trained forecast.</p><div class="names"><p><code>agmarknet-hgbr-v1</code> a trained model answered</p><p><code>heuristic-v1</code> a formula answered</p></div></article>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="in chapter"><h2>The ExamForge API</h2><div class="body"><p class="answer">An exam-preparation backend in FastAPI with 12 routers, from quizzes and flashcards to a leaderboard.</p><p>It checks Firebase sign-ins, limits code runs per user per hour, writes structured logs and ships in a Docker container.</p><div class="row"><a class="btn" href="https://github.com/aryanf192811-eng/examforge-backend">Read the code</a></div></div></div></section>
+
+  <section class="band deep"><div class="in stack-y">
+    <h2>FastAPI or Django?</h2>
+    <ul class="slabs">
+      <li class="slab hot"><h3>FastAPI</h3><p>For a focused service that other programs call. This is what my shipped Python work runs on.</p></li>
+      <li class="slab"><h3>Django</h3><p>When people need accounts, an admin screen and forms on day one. I’m working with it now.</p></li>
+      <li class="slab"><h3>Sometimes neither</h3><p>I wrote logistic regression from scratch for <a href="/work/aaraksha/">Aaraksha</a>, in JavaScript, because that is where it had to run.</p></li>
+    </ul>
+    <p class="answer">Tools I’ve shipped with: FastAPI, Pydantic, scikit-learn, joblib, OR-Tools, httpx, slowapi, structlog, PostgreSQL, Supabase and Docker. Underneath sits the theory, which I study for GATE: <a href="/cs-fundamentals/">CS fundamentals</a>.</p>
+    <div class="row"><a class="btn" href="/contact/">Talk to me about a Python role</a></div>
+  </div></section>
+</Layout>
+<style>
+  .stages { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: 1.25rem; }
+  .stages li { margin: 0; height: auto; box-shadow: 0 7px 0 var(--hot); }
+  .open { display: grid; gap: 2rem 4rem; align-items: center; } .open pre { margin-top: 1.25rem; }
+  .stages code { display: block; color: var(--txt); margin-bottom: 1rem; }
+  .fair-play { display: grid; gap: 2.5rem 4rem; align-items: center; } .fair-play figure { width: min(100%, 300px); margin: auto; } .fair-play .tilt { border-radius: 18px; box-shadow: 0 9px 0 var(--hot); } .fair-play img { border-radius: 18px; width: 100%; }
+  .habits { display: grid; gap: clamp(1.25rem, 2vw, 2rem); } .habits pre { margin-top: 1.5rem; border-left: 0; }
+  .range { display: flex; align-items: end; gap: 0.6rem; height: 7rem; margin-top: 1.75rem; } .range i { flex: 1; display: grid; place-content: end center; color: var(--ink); font-style: normal; font-weight: 700; padding-bottom: 0.3rem; background: var(--hot); height: 45%; border-radius: 4px; } .range i:nth-child(2) { height: 68%; } .range i:nth-child(3) { height: 100%; }
+  .names { margin-top: 1.5rem; } .names p { border-top: 2px solid var(--line); padding: 0.8rem 0; margin: 0; } .names code { display: block; font-size: 1.15rem; font-weight: 700; color: var(--txt); }
+  @media (min-width: 960px) { .open:has(:global(.stage)) { grid-template-columns: 1fr 1fr; } .fair-play { grid-template-columns: 1fr 300px; } .habits { grid-template-columns: 1fr 1fr; } .habits .hot { grid-column: 1 / -1; display: grid; grid-template: auto 1fr / 5fr 7fr; column-gap: 3rem; } .habits .hot pre { grid-column: 2; grid-row: 1 / span 2; margin: 0; } }
+  @media (min-width: 640px) { .stages { grid-template-columns: 1fr 1fr; } }
+  /* The four stages stand in a row and step down, like a flight of stairs. */
+  @media (min-width: 1100px) { .stages { grid-template-columns: repeat(4, 1fr); gap: 1.75rem; perspective: 1500px; padding-bottom: 5rem; } .stages li { transform: translateY(calc(var(--i) * 1.6rem)) rotateY(-14deg); transition: transform 0.4s; } .stages li:hover { transform: translateY(calc(var(--i) * 1.6rem)) translateZ(50px); } }
+</style>

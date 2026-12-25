@@ -1,0 +1,13 @@
+---
+import Layout from './Layout.astro'
+import Hero from '../components/Hero.astro'
+interface Props { slug: string; name: string; title: string; description: string; h1: string; lede: string }
+const { slug, name, title, description, h1, lede } = Astro.props
+const crumbs: [string, string][] = [['Notes', '/notes/'], [name, `/notes/${slug}/`]]
+---
+<Layout title={title} description={description} crumbs={crumbs} type="Article">
+  <Hero crumbs={crumbs} h1={h1}><p class="lede">{lede}</p><p class="by">By <a href="/about/">Ganpati Kumar</a>, <time datetime="2026-12-25">25 December 2026</time></p></Hero>
+  <article class="band"><div class="prose"><slot /></div></article>
+  <section class="band gold"><div class="in chapter"><h2>Found a mistake?</h2><div class="body"><p class="answer">Tell me. I fix it the same day.</p><div class="row"><a class="btn" href="/contact/">Write to me</a><a class="btn line" href="/notes/">More notes</a></div></div></div></section>
+</Layout>
+<style>.by { margin-top: 1.5rem; }</style>

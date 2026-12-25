@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets'
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import { AGENCY } from '../data/site'
+import desk from '../assets/soundrich/desk-home.jpg'
+import phone from '../assets/soundrich/phone-home.jpg'
+import stock from '../assets/screens/bcart-2.jpg'
+import pay from '../assets/screens/peoplepay360-1.jpg'
+import fleet from '../assets/screens/levo-3.jpg'
+import campus from '../assets/screens/latent-1.jpg'
+import live from '../assets/screens/aaraksha-1.jpg'
+const crumbs: [string, string][] = [['Software engineer in Vadodara', '/software-engineer-vadodara/']]
+// they say, they need, I built, link, screen, alt
+const jobs: [string, string, string, string, ImageMetadata, string][] = [
+  ['People can’t find us online', 'A fast website that answers what customers search.', 'Soundrich Hearing: 297 pages, +571% clicks from Google', '/work/soundrich-hearing/', desk, 'Soundrich Hearing home page'],
+  ['The stock count is always wrong', 'An inventory system that keeps a ledger.', 'B-Cart', '/work/b-cart/', stock, 'B-Cart stock ledger, one row for every movement'],
+  ['Payroll takes three days', 'HR and payroll with the rules built in.', 'PeoplePay360', '/work/peoplepay360/', pay, 'PeoplePay360 payroll overview'],
+  ['I don’t know where my vehicles are', 'Dispatch and fleet software.', 'LEVO', '/work/levo/', fleet, 'LEVO list of trips and dispatches'],
+  ['We take bookings on WhatsApp', 'An app with verified online payments.', 'Latent', '/work/latent/', campus, 'Latent campus events page'],
+  ['We need a first version for investors', 'One developer who can do the whole thing.', 'Aaraksha, four portals', '/work/aaraksha/', live, 'Aaraksha live map in the control room'],
+]
+---
+<Layout title="Software Engineer & Web Developer in Vadodara | Ganpati Kumar" description="Full-stack software engineer and web developer in Vadodara, Gujarat. Websites that get found, web apps that don’t lose data. Work, process and contact." crumbs={crumbs}>
+  <Hero crumbs={crumbs} h1="Software engineer and web developer in Vadodara">
+    <p class="lede">You run a business, a clinic, a school or a startup. You need software that works on a Monday morning without you calling anyone. I’m Ganpati Kumar, and that’s what I build, from Vadodara for clients anywhere in India.</p>
+    <div class="row"><a class="btn" href="/contact/">Tell me what you need</a><a class="btn line" href="/work/">See the work</a></div>
+    <Scene slot="object" name="desk" ratio="1 / 0.8" alt="Ganpati, drawn in 3D, at a desk by a window with an orange mug" eager />
+  </Hero>
+
+  <section class="band tint"><div class="in stack-y">
+    <div><h2>What can I build for you?</h2><p class="intro">Find the sentence you said this week. I’ve already built the answer.</p></div>
+    <ul class="jobs">{jobs.map(([q, need, built, href, src, alt]) => (
+      <li><a class="card" href={href}>
+        <span class="pic tilt"><Image class="up" src={src} alt={alt} width={480} widths={[320, 480, 900]} sizes="(max-width: 700px) 80vw, 27vw" quality={67} /></span>
+        <span class="say">“{q}”</span><span class="who">{need} <b>{built}</b></span>
+      </a></li>
+    ))}</ul>
+  </div></section>
+
+  <section class="band deep"><div class="in how">
+    <div class="hold"><div class="tilt phone"><Image src={phone} alt="The Soundrich Hearing home page on a phone" width={390} widths={[320, 390, 780]} sizes="(max-width: 900px) 60vw, 290px" quality={68} /></div></div>
+    <div class="steps">
+      <h2>How working together goes</h2>
+      <div><h3>We talk about the problem</h3><p class="answer">Not the technology. If a spreadsheet would do, I’ll say so.</p></div>
+      <div><h3>You get a plan in plain words</h3><p class="answer">What’s included, what isn’t, and what it costs.</p></div>
+      <div><h3>You see it working early</h3><p class="answer">A real link on your phone, not a picture.</p></div>
+      <div><h3>You own it</h3><p class="answer">The code, the domain and the accounts are yours.</p></div>
+      <p>Bigger jobs run through <a href={AGENCY}>Groww-It</a>, the agency I founded with Naresh Suthar and Sudhanshu Ranjan, so you get a whole team.</p>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="in stack-y">
+    <div><h2>Built for a phone first</h2><p class="intro">That’s where your customers are, often on a weak connection. So I design at the width of a common phone screen, then grow the page from there.</p></div>
+    <dl class="facts">
+      <div><dt>pixels wide: the screen I design on first</dt><dd>390</dd></div>
+      <div><dt>is all the Soundrich home page weighs, less than one ordinary photo</dt><dd>45 KB</dd></div>
+      <div><dt>clicks from Google for Soundrich, daily average since launch against November</dt><dd>+571%</dd></div>
+    </dl>
+  </div></section>
+
+  <section class="band tint"><div class="in stack-y">
+    <h2>For whoever checks the technical part</h2>
+    <ul class="slabs">
+      <li class="slab"><h3>On the front</h3><p>React, TypeScript, Astro, and plain accessible HTML when that’s enough.</p></li>
+      <li class="slab"><h3>Behind it</h3><p>Node.js, Express, Python with FastAPI, and PostgreSQL. See how I judge <a href="/backend-engineer-gujarat/">a good backend engineer</a>.</p></li>
+      <li class="slab"><h3>Where it runs</h3><p>Cloudflare, Vercel or a Linux server. This site is static, scores its own pages before release, and works with JavaScript turned off.</p></li>
+    </ul>
+  </div></section>
+
+  <section class="band gold"><div class="in"><h2>Start with one message</h2><p class="intro">Tell me what goes wrong on a normal day. I’ll tell you whether software can fix it.</p><div class="row"><a class="btn" href="/contact/">Write to me</a><a class="btn line" href="/resume/#fullstack">I’m hiring for a role</a></div></div></section>
+</Layout>
+<style>
+  .jobs { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: clamp(2rem, 3.5vw, 3.5rem) clamp(1.5rem, 3vw, 3rem); }
+  .jobs li { margin: 0; } .who b { color: var(--txt); display: block; margin-top: 0.3rem; }
+  .how { display: grid; gap: 3rem 6rem; }
+  .phone { border-radius: 22px; box-shadow: 0 10px 0 var(--hot); width: min(60vw, 290px); margin: auto; } .phone img { border-radius: 22px; width: 100%; }
+  .steps h3 { margin-bottom: 0.4rem; }
+  .steps > * + * { margin-top: clamp(1.5rem, 2.6vw, 2.25rem); }
+  @media (min-width: 700px) { .jobs { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .jobs { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 900px) { .how { grid-template-columns: 5fr 7fr; } .how { align-items: center; } }
+</style>

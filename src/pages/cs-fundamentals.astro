@@ -1,0 +1,100 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+const crumbs: [string, string][] = [['CS fundamentals', '/cs-fundamentals/']]
+// name, what it is, where I used it, link, code
+const subs: [string, string, string, string, string][] = [
+  ['Algorithms', 'Sorting, graphs, dynamic programming and greedy methods, with their costs.', 'BharatPure’s deliveries are a vehicle-routing problem. No fast exact method is known, so the solver searches for a good answer within ten seconds.', '/work/bharatpure/',
+`int lower_bound(int *a, int n, int x) {
+  int lo = 0, hi = n;
+  while (lo < hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (a[mid] < x) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo; }`],
+  ['Data structures', 'The shape of the data decides the speed of the program. Linear structures, trees, heaps and hashing.', 'A B-tree index is why a lookup among a million rows takes a few steps and not a million.', '/notes/postgres-exclusion-constraint/',
+`void sift_up(int *h, int i) {
+  while (i > 0 && h[(i - 1) / 2] < h[i]) {
+    int p = (i - 1) / 2, t = h[p];
+    h[p] = h[i];
+    h[i] = t;
+    i = p;
+  }
+}`],
+  ['Database systems', 'My favourite. Relational algebra, normal forms, transactions, concurrency and indexing.', 'Two people sell the last box. Row locks in B-Cart decide who wins.', '/work/b-cart/',
+`BEGIN;
+SELECT id FROM products
+  WHERE id = $1 FOR UPDATE;
+-- the second sale waits here
+INSERT INTO stock_ledger
+  (product_id, move_type, qty)
+  VALUES ($1, 'OUT', $2);
+COMMIT;`],
+  ['Computer networks', 'From the link layer up to HTTP, and what each layer does and doesn’t promise.', 'Aaraksha’s SOS uses SMS because it travels on a network that needs no internet.', '/work/aaraksha/',
+`GET / HTTP/1.1
+Host: ganpatikumar.me
+Connection: close
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8`],
+  ['Operating systems', 'Processes, scheduling, synchronisation, memory and files.', 'CodeVerter starts each program as its own process, reads its output through pipes and stops it after ten seconds.', '/work/codeverter/',
+`pid_t pid = fork();
+if (pid == 0) {
+  chdir(workdir);
+  dup2(out_pipe[1], STDOUT_FILENO);
+  execvp(argv[0], argv);
+  _exit(127);
+}
+waitpid(pid, &status, WNOHANG);`],
+  ['C programming', 'What memory looks like when nobody is protecting you: pointers, arrays, structs and the stack.', 'CodeVerter’s C++ server calls the operating system’s C functions directly: pipe, dup2, fork and execvp.', '/work/codeverter/',
+`node *push(node *head, int key) {
+  node *n = malloc(sizeof *n);
+  if (!n) return head;
+  n->key = key;
+  n->next = head;
+  return n;
+}`],
+]
+---
+<Layout title="CS Fundamentals: C, DSA, DBMS, OS, CN for GATE" description="C programming, data structures, algorithms, DBMS, operating systems and networks, studied for GATE CSE 2028 and shown at work in real systems." crumbs={crumbs} type="Article">
+  <Hero crumbs={crumbs} h1="CS fundamentals: the theory, and where I used it">
+    <p class="lede">I’m preparing for GATE CSE 2028. Students often ask when they’ll ever use this stuff. Here is a computer, layer by layer, and where each layer turns up in my work.</p>
+    <div class="row"><a class="btn" href="https://github.com/aryanf192811-eng/Gatenotes">Read my notes, free</a><a class="btn line" href="https://gatetrack.vercel.app">See my study tracker</a></div>
+    <Scene slot="object" name="chip" alt="A processor chip" eager />
+  </Hero>
+
+  <section class="band down"><div class="in">
+    <h2>Go down through the machine</h2>
+    <ol class="strata">{subs.map(([n, w, u, h, code], i) => (
+      <li style={`--i:${i}`}>
+        <div><h3>{n}</h3><p>{w}</p><p><b>Where I used it.</b> {u} <a href={h}>See it</a></p></div>
+        <pre tabindex="0"><code>{code}</code></pre>
+      </li>
+    ))}</ol>
+  </div></section>
+
+  <section class="band tint"><div class="in why">
+    <h2>Is GATE preparation useful for a software job?</h2>
+    <p class="answer">Yes, if you connect it to code. GATE makes you explain why something works. Building makes you find out when it doesn’t. Doing both at once is slower, and it sticks.</p>
+    <p class="intro">I write notes subject by subject and then look for the idea in something I’ve built. That is how I know I’ve understood it.</p>
+  </div></section>
+
+  <section class="band deep"><div class="in stack-y">
+    <div><h2>26 sets of notes, free to read</h2><p class="intro">Each one marks the traps that GATE likes to set. Languages I study alongside them: Python for models and services, and Java, which I’m learning now.</p></div>
+    <ul class="topics">{['C programming', 'Data structures', 'Algorithms', 'Databases', 'Operating systems', 'Computer networks', 'Computer organisation', 'Compiler design', 'Theory of computation', 'Discrete maths', 'Engineering maths', 'Aptitude'].map((t) => <li class="slab tilt">{t}</li>)}</ul>
+    <div class="row"><a class="btn" href="https://github.com/aryanf192811-eng/Gatenotes">Open the notes</a><a class="btn line" href="/python-backend-developer/">See the Python they led to</a></div>
+  </div></section>
+</Layout>
+<style>
+  .strata { list-style: none; padding: 0; margin: clamp(2rem, 4vw, 4rem) 0 0; }
+  .strata li { margin: 0 0 1rem; display: grid; gap: 1.5rem 3.5rem; align-items: center; padding: clamp(1.4rem, 2.8vw, 2.75rem); border-radius: 12px; background: color-mix(in srgb, var(--hot) calc(var(--i) * 9%), var(--lift)); box-shadow: 0 -4px 0 var(--hot), 0 -14px 34px color-mix(in srgb, var(--deep) 16%, transparent); --soft: var(--ink); }
+  .strata h3 { font-size: clamp(1.6rem, 2.8vw, 2.5rem); margin-bottom: 0.9rem; }
+  .strata pre { font-size: clamp(0.8125rem, 1vw, 0.95rem); }
+  .why .answer { margin-top: 1.25rem; }
+  .topics { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); } .topics li { margin: 0; padding: 1.2rem; font-weight: 600; line-height: 1.2; height: auto; }
+  @media (min-width: 960px) { .strata li { grid-template-columns: 1fr 1fr; min-height: 20rem; } }
+  /* Each layer slides over the one before it, leaving its edge showing. */
+  @media (min-width: 960px) and (min-height: 640px) { .strata li { position: sticky; top: calc(1.5rem + var(--i) * 1.4rem); } }
+</style>

@@ -1,0 +1,27 @@
+<div class="demo" id="signature">
+  <div class="two">
+    <label>Order ID, set by the server<input type="text" name="o" value="order_Latent2026" readonly /></label>
+    <label>Payment ID, sent by the browser<input type="text" name="p" value="pay_Mess1140" maxlength="40" spellcheck="false" /></label>
+  </div>
+  <p>Signature from the payment gateway<br /><code data-real></code></p>
+  <p>What the server works out for itself<br /><code data-calc></code></p>
+  <output class="verdict" aria-live="polite"></output>
+</div>
+<script>
+  // Real HMAC-SHA256 in your browser, with a throwaway demo key.
+  const root = document.querySelector('#signature')!, [o, p] = root.querySelectorAll('input'), out = root.querySelector<HTMLElement>('.verdict')!
+  const enc = new TextEncoder()
+  const key = crypto.subtle.importKey('raw', enc.encode('demo-key-not-a-secret'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const sign = async (t: string) => [...new Uint8Array(await crypto.subtle.sign('HMAC', await key, enc.encode(t)))].map((b) => b.toString(16).padStart(2, '0')).join('')
+  const real = sign(`${o.value}|${p.value}`)
+  let turn = 0
+  const check = async () => {
+    const mine = ++turn, a = await real, b = await sign(`${o.value}|${p.value}`)
+    if (mine !== turn) return
+    root.querySelector('[data-real]')!.textContent = a; root.querySelector('[data-calc]')!.textContent = b
+    const ok = a === b
+    out.dataset.ok = String(ok)
+    out.replaceChildren(Object.assign(document.createElement('b'), { textContent: ok ? 'Signed. Book the meal.' : 'No. Forged.' }), ok ? 'Now change one character of the payment ID.' : 'One character changed, and the whole signature changed with it. No booking is made.')
+  }
+  p.addEventListener('input', check); check()
+</script>

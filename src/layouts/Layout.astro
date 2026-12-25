@@ -1,0 +1,112 @@
+---
+import '../global.css'
+import figtree from '../fonts/figtree.woff2?url'
+import gabarito from '../fonts/gabarito.woff2?url'
+import Ask from '../components/Ask.astro'
+import { SITE, EMAIL, GITHUB, LINKEDIN, AGENCY, UPDATED, nav, footerNav, person, org, personRef, website } from '../data/site'
+
+interface Props {
+  title: string; description: string
+  crumbs?: [string, string][]; type?: string; schema?: object[]; published?: string; noindex?: boolean; home?: boolean
+}
+const { title, description, crumbs = [], type = 'WebPage', schema = [], published, noindex, home } = Astro.props
+const path = Astro.url.pathname
+const url = SITE + path
+const og = `${SITE}/og/${path === '/' ? 'home' : path.slice(1, -1).replaceAll('/', '-')}.jpg`
+const trail: [string, string][] = [['Home', '/'], ...crumbs]
+const isArticle = type === 'Article'
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    person, org, website,
+    {
+      '@type': isArticle ? 'WebPage' : type, '@id': url, url, name: title, description, inLanguage: 'en-IN',
+      isPartOf: { '@id': website['@id'] }, dateModified: UPDATED, primaryImageOfPage: og,
+      ...(type === 'ProfilePage' ? { mainEntity: personRef } : { author: personRef }),
+    },
+    ...(isArticle ? [{ '@type': 'Article', '@id': `${url}#article`, headline: title, description, image: og, datePublished: published ?? UPDATED, dateModified: UPDATED, author: personRef, publisher: personRef, mainEntityOfPage: { '@id': url } }] : []),
+    ...(crumbs.length ? [{ '@type': 'BreadcrumbList', itemListElement: trail.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) }] : []),
+    ...schema,
+  ],
+}
+const speculation = { prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] }
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />}
+    {!noindex && <link rel="canonical" href={url} />}
+    <meta name="author" content="Ganpati Kumar" />
+    <meta name="theme-color" content="#fffdfb" />
+    <meta property="og:type" content={type === 'ProfilePage' ? 'profile' : isArticle ? 'article' : 'website'} />
+    <meta property="og:site_name" content="Ganpati Kumar" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for AI assistants" />
+    <link rel="preload" href={gabarito} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={figtree} as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(graph).replaceAll('<', '\\u003c')} />
+    <script is:inline type="speculationrules" set:html={JSON.stringify(speculation)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="/" aria-label="Ganpati Kumar, home">Ganpati Kumar</a>
+      <nav aria-label="Main" class="wide">
+        {nav.map(([label, href]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <button type="button" id="ask-open" class="ask-open" hidden>Ask me <kbd>Ctrl K</kbd></button>
+      <details class="small">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile">{nav.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
+      </details>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="foot">
+        <div>
+          <p class="brand">Ganpati Kumar</p>
+          <p>Backend engineer and founder of <a href={AGENCY}>Groww-It</a>.<br />Vadodara, Gujarat, India.</p>
+          <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+          <p><a href={GITHUB} rel="me">GitHub</a> <a href={LINKEDIN} rel="me">LinkedIn</a></p>
+        </div>
+        <nav aria-label="Pages by topic">{footerNav.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
+      </div>
+    </footer>
+    {!home && (
+      <dialog id="ask-dialog" aria-label="Ask about Ganpati">
+        <form method="dialog"><button class="close">Close</button></form>
+        <Ask />
+      </dialog>
+    )}
+    <script>
+      import '../lib/depth'
+      const open = document.querySelector<HTMLButtonElement>('#ask-open')!
+      const dialog = document.querySelector<HTMLDialogElement>('#ask-dialog')
+      const show = () => {
+        dialog?.showModal()
+        document.querySelector<HTMLInputElement>('#ask-input')?.focus()
+      }
+      open.hidden = false
+      open.addEventListener('click', show)
+      dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close() })
+      addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!dialog?.open) show() }
+      })
+    </script>
+    {process.env.VERCEL && <script is:inline defer src="/_vercel/insights/script.js"></script>}
+  </body>
+</html>

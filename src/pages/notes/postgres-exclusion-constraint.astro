@@ -1,0 +1,68 @@
+---
+import Note from '../../layouts/Note.astro'
+import Contracts from '../../components/demos/Contracts.astro'
+const create = `CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+CREATE TABLE bookings (
+  id      bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  room_id int NOT NULL,
+  during  tstzrange NOT NULL CHECK (NOT isempty(during)),
+  status  text NOT NULL DEFAULT 'active',
+
+  CONSTRAINT no_double_booking
+    EXCLUDE USING gist (room_id WITH =, during WITH &&)
+    WHERE (status = 'active')
+);`
+const tryit = `INSERT INTO bookings (room_id, during)
+VALUES (1, '[2027-01-10 09:00, 2027-01-10 10:00)');
+-- INSERT 0 1
+
+INSERT INTO bookings (room_id, during)
+VALUES (1, '[2027-01-10 10:00, 2027-01-10 11:00)');
+-- INSERT 0 1   back to back is fine
+
+INSERT INTO bookings (room_id, during)
+VALUES (1, '[2027-01-10 09:30, 2027-01-10 10:30)');
+-- ERROR: 23P01: conflicting key value violates
+--        exclusion constraint "no_double_booking"`
+const node = `try {
+  await pool.query(insertBooking, [roomId, range])
+} catch (err) {
+  if (err.code === '23P01') throw new Conflict('That room is taken then.')
+  throw err
+}`
+const find = `SELECT a.id, b.id
+FROM bookings a
+JOIN bookings b
+  ON a.room_id = b.room_id
+ AND a.id < b.id
+ AND a.during && b.during
+WHERE a.status = 'active' AND b.status = 'active';`
+const pg18 = `CREATE TABLE contracts (
+  employee_id int,
+  valid       daterange,
+  PRIMARY KEY (employee_id, valid WITHOUT OVERLAPS)
+);`
+---
+<Note slug="postgres-exclusion-constraint" name="Postgres exclusion constraint" title="Postgres Exclusion Constraint: Example With EXCLUDE" description="A PostgreSQL exclusion constraint example that stops overlapping bookings or contracts: EXCLUDE USING gist, btree_gist, error 23P01 and common mistakes." h1="The Postgres exclusion constraint, with an example you can run" lede="A unique constraint stops two rows from being equal. An exclusion constraint stops two rows from clashing in any way you can describe, such as two bookings that overlap.">
+  <h2>What is an exclusion constraint?</h2>
+  <p>An exclusion constraint is a PostgreSQL rule that compares each new row with the existing ones using operators you choose. If every comparison is true for any pair of rows, the new row is rejected. Its usual job is preventing overlapping time ranges for the same room, person or vehicle.</p>
+  <h2>The example: no double bookings</h2>
+  <pre tabindex="0"><code>{create}</code></pre>
+  <p>Read the constraint aloud: reject a row if another active row has the <b>same room</b> (<code>=</code>) <b>and</b> an <b>overlapping time</b> (<code>&amp;&amp;</code>).</p>
+  <ul><li><code>btree_gist</code> lets a plain integer such as <code>room_id</code> sit in the same GiST index as a range. Without it you get an error about a missing operator class.</li><li>The <code>WHERE</code> means cancelled bookings never block anyone.</li><li>The <code>isempty</code> check matters. An empty range overlaps nothing, so it would slip past the constraint.</li></ul>
+  <h2>Try it</h2><pre tabindex="0"><code>{tryit}</code></pre>
+  <p>Notice the brackets. <code>[</code> includes the start and <code>)</code> leaves out the end, so a booking that ends at ten doesn’t clash with one that starts at ten.</p>
+  <h2>Break it here</h2><p>This is the same rule in my payroll project, <a href="/work/peoplepay360/">PeoplePay360</a>, simulated in your browser. One employee may have only one active contract at a time.</p><Contracts />
+  <h2>Why not check in the application?</h2>
+  <p>Because two requests can check at the same moment. Both see a free room, both insert, and you have two guests with one key. The constraint is checked inside the database, where the second insert waits for the first to finish and is then refused. It also protects you from scripts, imports and the next developer.</p>
+  <h2>Turn the error into a sentence</h2><p>The error code is <code>23P01</code>. Catch it and say something human:</p><pre tabindex="0"><code>{node}</code></pre>
+  <p>I still check in the app first when I want a friendlier message. The constraint is there for the time that check is wrong.</p>
+  <h2>Adding it to a table that already has data</h2><p>If any rows already overlap, the constraint can’t be created. Find them first:</p><pre tabindex="0"><code>{find}</code></pre>
+  <p>Adding the constraint builds an index and locks the table while it does. On a big table, pick a quiet hour.</p>
+  <h2>PostgreSQL 18 has a shorter way</h2><p>For the plain case, version 18 lets a primary key or unique constraint do it:</p><pre tabindex="0"><code>{pg18}</code></pre>
+  <p>It still needs <code>btree_gist</code>, and it raises the same <code>23P01</code>. It has no <code>WHERE</code>, so if cancelled rows stay in the table you still want the full exclusion constraint.</p>
+  <h2>Common mistakes</h2>
+  <ul><li><b>Two date columns and no range.</b> You can build the range inside the constraint, or do what I did in PeoplePay360 and store it as a generated column.</li><li><b>An open-ended row with a null end date.</b> A range with no upper bound runs forever, which is right for a current contract. Just be sure you meant it.</li><li><b>Expecting speed for nothing.</b> A GiST index costs more to update than a B-tree. For bookings and contracts you won’t notice. For millions of sensor readings an hour, measure first.</li></ul>
+  <p>Every query here was run on PostgreSQL 18 before publishing. The <a href="https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-EXCLUSION">official documentation</a> has the full syntax.</p>
+</Note>

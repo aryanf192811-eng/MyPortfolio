@@ -1,0 +1,19 @@
+---
+// Skills as a keyboard. Every key opens the place where I used it.
+const rows: [string, string, string?][][] = [
+  [['PostgreSQL', '/work/peoplepay360/', 'hot'], ['Node.js', '/backend-engineer-gujarat/'], ['Express', '/work/aaraksha/'], ['TypeScript', '/work/levo/'], ['Prisma', '/work/levo/'], ['Socket.IO', '/work/aaraksha/', 'mint']],
+  [['Python', '/python-backend-developer/', 'mint'], ['FastAPI', '/work/bharatpure/', 'hot'], ['scikit-learn', '/work/bharatpure/'], ['OR-Tools', '/work/bharatpure/'], ['Django', '/python-backend-developer/'], ['C++17', '/work/codeverter/', 'mint']],
+  [['React', '/software-engineer-vadodara/'], ['Astro', '/software-engineer-vadodara/', 'mint'], ['Linux, RHCSA', '/resume/#cloud', 'hot'], ['AWS', '/resume/#cloud'], ['Docker', '/python-backend-developer/'], ['Java', '/cs-fundamentals/']],
+  [['Data structures', '/cs-fundamentals/', 'mint'], ['SEO', '/work/soundrich-hearing/', 'hot'], ['AI search', '/ai-seo-consultant/', 'mint'], ['Operating systems', '/cs-fundamentals/'], ['Networks', '/cs-fundamentals/']],
+]
+---
+<div class="board tilt">{rows.map((r) => <div class="line">{r.map(([n, h, c]) => <a class:list={['key', c]} href={h}>{n}</a>)}</div>)}</div>
+<style>
+  .board { background: var(--ink); border-radius: 26px; padding: clamp(0.8rem, 1.8vw, 1.5rem); display: grid; gap: 0.75rem; box-shadow: 0 12px 0 var(--mint); }
+  .line { display: flex; flex-wrap: wrap; gap: 0.75rem 0.55rem; }
+  .key { flex: 1 1 auto; text-align: center; white-space: nowrap; padding: 0.8rem 0.95rem; min-height: 3.1rem; font: 700 1rem/1.4 var(--display); text-decoration: none; color: var(--ink); background: var(--c, #fff); border-radius: 11px; box-shadow: 0 6px 0 color-mix(in srgb, var(--c, #fff) 62%, #082624); transition: translate 0.1s, box-shadow 0.1s; }
+  .hot { --c: var(--hot); } .mint { --c: var(--mint); }
+  .key:hover, .key:focus-visible { translate: 0 4px; box-shadow: 0 2px 0 color-mix(in srgb, var(--c, #fff) 62%, #082624); }
+  .key:active { translate: 0 6px; box-shadow: none; }
+  .key:focus-visible { outline-color: var(--hot); }
+</style>

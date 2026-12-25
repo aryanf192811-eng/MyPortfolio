@@ -1,0 +1,51 @@
+---
+// The real rule from PeoplePay360: no two active contracts may overlap for one employee.
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+---
+<div class="demo" id="contracts">
+  <div class="cal" aria-hidden="true">
+    <div class="months">{months.map((m) => <span>{m}</span>)}</div>
+    <div class="bar old">Current contract, January to June</div>
+    <div class="bar new"><span></span></div>
+  </div>
+  <div class="two">
+    <label>New contract starts <output data-s>April</output><input type="range" name="s" min="1" max="12" value="4" /></label>
+    <label>New contract ends <output data-e>September</output><input type="range" name="e" min="1" max="12" value="9" /></label>
+  </div>
+  <button type="button">Give this employee a second contract</button>
+  <output class="verdict" aria-live="polite"><b>Go on, overlap them.</b>Move the dates, then press the button.</output>
+</div>
+<style>
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); font-size: 0.875rem; }
+  .cal { background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 12 - 1px), #c9dfd7 calc(100% / 12 - 1px) calc(100% / 12)); padding-bottom: 0.75rem; overflow: hidden; }
+  .bar { height: 3.2rem; margin-top: 0.6rem; display: flex; align-items: center; padding-inline: 0.75rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .old { width: 50%; background: var(--deep); color: #fff; border-radius: 10px; font-size: 0.95rem; white-space: normal; line-height: 1.2; }
+  .new { background: var(--mint); border-radius: 10px; margin-left: 25%; width: 50%; }
+  .new.bad { background: #a8261b; color: #fff; }
+  @media (max-width: 520px) { .months span:nth-child(even) { visibility: hidden; } .old { font-size: 0.8rem; white-space: normal; line-height: 1.2; } }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>('#contracts')!
+  const [s, e] = root.querySelectorAll('input'), bar = root.querySelector<HTMLElement>('.new')!, out = root.querySelector<HTMLElement>('.verdict')!
+  const name = (m: number) => new Date(2027, m - 1, 1).toLocaleString('en', { month: 'long' })
+  const iso = (m: number, last = false) => { const d = last ? new Date(Date.UTC(2027, m, 0)) : new Date(Date.UTC(2027, m - 1, 1)); return d.toISOString().slice(0, 10) }
+  const sync = () => {
+    const a = +s.value, b = +e.value
+    root.querySelector('[data-s]')!.textContent = name(a)
+    root.querySelector('[data-e]')!.textContent = name(b)
+    bar.style.marginLeft = `${((Math.min(a, b) - 1) / 12) * 100}%`
+    bar.style.width = `${((Math.abs(b - a) + 1) / 12) * 100}%`
+    bar.classList.remove('bad'); bar.firstElementChild!.textContent = 'New contract'
+  }
+  const say = (ok: boolean, title: string, text: string, code = '') => {
+    out.dataset.ok = String(ok); out.replaceChildren(Object.assign(document.createElement('b'), { textContent: title }), text, document.createElement('br'), Object.assign(document.createElement('code'), { textContent: code }))
+  }
+  root.addEventListener('input', sync)
+  root.querySelector('button')!.addEventListener('click', () => {
+    const a = +s.value, b = +e.value
+    if (b < a) { bar.classList.add('bad'); return say(false, 'No.', 'A contract cannot end before it starts.', 'ERROR 22000: range lower bound must be less than or equal to range upper bound') }
+    if (a <= 6) { bar.classList.add('bad'); return say(false, 'No.', 'PostgreSQL refused the row. My code never got a say.', `ERROR 23P01: conflicting key value violates exclusion constraint "no_overlapping_active_contracts" [${iso(a)}, ${iso(b, true)}]`) }
+    say(true, 'Yes. That one is fine.', 'The two date ranges do not touch, so the row goes in.', 'INSERT 0 1')
+  })
+  sync()
+</script>

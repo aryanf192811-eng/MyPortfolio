@@ -1,0 +1,30 @@
+<div class="demo" id="compare">
+  <div class="row">
+    <button type="button" data-i="0" aria-pressed="true">Divide</button><button type="button" data-i="1" aria-pressed="false">Remainder</button><button type="button" data-i="2" aria-pressed="false">Sort</button><button type="button" data-i="3" aria-pressed="false">Add up</button>
+  </div>
+  <div class="two">
+    <div><h3>Python</h3><pre data-a></pre><p>Output <b class="r" data-ra></b></p></div>
+    <div><h3>JavaScript, converted</h3><pre data-b></pre><p>Output <b class="r" data-rb></b></p></div>
+  </div>
+  <output class="verdict" aria-live="polite"></output>
+  <p class="note">I picked these cases to show the idea. The JavaScript runs in your browser now. The Python results are fixed by the language.</p>
+</div>
+<style>.r { font-size: 1.7rem; margin-left: 0.4rem; } .row { margin-top: 0; }</style>
+<script>
+  const cases: [string, string, string, () => string][] = [
+    ['print(-7 // 2)', 'console.log(Math.trunc(-7 / 2))', '-4', () => String(Math.trunc(-7 / 2))],
+    ['print(-7 % 3)', 'console.log(-7 % 3)', '2', () => String(-7 % 3)],
+    ['print(sorted([10, 9, 1]))', 'console.log([10, 9, 1].sort())', '1, 9, 10', () => [10, 9, 1].sort().join(', ')],
+    ['print(sum([1, 2, 3]))', 'console.log([1, 2, 3].reduce((a, b) => a + b))', '6', () => String([1, 2, 3].reduce((a, b) => a + b))],
+  ]
+  const root = document.querySelector('#compare')!, out = root.querySelector<HTMLElement>('.verdict')!
+  const set = (s: string, t: string) => { root.querySelector(s)!.textContent = t }
+  const show = (i: number) => {
+    const [a, b, ra, run] = cases[i], rb = run(), ok = ra === rb
+    set('[data-a]', a); set('[data-b]', b); set('[data-ra]', ra); set('[data-rb]', rb)
+    out.dataset.ok = String(ok)
+    out.replaceChildren(Object.assign(document.createElement('b'), { textContent: ok ? 'Same output.' : 'No. It only looks correct.' }), ok ? 'Two programs, one answer. That is evidence.' : 'The code reads fine and gives a different answer. You find that by running it, not by reading it.')
+  }
+  root.querySelectorAll<HTMLButtonElement>('[data-i]').forEach((b, _, all) => b.addEventListener('click', () => { all.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); show(+b.dataset.i!) }))
+  show(0)
+</script>

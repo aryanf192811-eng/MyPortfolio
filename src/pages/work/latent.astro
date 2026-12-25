@@ -1,0 +1,26 @@
+---
+import Story from '../../layouts/Story.astro'
+import Signature from '../../components/demos/Signature.astro'
+import Shots from '../../components/Shots.astro'
+import events from '../../assets/screens/latent-1.jpg'
+import map from '../../assets/screens/latent-2.jpg'
+import meal from '../../assets/screens/latent-4.jpg'
+import clubs from '../../assets/screens/latent-5.jpg'
+import groups from '../../assets/screens/latent-6.jpg'
+---
+<Story slug="latent" title="Latent: A Campus Network With Verified Payments" description="Latent is a campus network with a feed, marketplace and paid mess bookings. The server checks every Razorpay signature. Try to forge one in your browser."
+  lede="“Payment successful” is just a sentence your browser sent. Latent doesn’t take the browser’s word for it."
+  shot={events} alt="Latent campus events page"
+  under="The payment gateway signs each order with a secret. The server works the signature out again and compares. If they differ, there is no meal ticket."
+  built={[
+    ['The server sets the price', 'The browser says which meal. It never says how much. Whatever amount a clever student sends is ignored.'],
+    ['One person, one vote', 'One RSVP per event and one vote per poll, both written into the database schema, so a double tap can’t count twice.'],
+    ['Signed in, and slowed down', 'Signed tokens, hashed passwords, and a limit on how fast anyone can knock on the API.'],
+  ]}
+  facts={[['74', 'API endpoints'], ['32', 'database tables, in plain SQL'], ['8', 'campus tools in one place'], ['1', 'secret, which never leaves the server']]}>
+  <section class="band"><div class="in chapter"><h2>A campus run on group chats</h2><div class="body"><p class="answer">I study at a university with around 50,000 students. The lost wallet is in one chat, the used textbook in another, tonight’s mess menu in a third, and the event you wanted was yesterday.</p><p>Latent puts all of it in one place. Then I added meal bookings, and it had to handle money.</p></div></div></section>
+  <section class="band tint" id="try"><div class="in stack-y"><div><h2>Forge a payment</h2><p class="intro">After a payment, the gateway signs the order and payment IDs with a secret only it and the server know. The server signs them again and compares. Your browser is doing that sum right now.</p></div><Signature /></div></section>
+  <section class="band"><div class="in stack-y"><div class="chapter"><h2>What Latent is</h2><div class="body"><p class="answer">A feed, a people directory, events, study groups, a marketplace, lost and found, mess bookings, clubs and a live campus map. React in front, Node.js and PostgreSQL behind.</p></div></div>
+    <Shots width={560} items={[{ src: map, alt: 'Latent campus map with places marked', cap: 'Every building, mess and court on one map' }, { src: meal, alt: 'Latent meal booking with an order summary', cap: 'Book a seat at the mess' }, { src: clubs, alt: 'Latent list of campus clubs', cap: 'Clubs, by interest' }, { src: groups, alt: 'Latent study groups to join', cap: 'Study groups before exams. Demo data.' }]} />
+  </div></section>
+</Story>

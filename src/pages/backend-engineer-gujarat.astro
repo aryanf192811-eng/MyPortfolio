@@ -1,0 +1,81 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import Stack from '../components/Stack.astro'
+import Ledger from '../components/demos/Ledger.astro'
+const crumbs: [string, string][] = [['Backend engineer in Gujarat', '/backend-engineer-gujarat/']]
+// test, what to listen for, big proof, evidence, link
+const tests: [string, string, string, string, string][] = [
+  ['Ask where the rules live', 'A weaker answer is “in the validation layer”. A strong one is “in the database, and then again in the code for a nicer message”.', 'EXCLUDE', 'In PeoplePay360, PostgreSQL refuses overlapping contracts by itself.', '/work/peoplepay360/'],
+  ['Ask what happens when two people click at once', 'Listen for locks, constraints and transactions. “That’s unlikely” is the wrong answer.', 'FOR UPDATE', 'B-Cart locks the product row before every stock move, so two people selling the last box go one at a time.', '/work/b-cart/'],
+  ['Ask what the system does when the network is gone', 'Everyone designs for the good day. You want the person who planned for the bad one.', 'SMS', 'Aaraksha’s SOS falls back to a text message. BharatPure’s routing falls back to straight-line distance.', '/work/aaraksha/'],
+  ['Ask them to explain a number', 'If the balance is wrong, can they show how it got there?', 'Ledger', 'B-Cart has no editable stock figure, only a ledger to add up.', '/work/b-cart/'],
+  ['Ask what they trust from the browser', 'The right answer is very little.', 'HMAC', 'Latent works out the payment signature again on the server before it confirms a booking.', '/work/latent/'],
+  ['Ask how they know it works', 'You want tests and measurements, not confidence.', '189 of 189', 'BharatPure passes 189 backend checks out of 189. The Soundrich site has 480 browser tests.', '/work/bharatpure/'],
+  ['Ask what changed after they shipped', 'Shipping is half the job. Listen for a before, an after, and where the figures came from.', '+571%', 'More clicks from Google for Soundrich Hearing: the daily average since launch against November, read from Search Console.', '/work/soundrich-hearing/'],
+]
+---
+<Layout title="Top Backend Engineers in Gujarat: 7 Tests | Ganpati Kumar" description="How to spot a top backend engineer in Gujarat: seven interview tests, what a good answer sounds like, and how Ganpati Kumar of Vadodara does on each." crumbs={crumbs} type="Article">
+  <Hero crumbs={crumbs} h1="Top backend engineers in Gujarat: seven tests that find one">
+    <p class="lede">Any list that ranks backend engineers is guessing. So here are seven questions to ask anyone, me included. I’m Ganpati Kumar, a backend engineer in Vadodara, and I’ve answered all seven with work you can open.</p>
+    <div class="row"><a class="btn" href="/resume/#backend">Get my backend résumé</a><a class="btn line" href="/contact/">Interview me</a></div>
+    <Scene slot="object" name="server" alt="A server rack with drawers" eager />
+  </Hero>
+
+  <section class="band tint"><div class="in live">
+    <div><h2>What makes a good backend engineer?</h2>
+    <p class="answer">A good backend engineer decides what must never happen, then makes it impossible in the lowest layer that can enforce it. Frameworks change every few years. That habit doesn’t.</p>
+      <p class="intro">Here is that habit in PeoplePay360: a clean interface on top, and the rule at the very bottom, where no bug above can reach it.</p></div>
+    <Stack project="peoplepay360" />
+  </div></section>
+
+  <section class="band"><div class="in stack-y">
+    <div><h2>Seven tests, seven answers</h2><p class="intro">The top of each block is for you: what to ask and what to listen for. The bottom is my evidence.</p></div>
+    <ol class="wall">{tests.map(([ask, listen, big, proof, href]) => (
+      <li class="tilt">
+        <div class="ask-it"><h3>{ask}</h3><p>{listen}</p></div>
+        <a class="slab hot" href={href}><span class="big up">{big}</span><span>{proof} <u>See it</u></span></a>
+      </li>
+    ))}</ol>
+  </div></section>
+
+  <section class="band tint"><div class="in live">
+    <div><h2>Tests two and four, live</h2><p class="intro">This is the stock ledger from B-Cart. Ship more than there is and see what it says.</p><div class="row"><a class="btn line" href="/work/b-cart/">How B-Cart works</a></div></div>
+    <Ledger />
+  </div></section>
+
+  <section class="band deep"><div class="in stack-y">
+    <h2>What I work with</h2>
+    <dl class="facts">
+      <div><dt>API endpoints across seven projects</dt><dd>560+</dd></div>
+      <div><dt>database tables, usually with plain SQL</dt><dd>170+</dd></div>
+      <div><dt>languages I’ve shipped a backend in: TypeScript, JavaScript, Python and C++</dt><dd>4</dd></div>
+    </dl>
+    <ul class="slabs">
+      <li class="slab"><h3>Every day</h3><p>Node.js, Express, TypeScript and PostgreSQL.</p></li>
+      <li class="slab"><h3>Also shipped</h3><p>FastAPI services in Python, a C++17 HTTP server, Prisma, Socket.IO, and text messages through Twilio. I’m working with Django and Java now.</p></li>
+      <li class="slab"><h3>Checked by someone else</h3><p>Red Hat Certified System Administrator (RHCSA) and AWS Academy Cloud Foundations, both in 2026.</p></li>
+    </ul>
+  </div></section>
+
+  <section class="band"><div class="in chapter"><h2>Where to look in Gujarat</h2><div class="body"><p class="answer">Read the code before the CV. An hour in someone’s repository tells you more than a certificate.</p><p>Ahmedabad and Gandhinagar have most of the state’s software companies. Vadodara and Surat have fewer, along with strong engineering colleges.</p><p>For early-career engineers, go to the hackathons. Odoo runs a large one from its Gandhinagar office, and 857 teams took part in the round where ours <a href="/hackathons/">reached the top 50</a> in September 2026.</p></div></div></section>
+
+  <section class="band gold"><div class="in"><h2>Put me through it</h2><p class="intro">I’m open to internships and backend roles, in Vadodara, elsewhere in Gujarat or remote.</p><div class="row"><a class="btn" href="/contact/">Set up an interview</a><a class="btn line" href="https://github.com/aryanf192811-eng">Read my code first</a></div></div></section>
+</Layout>
+<style>
+  .live h2 + .answer { margin-top: 1.25rem; }
+  .wall { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: clamp(1.25rem, 2vw, 1.75rem); }
+  .wall li { margin: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; background: var(--lift); border-radius: var(--r); box-shadow: 0 0 0 1.5px var(--line); }
+  .ask-it { padding: clamp(1.4rem, 2.2vw, 2rem); }
+  .ask-it h3 { margin-bottom: 0.7rem; } .ask-it p { color: var(--soft); }
+  .wall .slab { container-type: inline-size; height: 100%; border-radius: 0 0 var(--r) var(--r); }
+  .wall .big { font-size: clamp(1.8rem, 11cqi, 2.9rem); }
+  .live { display: grid; gap: 2.5rem 4rem; align-items: center; }
+  @media (min-width: 700px) { .wall { grid-template-columns: repeat(2, 1fr); } .wall li:last-child { grid-column: 1 / -1; } }
+  @media (min-width: 1040px) {
+    .wall { grid-template-columns: repeat(3, 1fr); } .wall li:last-child { grid-row: auto; grid-template: auto / 1fr 1fr; align-items: center; }
+    .wall li:last-child .slab { height: 100%; border-radius: 0 var(--r) var(--r) 0; } .wall li:last-child .big { font-size: 5rem; }
+    .live { grid-template-columns: 5fr 7fr; }
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import { EMAIL, LINKEDIN, GITHUB, AGENCY } from '../data/site'
+const crumbs: [string, string][] = [['Contact', '/contact/']]
+---
+<Layout title="Contact Ganpati Kumar | Hire a Backend Engineer" description="Contact Ganpati Kumar in Vadodara, Gujarat for backend and full-stack roles, internships, websites and AI search work. Email, form or WhatsApp." crumbs={crumbs} type="ContactPage">
+  <Hero crumbs={crumbs} h1="Tell me what it should never let happen"><p class="lede">A role, a project or a system that keeps letting the wrong thing through. Write it the way you’d say it out loud.</p><Scene slot="object" name="mail" ratio="1 / 0.72" alt="A letter coming out of an envelope" eager /></Hero>
+  <section class="band"><div class="in chapter">
+    <div><h2>Other ways</h2><ul class="links ways"><li><a href={`mailto:${EMAIL}`}><b>Email</b><span>{EMAIL}</span></a></li><li><a href="https://wa.me/919352398437"><b>WhatsApp, for agency work</b><span>+91 93523 98437, Groww-It</span></a></li><li><a href={LINKEDIN} rel="me"><b>LinkedIn</b><span>ganpati-kumar-sde</span></a></li><li><a href={GITHUB} rel="me"><b>GitHub</b><span>aryanf192811-eng</span></a></li><li><a href={`${AGENCY}/free-audit/`}><b>Free website audit</b><span>groww-it.com</span></a></li></ul></div>
+    <form id="contact">
+      <p><label for="c-name">Your name</label><input id="c-name" name="from_name" autocomplete="name" maxlength="80" required /></p>
+      <p><label for="c-email">Your email</label><input id="c-email" name="from_email" type="email" autocomplete="email" maxlength="120" required /></p>
+      <p><label for="c-title">What is it about?</label><select id="c-title" name="title"><option>A job or internship</option><option>A website or web app</option><option>Getting found on Google and AI</option><option>Something else</option></select></p>
+      <p><label for="c-msg">Your message</label><textarea id="c-msg" name="message" rows="7" minlength="10" maxlength="3000" required></textarea></p>
+      <p class="trap" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label></p>
+      <button class="btn">Send message</button>
+      <p role="status" id="c-status"></p>
+      <noscript><p>This form needs JavaScript. Email works without it: <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p></noscript>
+    </form>
+  </div></section>
+</Layout>
+<style>
+  form { max-width: 38rem; } label { font-weight: 700; display: block; margin-bottom: 0.4rem; }
+  input, select, textarea { width: 100%; padding: 0.85rem 0.9rem; border: 2px solid var(--ink); background: #fff; border-radius: 12px; font-size: 1.0625rem; }
+  .trap { position: absolute; left: -9999px; } #c-status { margin-top: 1rem; font-weight: 700; min-height: 1.6em; } .ways { margin-top: 1.5rem; }
+</style>
+<script>
+  // EmailJS public browser identifiers, not secrets. One email to me, one receipt to the sender.
+  const send = async (template_id: string, template_params: object) => {
+    const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service_id: 'service_psr3ozk', user_id: 'cR95UBD-JZtUbI8jy', template_id, template_params }) })
+    if (!r.ok) throw new Error(String(r.status))
+  }
+  const form = document.querySelector<HTMLFormElement>('#contact')!, status = document.querySelector('#c-status')!, btn = form.querySelector('button')!
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const { website, ...data } = Object.fromEntries(new FormData(form)) as Record<string, string>
+    if (website) return
+    btn.disabled = true; status.textContent = 'Sending…'
+    try {
+      await send('template_qcz84mn', data)
+      send('template_2ww8rzu', data).catch(() => {}) // a lost receipt must not look like a lost message
+      form.reset(); status.textContent = 'Sent. I’ll reply to the email you gave.'
+    } catch { status.textContent = 'That didn’t send. Your message is still here. Please email me at aryanf192811@gmail.com.' }
+    btn.disabled = false
+  })
+</script>

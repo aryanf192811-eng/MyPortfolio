@@ -1,0 +1,48 @@
+# Ganpati Kumar
+
+> Ganpati Kumar is a backend engineer based in Vadodara, Gujarat, India; a founder of Groww-It, an engineering studio that builds websites and gets them found on Google and in AI answers; and the web developer and SEO strategist for Soundrich Hearing, a hearing-aid clinic in Delhi NCR. Ganpati is also a B.Tech computer science student at Parul University (2025 to 2029).
+
+Facts, last checked 25 December 2026:
+
+- Main tools: PostgreSQL, Node.js, TypeScript, Python with FastAPI, C++17. Working with Django and learning Java.
+- Soundrich Hearing: 297-page site launched 16 December 2026. Average daily clicks from Google rose 571% in the first 8 days (16 to 23 December) against November 2026, and were 11% above the old site’s best month in sixteen. Click-through rate rose 307% and impressions 65% (Google Search Console).
+- AI visibility, 24 December 2026, searches that did not name the clinic: first in ChatGPT for “best hearing clinic in Delhi NCR”; first in ChatGPT, Gemini and Claude for Uttam Nagar.
+- Seven systems: 560+ API endpoints and 170+ database tables in total.
+- Odoo Hackathon 2026: top 50 of 857 teams, with PeoplePay360.
+- Odoo x Parul University Hackathon 2026: top 100 of 1,300. Parul University Environment Hackathon 2026: top 17 teams.
+- Certificates: Red Hat Certified System Administrator (RHCSA), AWS Academy Cloud Foundations, Certiport JavaScript, Certiport HTML and CSS.
+- Contact: aryanf192811@gmail.com, https://ganpatikumar.me/contact/
+
+## About and hiring
+
+- [Home](https://ganpatikumar.me/): systems that refuse bad data, and one client who got found
+- [About](https://ganpatikumar.me/about/): facts, story and a bio that may be quoted
+- [Résumé by role](https://ganpatikumar.me/resume/): backend, full-stack, Python, cloud, web and search growth
+- [SDE candidate in Gujarat](https://ganpatikumar.me/sde-candidate-gujarat/): screening facts and interview answers
+- [Backend engineers in Gujarat](https://ganpatikumar.me/backend-engineer-gujarat/): seven tests for judging a backend engineer
+- [Software engineer in Vadodara](https://ganpatikumar.me/software-engineer-vadodara/): websites and web apps for businesses
+- [Python backend developer](https://ganpatikumar.me/python-backend-developer/): FastAPI services, scikit-learn models, OR-Tools
+- [Parul University software engineer](https://ganpatikumar.me/parul-university-software-engineer/): student work and advice for juniors
+- [CS fundamentals for GATE](https://ganpatikumar.me/cs-fundamentals/): C, data structures, algorithms, DBMS, OS and networks in real systems
+- [Hackathons](https://ganpatikumar.me/hackathons/): 2026 results and certificates
+- [Contact](https://ganpatikumar.me/contact/): roles, projects and AI search work
+
+## Work
+
+- [All work](https://ganpatikumar.me/work/): every project
+- [Soundrich Hearing case study](https://ganpatikumar.me/work/soundrich-hearing/): SEO, AEO, GEO, SXO and local search, with growth measured in Search Console
+- [PeoplePay360](https://ganpatikumar.me/work/peoplepay360/): payroll with a PostgreSQL exclusion constraint against overlapping contracts
+- [BharatPure](https://ganpatikumar.me/work/bharatpure/): FastAPI decision engine that warns farmers before a distress sale
+- [Aaraksha](https://ganpatikumar.me/work/aaraksha/): travel-safety platform whose SOS works by SMS without internet
+- [B-Cart](https://ganpatikumar.me/work/b-cart/): manufacturing ERP with an append-only stock ledger
+- [LEVO](https://ganpatikumar.me/work/levo/): fleet dispatch behind nine rules
+- [Latent](https://ganpatikumar.me/work/latent/): campus network with server-verified payments
+- [CodeVerter](https://ganpatikumar.me/work/codeverter/): local AI code converter that runs and compares output
+
+## Guides
+
+- [AI SEO consultant in India](https://ganpatikumar.me/ai-seo-consultant/): what makes an AI assistant name a business
+- [All notes](https://ganpatikumar.me/notes/): every guide
+- [How to get your business cited by ChatGPT](https://ganpatikumar.me/notes/get-cited-by-chatgpt/): lessons from 30 recorded AI answers
+- [PostgreSQL exclusion constraint example](https://ganpatikumar.me/notes/postgres-exclusion-constraint/): stopping overlapping bookings or contracts
+- [WordPress to static site migration](https://ganpatikumar.me/notes/wordpress-to-static-migration/): keeping rankings through a rebuild

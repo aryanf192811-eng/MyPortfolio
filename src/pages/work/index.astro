@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Hero from '../../components/Hero.astro'
+import Scene from '../../components/Scene.astro'
+import Cards from '../../components/Cards.astro'
+import clinic from '../../assets/soundrich/desk-home.jpg'
+const crumbs: [string, string][] = [['Work', '/work/']]
+const others = [
+  ['ExamForge', 'A FastAPI backend and React app for exam preparation', 'https://examforgee.vercel.app'],
+  ['GateTrack', 'A GATE CSE 2028 study tracker I use myself', 'https://gatetrack.vercel.app'],
+  ['Clavicle Atlas', 'A 3D collarbone built from CT scans, for anatomy students', 'https://clavical.vercel.app'],
+  ['Recall', 'A public archive that links each incident to what caused it', 'https://recall-brown-beta.vercel.app'],
+  ['Traveloop', 'Trip planning with budgets and invoices, built at the Odoo x Parul hackathon', 'https://github.com/aryanf192811-eng/Pizza-Traveloop'],
+  ['HRMS dashboard', 'An HR command centre in React and TypeScript', 'https://hrms69.vercel.app/dashboard'],
+  ['GATE CSE Hub', '26 sets of notes covering the GATE computer science syllabus', 'https://github.com/aryanf192811-eng/Gatenotes'],
+]
+---
+<Layout title="Work: Backend, Python and AI Projects | Ganpati Kumar" description="Eight builds by Ganpati Kumar, each with a live test you can try to break: payroll, farm pricing, travel safety, ERP, fleet, payments, code and search." crumbs={crumbs} type="CollectionPage">
+  <Hero crumbs={crumbs} h1="Seven systems, one clinic, and none of them bluff"><p class="lede">Each one is built around a thing it will not let happen. Every page tells you why it was needed, opens up the engineering, and hands you a live piece to attack.</p><div class="row"><a class="btn" href="#systems">See the systems</a></div><Scene slot="object" name="rocket" ratio="1 / 0.86" alt="A white and orange rocket taking off" eager /></Hero>
+  <section class="band tint"><div class="in duo"><Scene name="monitor" ratio="1 / 0.76" shot={clinic} alt="The Soundrich Hearing home page" /><div><h2>Soundrich Hearing: +571% from Google</h2><p class="answer">A Delhi NCR hearing-aid clinic, rebuilt for people, search engines and AI. First in ChatGPT, Gemini and Claude for its own neighbourhood, and 11% above its best month in sixteen.</p><div class="row"><a class="btn" href="/work/soundrich-hearing/">Read the case study</a></div></div></div></section>
+  <section class="band" id="systems"><div class="in stack-y"><h2>The systems</h2><Cards /></div></section>
+  <section class="band tint"><div class="in chapter"><div><h2>Smaller builds</h2><p class="intro">Things I made because I wanted them to exist.</p></div><ul class="links">{others.map(([n, d, h]) => <li><a href={h}><b>{n}</b><span>{d}</span></a></li>)}</ul></div></section>
+  <section class="band gold"><div class="in"><h2>Got the next one?</h2><p class="intro">Tell me what it must never let happen.</p><div class="row"><a class="btn" href="/contact/">Write to me</a></div></div></section>
+</Layout>

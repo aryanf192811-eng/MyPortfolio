@@ -1,0 +1,115 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Scene from '../components/Scene.astro'
+import Keys from '../components/Keys.astro'
+import Growth from '../components/Growth.astro'
+import Roles from '../components/Roles.astro'
+import Ask from '../components/Ask.astro'
+import Contracts from '../components/demos/Contracts.astro'
+import { AGENCY } from '../data/site'
+import clinic from '../assets/soundrich/desk-price-finder.jpg'
+import pay from '../assets/screens/peoplepay360-1.jpg'
+import sos from '../assets/screens/aaraksha-3.jpg'
+import market from '../assets/screens/bharatpure-3.jpg'
+const picks: [string, string, string, string, ImageMetadata, string, string][] = [
+  ['monitor', 'PeoplePay360', 'Payroll that can’t pay anyone twice', 'PostgreSQL itself refuses the second contract. Top 50 of 857 teams at Odoo Hackathon 2026.', pay, 'PeoplePay360 payroll overview', '/work/peoplepay360/'],
+  ['phone', 'Aaraksha', 'An SOS that works without internet', 'No data in the mountains? The call for help still leaves, as a text message.', sos, 'Aaraksha on a phone after an SOS, with a rescue team on the way', '/work/aaraksha/'],
+  ['phone', 'BharatPure', 'The market that stops a bad sale', 'A Python engine that warns a farmer before the price is too low.', market, 'BharatPure listing verified crops with prices', '/work/bharatpure/'],
+]
+const now: [string, string, string, string][] = [
+  ['2026, now', 'Founder, Groww-It', 'The engineering studio I run with Naresh Suthar and Sudhanshu Ranjan. We build it, then we get it found.', AGENCY],
+  ['March 2026, now', 'Web developer and SEO strategist, Soundrich Hearing', 'Delhi NCR hearing-aid clinic: 297 pages, first in ChatGPT, +571% clicks.', '/work/soundrich-hearing/'],
+  ['September 2026', 'Top 50 of 857 teams, Odoo Hackathon', 'Zonal finalist with PeoplePay360.', '/hackathons/'],
+  ['August 2026', 'Red Hat Certified System Administrator', 'Linux, services and storage, examined on a live machine.', '/resume/#cloud'],
+  ['2025 to 2029', 'B.Tech computer science, Parul University', 'Studying to GATE CSE depth, and writing the notes in public.', '/cs-fundamentals/'],
+]
+---
+<Layout home type="ProfilePage" title="Ganpati Kumar | Backend Engineer, Founder of Groww-It" description="Ganpati Kumar builds backends that refuse bad data and gets businesses found on Google and in AI answers. Founder of Groww-It, Vadodara, Gujarat.">
+  <section class="hero"><div class="hero-in split">
+    <div>
+      <h1><span class="hi">Hi, I’m</span> <span class="name">Ganpati Kumar</span></h1>
+      <p class="lede">Backend engineer and founder of <a href={AGENCY}>Groww-It</a>. I build systems that refuse bad data, and I get businesses found on Google and recommended by ChatGPT.</p>
+      <div class="row"><a class="btn" href="/work/">See my work</a><a class="btn line" href="/resume/">Get my résumé</a></div>
+      <p class="hint" aria-hidden="true">Everything drawn here is real 3D. Spin it, poke it, switch off the lamp.</p>
+    </div>
+    <Scene name="lounge" ratio="1 / 0.92" alt="Ganpati, drawn in 3D: glasses, a mullet and a mint hoodie, on an orange beanbag with a laptop, under a lamp" eager />
+  </div></section>
+
+  <section class="band proof"><dl class="in facts">
+    <div><dt>more clicks from Google for Soundrich Hearing</dt><dd>+571%</dd></div>
+    <div><dt>in ChatGPT for “best hearing clinic in Delhi NCR”</dt><dd>1st</dd></div>
+    <div><dt>of 857 teams at Odoo Hackathon 2026</dt><dd>Top 50</dd></div>
+    <div><dt>API endpoints across seven systems</dt><dd>560+</dd></div>
+  </dl></section>
+
+  <section class="band"><div class="in duo">
+    <Scene name="desk" ratio="1 / 0.8" alt="Ganpati at a desk by a window, with an orange mug and a pile of books" />
+    <div><h2>Stubborn about one thing</h2>
+      <p class="answer">If something must never happen, the system should make it impossible. So I put the rule in the lowest layer that can hold it, usually PostgreSQL, where no bug above can reach.</p>
+      <p>I do the same with growth. The page, the schema, the speed and the ranking are one job, and I own all of it.</p>
+      <div class="row"><a class="btn line" href="/about/">More about me</a></div></div>
+  </div></section>
+
+  <section class="band tint"><div class="in duo wide-r">
+    <div><h2>Press a key</h2><p class="intro">Every key opens the place where I used it. No logos, no star ratings, just the evidence.</p><p class="intro">Working with Django and learning Java right now.</p></div>
+    <Keys />
+  </div></section>
+
+  <section class="band"><div class="in stack-y">
+    <h2>Selected work</h2>
+    <div class="duo lead">
+      <Scene name="monitor" ratio="1 / 0.74" shot={clinic} alt="The Soundrich Hearing price finder: list prices of six brands as dots, with a budget slider" />
+      <div><h3 class="big3">Soundrich Hearing</h3><p class="answer">A Delhi clinic that search was forgetting. We rebuilt it for people, for Google and for AI: on-page, technical, local, AEO, GEO and SXO, all by the same hands. ChatGPT, Gemini and Claude now name it first in Uttam Nagar.</p>
+        <div class="row"><a class="btn" href="/work/soundrich-hearing/">See how we did it</a><a class="btn line" href="/ai-seo-consultant/">Do this for my business</a></div></div>
+    </div>
+    <ul class="picks">{picks.map(([scene, name, claim, text, shot, alt, href]) => (
+      <li><Scene name={scene} ratio="1 / 0.86" shot={shot} alt={alt} /><a href={href}><h3>{name}: {claim}</h3><p>{text}</p></a></li>
+    ))}</ul>
+    <div class="row"><a class="btn line" href="/work/">All eight, and the smaller builds</a></div>
+  </div></section>
+
+  <section class="band tint"><div class="in stack-y">
+    <div><h2>Growth, in percentages</h2><p class="intro">Soundrich Hearing on Google. The old site was fading. On 16 December 2026 we launched the new one. Poke a bar.</p></div>
+    <Growth />
+  </div></section>
+
+  <section class="band" id="try"><div class="in duo wide-r">
+    <div><h2>Go on, try to pay someone twice</h2><p class="intro">This is the rule at the bottom of PeoplePay360. Give one employee a second salary and see who stops you.</p><Scene class="rack" name="server" ratio="1 / 0.86" alt="A server rack with drawers that open, and a database beside it" /></div>
+    <Contracts />
+  </div></section>
+
+  <section class="band tint"><div class="in chapter">
+    <h2>What I’m doing, and what I’ve done</h2>
+    <ol class="links">{now.map(([when, what, text, href]) => <li><a href={href}><b>{what}<small>{when}</small></b><span>{text}</span></a></li>)}</ol>
+  </div></section>
+
+  <section class="band"><div class="in stack-y">
+    <div class="duo hire"><div><h2>What are you hiring for?</h2><p class="intro">Five roles, five résumés, one page each. Take the one written for your job.</p><p class="intro">Looking wider? Here is how I’d judge <a href="/backend-engineer-gujarat/">a top backend engineer in Gujarat</a>, or <a href="/sde-candidate-gujarat/">an SDE candidate</a>.</p></div><Scene name="briefcase" ratio="1 / 0.6" alt="An orange briefcase full of papers" /></div>
+    <Roles />
+  </div></section>
+
+  <section class="band tint"><div class="in duo">
+    <div><h2>Ask me anything</h2><p class="intro">No chatbot guessing on my behalf. Every answer is something I wrote and can prove.</p><div class="asking"><Ask /></div></div>
+    <Scene name="robot" ratio="1 / 0.86" alt="A friendly robot holding up a starred answer" />
+  </div></section>
+
+  <section class="band gold"><div class="in duo cta">
+    <div><h2>Got a system that keeps letting the wrong thing through?</h2><p class="intro">Or a business nobody can find? Tell me about it.</p><div class="row"><a class="btn" href="/contact/">Write to me</a></div></div>
+    <Scene name="mail" ratio="1 / 0.6" alt="A letter coming out of an envelope" />
+  </div></section>
+</Layout>
+<style>
+  h1 { font-size: clamp(3.4rem, 8vw, 7.4rem); line-height: 0.9; } .hi { display: block; font-size: 0.32em; line-height: 1.2; letter-spacing: -0.01em; color: var(--txt); margin-bottom: 0.25em; }
+  .name { display: block; }
+  .hint { margin-top: 1.75rem; font-size: 0.95rem; color: var(--soft); }
+  .proof { padding-block: 0 clamp(1rem, 2vw, 2rem); }
+  .big3 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); margin-bottom: 0.7rem; }
+  @media (min-width: 820px) { .lead { grid-template-columns: 7fr 5fr; } }
+  .picks { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: 1.5rem clamp(1.25rem, 2.5vw, 2.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .picks li { margin: 0; background: var(--tint); border-radius: 26px; transition: translate 0.25s; } .picks li:nth-child(2) { background: var(--peach); }
+  @media (hover: hover) { .picks li:hover { translate: 0 -6px; } }
+  .picks a { display: block; text-decoration: none; padding: 0 1.5rem 1.5rem; } .picks h3 { margin-bottom: 0.5rem; } .picks a:hover h3 { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 3px; } .picks p { color: var(--soft); }
+  .rack { max-width: 24rem; margin-inline: auto; } .asking { margin-top: 1.5rem; }
+  .links small { display: block; font: 600 0.95rem/1.5 Figtree, sans-serif; letter-spacing: 0; color: var(--txt); }
+  .cta { grid-template-columns: 1fr; } @media (min-width: 820px) { .cta { grid-template-columns: 7fr 5fr; } } .cta .s3d { margin-block: -1.5rem; }
+</style>

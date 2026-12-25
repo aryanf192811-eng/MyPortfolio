@@ -1,0 +1,30 @@
+---
+import Story from '../../layouts/Story.astro'
+import Ledger from '../../components/demos/Ledger.astro'
+import Shots from '../../components/Shots.astro'
+import a from '../../assets/screens/bcart-1.jpg'
+import b from '../../assets/screens/bcart-2.jpg'
+import c from '../../assets/screens/bcart-3.jpg'
+const sql = `SELECT * FROM event_log
+WHERE status = 'pending'
+ORDER BY id ASC
+LIMIT 1
+FOR UPDATE SKIP LOCKED`
+---
+<Story slug="b-cart" title="B-Cart: An ERP Where Stock Is a Ledger | Ganpati Kumar" description="B-Cart is a manufacturing ERP on Node.js and PostgreSQL. Stock is an append-only ledger, never an editable number. Try to ship stock that isn’t there."
+  lede="Ask a warehouse how many units it has and you’ll get a number. Ask how it got that number and you’ll get a shrug. B-Cart always has the answer."
+  shot={b} alt="B-Cart stock ledger, one row for every movement with its balance"
+  under="Look at the first line of that SQL. I deleted the stock column from the database. Nobody can type a number that isn’t there."
+  built={[
+    ['One door for stock', 'Every module that touches stock calls the same function. It locks the product row first, so two people selling the last box go one at a time. The second gets a refusal, with the numbers in it.'],
+    ['Orders can’t skip steps', 'A draft can become confirmed or cancelled, and nothing else. The allowed moves are written down in one table, and any other move is an error.'],
+    ['A queue made of one table', 'Confirming an order writes an event in the same transaction, so neither can exist without the other. Workers claim events with <code>SKIP LOCKED</code>, and two never pick up the same job.'],
+  ]}
+  facts={[['104', 'API endpoints'], ['29', 'tables behind sales, purchasing and manufacturing'], ['5', 'kinds of stock move, and no other way to change stock'], ['4', 'state machines: sales, purchase, manufacturing and work orders']]}>
+  <section class="band"><div class="in chapter"><h2>The number that lies</h2><div class="body"><p class="answer">In most small systems, stock is a cell. Someone types 40. Then two salespeople each sell 25, a second apart. Both saw 40 and both were allowed.</p><p>The cell now says 15, and a customer is waiting for goods that never existed. The trouble is the cell. It holds an answer with no working.</p></div></div></section>
+  <section class="band tint" id="try"><div class="in stack-y"><div><h2>So there is no cell</h2><p class="intro">B-Cart writes one row for every movement and never changes a row. Stock on hand is what the rows add up to. Try to empty the warehouse twice.</p></div><Ledger /></div></section>
+  <section class="band"><div class="in stack-y"><div class="chapter"><h2>What B-Cart is</h2><div class="body"><p class="answer">An ERP for a business that makes things: products, bills of materials, sales, purchases, manufacturing orders and the work steps inside them.</p><p>Every unit can be traced back to where it came from, and every vendor earns a reliability score from what they delivered.</p></div></div>
+    <Shots width={560} items={[{ src: a, alt: 'B-Cart product catalogue', cap: 'The catalogue, with stock worked out live' }, { src: c, alt: 'B-Cart vendor reliability scores', cap: 'Vendors scored on what they delivered. Demo data.' }]} />
+  </div></section>
+  <pre slot="under" tabindex="0"><code>{sql}</code></pre>
+</Story>

@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets'
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import Cards from '../components/Cards.astro'
+import odoo from '../assets/certificates/odoo-hackathon-2026.png'
+import parul from '../assets/certificates/odoo-parul-hackathon-2026.png'
+import env from '../assets/certificates/parul-environment-hackathon-2026.png'
+const crumbs: [string, string][] = [['Hackathons', '/hackathons/']]
+const certs = [
+  { alt: 'Odoo Hackathon 2026 certificate of participation for Ganpati Kumar' },
+  { alt: 'Odoo x Parul University Hackathon 2026 certificate of participation for Ganpati Kumar' },
+  { alt: 'Parul University Environment Hackathon 2026 certificate of participation for Ganpati Kumar' },
+]
+---
+<Layout title="Odoo Hackathon 2026 & More: Results | Ganpati Kumar" description="Ganpati Kumar’s 2026 hackathons: Odoo top 50 of 857, Odoo x Parul University top 100 of 1,300, Parul Environment Hackathon top 17, and two SIH entries." crumbs={crumbs}>
+  <Hero crumbs={crumbs} h1="Odoo Hackathon 2026 and four more builds in one year">
+    <p class="lede">A hackathon is the honest version of a job interview. There is a clock, a stranger’s problem and nowhere to hide. These are mine from 2026: top 50 of 857 at Odoo, top 100 of 1,300, top 17, and two entries for Smart India Hackathon.</p>
+    <div class="row"><a class="btn" href="/work/peoplepay360/">See the Odoo build</a><a class="btn line" href="/resume/">Get my résumé</a></div>
+    <Scene slot="object" name="trophy" alt="A trophy" eager />
+  </Hero>
+
+  <section class="band deep"><div class="in odoo">
+    <div><h2>Top 50 of 857 teams</h2>
+      <p class="answer">Odoo Hackathon 2026, 5 and 6 September, Gandhinagar. More than 20,000 registrations.</p>
+      <p>The brief was HR and payroll. Naresh, Parth and I built <a href="/work/peoplepay360/">PeoplePay360</a>. Two things set it apart: a database that refuses a double contract, and a simulator that runs the real payroll and throws the result away.</p>
+      <div class="row"><a class="btn" href="/work/peoplepay360/">Try to break it</a></div></div>
+    <figure class="stage"><div class="room" role="img" aria-label="857 tiles, one for each team. The 50 raised tiles are the teams that reached the top 50."><div class="floor"><i class="rest"></i><i class="last"></i><i class="won"></i></div></div><figcaption>Every tile is a team. The 50 raised ones are the top 50.</figcaption></figure>
+  </div></section>
+
+  <section class="band"><div class="in stack-y">
+    <h2>Three certificates, three results</h2>
+    <div class="walls">
+      <figure><div class="tilt"><Image src={odoo} alt={certs[0].alt} width={620} widths={[380, 620, 1200]} sizes="(max-width: 960px) 90vw, 44vw" quality={70} /></div><figcaption>Odoo Hackathon 2026, participation certificate</figcaption>
+        <h3>Top 50 of 857</h3><p>A zonal final in Gandhinagar, and a payroll system that explains every payslip.</p></figure>
+      <figure><div class="tilt"><Image src={parul} alt={certs[1].alt} width={620} widths={[380, 620, 1200]} sizes="(max-width: 960px) 90vw, 32vw" quality={70} /></div><figcaption>Odoo x Parul University Hackathon 2026, participation certificate</figcaption>
+        <h3>Top 100 of 1,300</h3><p>13 and 14 June, Parul University. We built Traveloop, a trip planner with budgets, packing lists and PDF invoices on 11 PostgreSQL tables. <a href="https://github.com/aryanf192811-eng/Pizza-Traveloop">The code is public.</a></p></figure>
+      <figure><div class="tilt"><Image src={env} alt={certs[2].alt} width={420} widths={[320, 420, 840]} sizes="(max-width: 960px) 70vw, 24vw" quality={70} /></div><figcaption>Parul University Environment Hackathon 2026, participation certificate</figcaption>
+        <h3>Top 17 teams</h3><p>Round 3, June, Parul University. The theme was designing sustainable futures in a digital age.</p></figure>
+    </div>
+  </div></section>
+
+  <section class="band tint"><div class="in stack-y">
+    <div><h2>Smart India Hackathon 2026: two entries</h2><p class="intro">Aaraksha keeps travellers safe where there is no signal, in the Student Innovation category. BharatPure answers problem SIH26033 from the Ministry of Consumer Affairs, on fair prices for farmers.</p></div>
+    <Cards only={['aaraksha', 'bharatpure']} />
+  </div></section>
+
+  <section class="band gold"><div class="in stack-y">
+    <h2>What I tell first-timers</h2>
+    <ul class="tell">
+      <li><h3>Pick one thing to be unreasonable about</h3><p>Judges see many dashboards. Few teams can say “try to break this” and hand over the laptop.</p></li>
+      <li><h3>Draw the tables before the screens</h3><p>An hour on the schema saves the panic at 4 a.m. Screens are easy to change. Tables aren’t.</p></li>
+      <li><h3>Say what is fake</h3><p>If a part is a mock-up, label it. A judge who finds out alone stops believing the rest.</p></li>
+    </ul>
+    <div class="row"><a class="btn" href="/contact/">Build something with me</a><a class="btn line" href="/parul-university-software-engineer/">Advice for Parul juniors</a></div>
+  </div></section>
+</Layout>
+<style>
+  .odoo { display: grid; gap: 3rem 4rem; align-items: center; } .odoo .answer { margin-top: 1.75rem; }
+  .odoo figcaption { text-align: center; }
+  /* 857 tiles: 25 in a row, 34 rows and 7 more. The first two rows are the 50. */
+  .room { height: 66cqw; perspective: 170cqw; perspective-origin: 50% 20%; }
+  .floor { --u: 2.25cqw; position: absolute; left: 48%; top: 50%; width: calc(var(--u) * 25); height: calc(var(--u) * 35); margin: calc(var(--u) * -20.5) 0 0 calc(var(--u) * -12.5); transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); transform: rotateX(calc(60deg - var(--my) * 7deg)) rotateZ(calc(-32deg + var(--mx) * 9deg)); }
+  .floor i { --c: color-mix(in srgb, var(--soft) 45%, var(--deep)); position: absolute; left: 0; bottom: calc(var(--u) * 2); width: 100%; height: calc(var(--u) * 32); background: conic-gradient(from 90deg at 16% 16%, var(--c) 25%, transparent 0) 0 0 / var(--u) var(--u); transform-style: preserve-3d; }
+  .floor .last { bottom: calc(var(--u) * 34); height: var(--u); width: calc(var(--u) * 7); }
+  .floor .won { --c: var(--hot); bottom: 0; height: calc(var(--u) * 2); background-color: color-mix(in srgb, var(--hot) 45%, var(--deep)); transform: translateZ(calc(var(--u) * 3.2)); }
+  .won::before, .won::after { content: ''; position: absolute; background: var(--hot); }
+  .won::before { left: 0; right: 0; top: 100%; height: calc(var(--u) * 3.2); transform-origin: top; transform: rotateX(-90deg); filter: brightness(0.86); }
+  .won::after { top: 0; bottom: 0; right: 100%; width: calc(var(--u) * 3.2); transform-origin: right; transform: rotateY(-90deg); filter: brightness(0.62); }
+  .walls { display: grid; gap: 3rem clamp(1.5rem, 3vw, 3rem); align-items: end; perspective: 1800px; }
+  .walls .tilt { box-shadow: 0 10px 0 var(--hot); } .walls img { width: 100%; } .walls figure:last-child .tilt { max-width: 24rem; }
+  .walls h3 { margin: 1rem 0 0.4rem; }
+  .tell { list-style: none; margin-bottom: 0; padding: 0; display: grid; gap: 2rem; } .tell h3 { margin-bottom: 0.6rem; } .tell li { margin: 0; padding: 1.4rem 0 0; border-top: 3px solid; } 
+  @media (min-width: 960px) { .odoo { grid-template-columns: 5fr 7fr; } .walls { grid-template-columns: 5fr 4.4fr 2.9fr; align-items: start; } .tell { grid-template-columns: repeat(3, 1fr); } }
+</style>

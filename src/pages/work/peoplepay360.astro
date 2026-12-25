@@ -1,0 +1,29 @@
+---
+import Story from '../../layouts/Story.astro'
+import Contracts from '../../components/demos/Contracts.astro'
+import Shots from '../../components/Shots.astro'
+import a from '../../assets/screens/peoplepay360-1.jpg'
+import b from '../../assets/screens/peoplepay360-2.jpg'
+import c from '../../assets/screens/peoplepay360-3.jpg'
+---
+<Story slug="peoplepay360" title="PeoplePay360: Payroll PostgreSQL Protects | Ganpati Kumar" description="How PeoplePay360 uses a PostgreSQL exclusion constraint to make overlapping contracts impossible. Odoo Hackathon 2026, top 50 of 857 teams."
+  lede="Payroll goes wrong quietly. Nobody notices the second contract until somebody has been paid twice. So I made the second contract impossible."
+  shot={a} alt="PeoplePay360 payroll overview"
+  under="Most systems check for a clash in the app and hope. Here the interface, the API and every future script all stand on one rule, and PostgreSQL holds it."
+  built={[
+    ['The rule lives below the code', 'An exclusion constraint compares every new row with the ones already there. Same employee and touching dates means no row, even when two requests land at the same moment. <a href="/notes/postgres-exclusion-constraint/">I wrote up the pattern.</a>'],
+    ['The simulator is the real engine', '“What if we raised the allowance?” opens a transaction, runs the exact function real payroll uses, reads the answer and always rolls back. There is no second calculator to drift.'],
+    ['Every payslip can explain itself', 'Payslip Diff compares two months line by line and says why the figure changed. Salary formulas run in a real parser, never in eval.'],
+  ]}
+  facts={[['Top 50', 'of 857 teams at Odoo Hackathon 2026'], ['70', 'API endpoints'], ['19', 'tables, every query in SQL we wrote'], ['1', 'payroll engine, shared by real runs and simulations']]}>
+  <section class="band"><div class="in chapter"><h2>Why payroll needs a stubborn database</h2><div class="body">
+    <p class="answer">A payslip is where four records have to agree: the contract, the work schedule, the attendance and the leave. Most HR tools store them apart and hope they match on payday.</p>
+    <p>The nastiest failure is a raise. Someone adds the new contract, forgets to end the old one, and now one person has two active salaries.</p>
+  </div></div></section>
+  <section class="band tint" id="try"><div class="in stack-y"><div><h2>Now try to pay someone twice</h2><p class="intro">This page runs the rule in your browser. In the real system PostgreSQL enforces it, so no code path can get around it.</p></div><Contracts /></div></section>
+  <section class="band"><div class="in stack-y"><div class="chapter"><h2>What PeoplePay360 is</h2><div class="body">
+    <p class="answer">HR and payroll built around the employee record. A raise is a new contract, and the old one stays true for old payslips.</p>
+    <p>A payrun picks its scope, runs the salary rules, and flags missing bank details or duplicate payslips before anything is final. Naresh, Parth and I built it in PostgreSQL, Express, React and Node.js.</p></div></div>
+    <Shots width={560} items={[{ src: b, alt: 'A PeoplePay360 payslip showing the rule behind each line', cap: 'A payslip that shows the rule behind each line' }, { src: c, alt: 'PeoplePay360 contracts list with back-to-back contracts', cap: 'Back-to-back contracts, never overlapping. Demo data.' }]} />
+  </div></section>
+</Story>

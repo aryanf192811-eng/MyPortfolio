@@ -1,0 +1,95 @@
+---
+import { Image } from 'astro:assets'
+import Layout from '../../layouts/Layout.astro'
+import Hero from '../../components/Hero.astro'
+import Stack from '../../components/Stack.astro'
+import Scene from '../../components/Scene.astro'
+import Growth from '../../components/Growth.astro'
+import AiWins from '../../components/AiWins.astro'
+import home from '../../assets/soundrich/desk-home.jpg'
+import desk from '../../assets/soundrich/desk-price-finder.jpg'
+import phone from '../../assets/soundrich/phone-signia.jpg'
+import { AGENCY } from '../../data/site'
+const crumbs: [string, string][] = [['Work', '/work/'], ['Soundrich Hearing', '/work/soundrich-hearing/']]
+const plates = [
+  { label: 'What people see', src: home, alt: 'The Soundrich Hearing home page' },
+  { label: 'What Google reads', api: ['297 pages, one search each', '1,806 questions answered', '118 medical web pages', '571 prices, dated', '21 pages in Hindi', '42 schema types', '0 broken links'] },
+  { label: 'What AI crawls', code: `User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+Allow: /
+
+# llms.txt lists every page` },
+]
+// Each discipline: what we did, then what makes it unusual.
+const craft: [string, string, string][] = [
+  ['On-page SEO', 'One search, one owner', 'All 297 pages have their own job. No two chase the same search, no title is repeated, and every clinic page has more than 250 links pointing to it instead of 38.'],
+  ['Technical SEO', '45 KB, then it’s done', 'WordPress and its 62 scripts are gone. The home page is 45 KB of HTML and scores 99 for speed on a phone. 480 browser tests run against the site.'],
+  ['AEO', 'The answer comes first', '294 pages open with a question and a 40 to 60 word answer, ready for Google to lift straight into an AI Overview.'],
+  ['GEO and AIO', 'We invite the machines', 'Every major AI crawler is named and allowed. A plain-text guide lists every page for them, and a test fails if one goes missing.'],
+  ['SXO', 'A visit has to end in a call', 'A price finder that understands Hindi, English and both at once. An EMI calculator. An online hearing check. Call and WhatsApp stay within reach of your thumb.'],
+  ['Local SEO', 'Own the map', 'Both Google profiles rewritten with 35 services each, Hindi terms included, and posts every week. Bing Places live for both centres.'],
+  ['Off-page SEO', 'One business, everywhere', '25 listings audited so every directory tells the same story, and the clinic’s profiles joined into one entity that search engines can verify.'],
+  ['Migration', 'Nothing left behind', 'About 530 old WordPress addresses now lead to their closest new page, so years of links kept their value.'],
+]
+const ranks: [string, string, string][] = [
+  ['signia hearing aid price in india', '1.0', ''], ['pta test price in hindi', '1.3', ''], ['soundrich hearing', '1.5', ''],
+  ['signia hearing aid price', '2.3', 'from 6.1'], ['hearing aids quote', '2.4', ''], ['hearing aid compatibility means', '3.2', 'from 6.3'], ['hearing aid in dwarka', '6.2', 'from 10.2'],
+]
+---
+<Layout title="Soundrich Hearing SEO Case Study: +571% | Ganpati Kumar" description="How SEO, AEO, GEO and SXO took a Delhi hearing clinic to +571% Google clicks and first place in ChatGPT, Gemini and Claude. Every number has a source." crumbs={crumbs} type="Article">
+  <Hero crumbs={crumbs} h1="Soundrich Hearing: +571% from Google, and first in ChatGPT">
+    <p class="lede">A Delhi NCR hearing clinic was disappearing from search. I run their SEO and web development. We took the whole thing apart, rebuilt it for people and for machines, and brought it back in eight days.</p>
+    <div class="row"><a class="btn" href="#growth">See the growth</a><a class="btn line" href="https://soundrichhearing.com">Open the live site</a></div>
+    <Scene slot="object" name="monitor" shot={home} alt="The Soundrich Hearing home page" ratio="1 / 0.76" eager />
+  </Hero>
+
+  <section class="band tint" id="growth"><div class="in stack-y">
+    <div><h2>The old site was fading. Then we launched.</h2><p class="intro">Poke a bar.</p></div>
+    <Growth all />
+  </div></section>
+
+  <section class="band"><div class="in stack-y">
+    <div class="chapter"><h2>In short</h2><div class="body"><p class="answer">Soundrich Hearing is a hearing-aid clinic in Delhi NCR with centres in Dwarka and Uttam Nagar. On 16 December 2026 I replaced its WordPress site with 297 fast static pages, built around search, AI answers and local intent. Average daily clicks from Google rose 571% over November, and ChatGPT names the clinic first for “best hearing clinic in Delhi NCR”.</p></div></div>
+    <div class="devices">
+      <Scene name="monitor" ratio="1 / 0.72" shot={desk} alt="The Soundrich price finder: list prices of six brands as dots, with a budget slider set to 50,000 rupees" />
+      <Scene name="phone" ratio="1 / 1.1" shot={phone} alt="The Signia brand page on a phone, with a price card and illustrated hearing aids" />
+    </div>
+  </div></section>
+
+  <section class="band tint"><div class="in stack-y">
+    <div class="duo"><Scene name="robot" ratio="1 / 0.8" alt="A friendly robot holding up a starred answer" /><div><h2>Ask an AI for a clinic. It says ours.</h2><p class="answer">A family in Delhi no longer scrolls ten blue links. They ask one question and call the first name. So we made the clinic the first name.</p></div></div>
+    <AiWins />
+  </div></section>
+
+  <section class="band"><div class="in stack-y">
+    <div class="chapter"><h2>We didn’t do “SEO”. We did all of it.</h2><div class="body"><p class="answer">Most agencies sell one of these as a package. They only work when the same person holds every one, because a fast page with no answer, or an answer nobody can crawl, is worth nothing.</p></div></div>
+    <ul class="slabs craft">{craft.map(([k, h, t], i) => <li class="tilt"><div class:list={['slab', { hot: i === 0 || i === 3 }]}><p class="k">{k}</p><h3>{h}</h3><p>{t}</p></div></li>)}</ul>
+  </div></section>
+
+  <section class="band tint"><div class="in stack-y">
+    <h2>Where Google puts them now</h2>
+    <ol class="ladder">{ranks.map(([q, p, from]) => <li style={`--p:${p}`}><b>{p}</b><span>{q}</span>{from && <small>{from}</small>}</li>)}</ol>
+    <p class="note">Average position in India, 16 to 24 December 2026, against 26 November to 15 December. For the Signia price searches this includes the link inside Google’s own AI answer.</p>
+  </div></section>
+
+  <section class="band"><div class="in stack-y">
+    <div class="duo"><div><h2>The part most agencies can’t copy</h2><p class="answer">What people see is a third of it. Below sits what Google reads, and below that what AI crawlers are told.</p></div><Stack plates={plates} /></div>
+    <ul class="slabs">
+      <li class="tilt"><div class="slab"><h3>We wrote the engine</h3><p>No theme, no page builder, no plugins. One small Node.js program turns the clinic’s data into 297 pages. Change a price once and every page that mentions it changes.</p></div></li>
+      <li class="tilt"><div class="slab"><h3>We test the machines</h3><p>Anyone can post a lucky screenshot. We wrote ten questions a patient would ask, put them to three assistants logged out, and we ask again every month.</p></div></li>
+      <li class="tilt"><div class="slab"><h3>We ship like software</h3><p>If a page loses its link, its answer or its place in the AI guide, the build fails before Google ever sees it. Search engines hear about every change the moment it goes live.</p></div></li>
+    </ul>
+    <p class="answer">Curious how the move worked? <a href="/notes/wordpress-to-static-migration/">Leaving WordPress without losing rankings</a>. Or how the AI part works: <a href="/notes/get-cited-by-chatgpt/">how to get cited by ChatGPT</a>.</p>
+  </div></section>
+
+  <section class="band gold"><div class="in chapter"><h2>Your business next?</h2><div class="body"><p class="answer">I do this through my agency, Groww-It. Start with a free audit: the three fixes that would move you most.</p><div class="row"><a class="btn" href={`${AGENCY}/free-audit/`}>Get a free audit</a><a class="btn line" href="/ai-seo-consultant/">How I approach AI search</a></div></div></div></section>
+</Layout>
+<style>
+  .devices { display: grid; align-items: center; } @media (min-width: 760px) { .devices { grid-template-columns: 2.1fr 1fr; } }
+  .craft .k { font-weight: 700; color: var(--txt); margin-bottom: 1.5rem; }
+  .ladder { list-style: none; padding: 0; } .ladder li { margin: 0 0 0.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; padding: 0.7rem 1.2rem; border-radius: 14px; background: linear-gradient(90deg, var(--mint) calc((11 - var(--p)) * 10%), #fff 0); transition: translate 0.2s; }
+  .ladder li:hover { translate: 10px 0; } .ladder b { font: 800 clamp(1.7rem, 2.6vw, 2.4rem)/1 var(--display); min-width: 2em; } .ladder span { font-size: clamp(1.05rem, 1.4vw, 1.25rem); font-weight: 600; } .ladder small { font-size: 1rem; color: var(--txt); font-weight: 700; background: #fff; border-radius: 8px; padding: 0.1rem 0.6rem; }
+</style>

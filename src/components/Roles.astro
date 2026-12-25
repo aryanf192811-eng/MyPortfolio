@@ -1,0 +1,6 @@
+---
+// The five résumés, one per role.
+import { roles } from '../data/resume.mjs'
+---
+<ul class="slabs">{roles.map((r) => <li class="tilt"><a class="slab" href={`/resume/#${r.id}`}><h3 class="up">{r.label}</h3><p>{r.short}</p></a></li>)}</ul>
+<style>.slabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }</style>

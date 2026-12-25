@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+---
+<Layout title="Page not found | Ganpati Kumar" description="This page does not exist. Find Ganpati Kumar’s work, résumé and contact details from here." noindex>
+  <Hero h1="That page isn’t here"><p class="lede">The address is wrong or the page has moved. Poke the snake if you like, then pick a way out.</p><div class="row"><a class="btn" href="/">Go home</a><a class="btn line" href="/work/">See the work</a></div><Scene slot="object" name="snake" ratio="1 / 0.86" alt="A coiled orange and mint snake" eager /></Hero>
+</Layout>

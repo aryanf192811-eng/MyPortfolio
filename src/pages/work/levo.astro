@@ -1,0 +1,24 @@
+---
+import Story from '../../layouts/Story.astro'
+import Dispatch from '../../components/demos/Dispatch.astro'
+import Shots from '../../components/Shots.astro'
+import a from '../../assets/screens/levo-1.jpg'
+import b from '../../assets/screens/levo-2.jpg'
+import c from '../../assets/screens/levo-3.jpg'
+---
+<Story slug="levo" title="LEVO: Fleet Dispatch Behind Nine Rules | Ganpati Kumar" description="LEVO checks nine rules before a truck may leave, then saves four records together or none. Take the controls and try to dispatch an overweight truck."
+  lede="An overloaded truck with a lapsed licence behind the wheel is not a data-entry problem. LEVO treats it as something that must not leave the yard."
+  shot={a} alt="LEVO fleet analytics, shown under its hackathon name TransitOps"
+  under="Nine rules sit between the button and the road: four about the vehicle, four about the driver, one about the load. They run when a trip is planned, and again when it leaves."
+  built={[
+    ['Four records, one commit', 'A dispatch changes the trip, the vehicle, the driver and the event log together. You never get a truck marked “on trip” with no trip.'],
+    ['Refusals a person can use', '“Cargo 600kg exceeds vehicle capacity of 500kg (excess: 100.0kg).” Every no comes with the reason and the number.'],
+    ['The workshop books itself', 'Finish a trip and the odometer updates. If a service is due, the vehicle goes to the workshop on its own.'],
+  ]}
+  facts={[['9', 'rules before any truck moves'], ['4', 'records saved together, or none'], ['53', 'API endpoints'], ['11', 'data models']]}>
+  <section class="band"><div class="in chapter"><h2>Who says the truck can go?</h2><div class="body"><p class="answer">In a small fleet the answer lives in someone’s head. They know which van is in the workshop, whose licence runs out this month and what the old truck can really carry.</p><p>On the day they are off sick, the wrong truck goes out. LEVO moves that knowledge into nine rules that never have a day off.</p></div></div></section>
+  <section class="band tint" id="try"><div class="in stack-y"><div><h2>Your turn to dispatch</h2><p class="intro">Load the truck and pick a driver. The refusals are the real messages from the LEVO server.</p></div><Dispatch /></div></section>
+  <section class="band"><div class="in stack-y"><div class="chapter"><h2>What LEVO is</h2><div class="body"><p class="answer">A fleet platform in TypeScript from end to end: vehicles, drivers, trips, maintenance and costs, with four roles that see only what they should.</p><p>It was built under the name TransitOps, which is what you’ll see on the screens.</p></div></div>
+    <Shots width={560} items={[{ src: b, alt: 'LEVO new trip form warning that 600 kg is too much for a 500 kg van', cap: '600 kg on a 500 kg van: refused before it is saved' }, { src: c, alt: 'LEVO dispatch board with trips by status', cap: 'The dispatch board. Demo data.' }]} />
+  </div></section>
+</Story>

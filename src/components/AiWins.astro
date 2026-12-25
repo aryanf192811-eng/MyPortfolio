@@ -1,0 +1,8 @@
+---
+import { aiWins } from '../data/site'
+---
+<ul class="slabs">
+  {aiWins.map(([q, pos, who]) => <li class="tilt"><div class="slab"><b class="big up">{pos}</b><h3>“{q}”</h3><p>{who}</p></div></li>)}
+</ul>
+<p class="note">Our best answers from a ten-search test on 24 December 2026, run logged out. No question mentioned the clinic. We repeat the test every month.</p>
+<style>.slabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); } .slabs + .note { margin-top: 1.25rem; }</style>

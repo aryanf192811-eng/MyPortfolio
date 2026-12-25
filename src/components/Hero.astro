@@ -1,0 +1,16 @@
+---
+// Put a 3D object in with <Stack slot="object" />.
+interface Props { h1: string; crumbs?: [string, string][] }
+const { h1, crumbs = [] } = Astro.props
+const split = Astro.slots.has('object')
+---
+<section class="hero">
+  <div class:list={['hero-in', { split }]}>
+    <div>
+      {crumbs.length > 0 && <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a>{crumbs.slice(0, -1).map(([n, p]) => <> / <a href={p}>{n}</a></>)}</nav>}
+      <h1 set:html={h1} />
+      <slot />
+    </div>
+    {split && <slot name="object" />}
+  </div>
+</section>

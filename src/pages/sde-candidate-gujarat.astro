@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets'
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import Roles from '../components/Roles.astro'
+import Contracts from '../components/demos/Contracts.astro'
+import safety from '../assets/screens/aaraksha-3.jpg'
+import map from '../assets/screens/aaraksha-1.jpg'
+import pay from '../assets/screens/peoplepay360-2.jpg'
+import desk from '../assets/soundrich/desk-home.jpg'
+import trace from '../assets/screens/bharatpure-2.jpg'
+const crumbs: [string, string][] = [['SDE candidate in Gujarat', '/sde-candidate-gujarat/']]
+const rows: [string, string][] = [
+  ['Role', 'Software development engineer: backend first, full-stack when needed'], ['Level', 'Intern now; full-time from 2029'], ['Place', 'Vadodara, Ahmedabad, Gandhinagar, or remote'],
+  ['Degree', 'B.Tech CSE, Parul University, 2025 to 2029, CGPA 7.80'], ['Languages', 'JavaScript, TypeScript, Python, C++, C, SQL. Learning Java'], ['Backend', 'Node.js, Express, FastAPI, PostgreSQL. Working with Django'],
+  ['Certificates', 'RHCSA, AWS Academy Cloud Foundations, Certiport JavaScript, Certiport HTML and CSS'], ['Real client', 'Soundrich Hearing, since March 2026'],
+]
+const qs: { q: string; a: string; src: ImageMetadata; alt: string }[] = [
+  { q: 'Describe a system you designed', a: 'Aaraksha: four portals that share one live picture of an emergency, with a text-message path for when there is no internet. 173 endpoints, 45 tables, 37 real-time events. <a href="/work/aaraksha/">The story</a>', src: map, alt: 'Aaraksha live map in the control room' },
+  { q: 'Tell me about a hard bug you found', a: 'An early Aaraksha answered every text with “Help is coming”, even one it could not read. I found it and split the replies three ways. Now a message it can’t understand gets told exactly what to send. <a href="/work/aaraksha/">Try the parser</a>', src: safety, alt: 'Aaraksha safety centre with the SOS button' },
+  { q: 'Have you worked with a real customer?', a: 'Yes. I moved a clinic’s live website off WordPress and kept about 530 old addresses working. Clicks from Google are up 571%, daily average since launch against November. <a href="/work/soundrich-hearing/">The case study</a>', src: desk, alt: 'Soundrich Hearing home page' },
+  { q: 'Have you worked in a team?', a: 'PeoplePay360 was three of us against a hackathon clock, and we reached the top 50 of 857 teams. BharatPure was a team entry. I also run an agency with two co-founders. <a href="/hackathons/">The hackathons</a>', src: pay, alt: 'A PeoplePay360 payslip, worked out line by line' },
+  { q: 'How do you know your code works?', a: 'I run it and count. BharatPure passes 189 of 189 backend regression checks, and the Soundrich site has 480 browser tests. <a href="/work/bharatpure/">See BharatPure</a>', src: trace, alt: 'BharatPure batch history from harvest to quality test' },
+]
+---
+<Layout title="SDE Candidate in Gujarat: Backend & Full-Stack | Ganpati Kumar" description="Hiring an SDE in Gujarat? Screening facts, straight answers to five interview questions, live code and role-specific résumés for Ganpati Kumar, Vadodara." crumbs={crumbs}>
+  <Hero crumbs={crumbs} h1="SDE candidate in Gujarat: your first interview, already done">
+    <p class="lede">You have forty CVs and one afternoon. Here are the screening answers, in the order you’d ask for them. It should take three minutes.</p>
+    <div class="row"><a class="btn" href="/resume/">Pick the right résumé</a><a class="btn line" href="/contact/">Set up a call</a></div>
+    <Scene slot="object" name="laptop" alt="An open laptop" eager />
+  </Hero>
+
+  <section class="band tint"><div class="in stack-y"><div><h2>Pull the résumé that fits your role</h2><p class="intro">One page each, written for that job.</p></div><Roles /></div></section>
+
+  <section class="band deep"><div class="in stack-y"><h2>The screening sheet</h2>
+    <dl class="sheet">{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  </div></section>
+
+  <section class="band"><div class="in stack-y"><h2>Five questions you’d ask anyway</h2>
+    <div class="talk">{qs.map(({ q, a, src, alt }) => (
+      <article class:list={{ tall: src.height > src.width }}>
+        <div class="shot tilt"><Image class="up" src={src} alt={alt} width={560} widths={[320, 560, 1000]} sizes="(max-width: 960px) 80vw, 40vw" quality={67} /></div>
+        <div class="reply"><h3>{q}</h3><p set:html={a} /></div>
+      </article>
+    ))}</div>
+  </div></section>
+
+  <section class="band tint"><div class="in stack-y">
+    <div><h2>Check me in ten minutes</h2><p class="intro">Start here: give this employee two contracts at once. The rule that stops you is the one in PeoplePay360’s database.</p></div>
+    <Contracts />
+    <ul class="slabs">
+      <li><a class="slab tilt" href="https://github.com/aryanf192811-eng/pay360"><h3>Read the migrations</h3><p>See that the rule is real, in PostgreSQL.</p></a></li>
+      <li><a class="slab tilt" href="https://soundrichhearing.com"><h3>Speed-test a live site</h3><p>Run any speed test you like on soundrichhearing.com.</p></a></li>
+      <li><a class="slab tilt" href="/backend-engineer-gujarat/"><h3>Give me the seven tests</h3><p>What to ask any backend engineer, with my answers.</p></a></li>
+      <li><a class="slab tilt hot" href="/contact/"><h3>Ask me why</h3><p>Pick any line of my code. I’ll tell you why it is the way it is.</p></a></li>
+    </ul>
+  </div></section>
+</Layout>
+<style>
+  .sheet { display: grid; gap: 1.1rem; } .sheet div { background: var(--slab); border-radius: 8px; padding: clamp(1.25rem, 2vw, 2rem); box-shadow: 0 6px 0 var(--line); }
+  .sheet dt { color: #ffb27d; font-weight: 700; } .sheet dd { line-height: 1.35; margin-top: 0.35rem; text-wrap: balance; }
+  .talk { display: grid; gap: clamp(2rem, 3vw, 3rem) clamp(1.5rem, 3vw, 3rem); }
+  .shot { background: var(--hot); border-radius: 10px; padding: 7% 7% 0; aspect-ratio: 16 / 10; } .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 8px 8px 0 0; }
+  .tall .shot { display: grid; justify-items: center; padding-top: 5%; overflow: hidden; } .tall .shot img { width: min(62%, 17rem); }
+  .reply { margin-top: 1.5rem; } .reply h3 { margin-bottom: 0.6rem; } .reply p { color: var(--soft); max-width: 40rem; }
+  @media (min-width: 640px) { .sheet { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) {
+    .sheet { grid-template-columns: repeat(4, 1fr); }
+    .talk { grid-template-columns: repeat(6, 1fr); } .talk article { grid-column: span 2; } .talk article:nth-child(-n + 2) { grid-column: span 3; }
+  }
+</style>

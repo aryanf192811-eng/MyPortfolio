@@ -1,0 +1,32 @@
+---
+import Story from '../../layouts/Story.astro'
+import Distress from '../../components/demos/Distress.astro'
+import Shots from '../../components/Shots.astro'
+import shop from '../../assets/screens/bharatpure-3.jpg'
+import buyer from '../../assets/screens/bharatpure-1.jpg'
+import trace from '../../assets/screens/bharatpure-2.jpg'
+import trust from '../../assets/work/bharatpure-trust.jpg'
+---
+<Story slug="bharatpure" title="BharatPure: FastAPI Engine for Fair Farm Prices" description="BharatPure warns farmers before a distress sale. A FastAPI decision engine with trained demand models and OR-Tools routing, by Ganpati Kumar and team."
+  lede="When a farmer has to sell today, the buyer knows it. BharatPure is the friend who says: wait, that’s too low, and here’s a cold store two kilometres away."
+  shot={shop} alt="BharatPure listing verified crops with prices and quality scores"
+  under="The stock count and the condition are one statement. If two buyers want the last sacks, PostgreSQL gives them to one and tells the other the truth."
+  built={[
+    ['A Python engine with its own job', 'Forecasting, pricing, routing and what-if simulation run in a separate FastAPI service. Only the Node.js backend may call it, so rules and models never tangle.'],
+    ['Models that say who answered', 'Turmeric and mustard use trained scikit-learn models: low, middle and high. Honey uses a formula. Every response names its source, <code>agmarknet-hgbr-v1</code> or <code>heuristic-v1</code>.'],
+    ['Routes on roads, not on a ruler', 'OR-Tools plans deliveries within what each truck can carry, over real road distances. If the road service is down, it keeps working on straight lines.'],
+    ['A code that works once', 'Open the pack and its QR code is burned. A unique index in PostgreSQL makes sure it can’t be burned twice.'],
+    ['Money waits for the goods', 'Stock, order and held payment commit in one transaction. Payment is released when delivery is confirmed.'],
+    ['History that only grows', 'A correction is a new event beside the old one, so the record always shows what happened and when.'],
+  ]}
+  facts={[['83', 'API endpoints'], ['36', 'PostgreSQL tables'], ['100%', 'of 189 backend regression checks passing'], ['22', 'kinds of event in a batch’s history']]}>
+  <section class="band"><div class="in chapter"><h2>The ₹140 that became ₹280</h2><div class="body">
+    <p class="answer">Picture turmeric sold at the local market for ₹140 a kilo. Three middlemen later it costs ₹280 in Delhi, and nobody can say who grew it.</p>
+    <p>That gap was our brief for Smart India Hackathon 2026, problem SIH26033 from the Ministry of Consumer Affairs. The worst moment is the distress sale: a farmer short of cash takes whatever is offered. Most apps would simply record that price.</p>
+  </div></div></section>
+  <section class="band tint" id="try"><div class="in stack-y"><div><h2>BharatPure steps in instead</h2><p class="intro">Farmers list crops by WhatsApp message, in Hindi, Hinglish or English. If the price is 20% or more below fair, the bot shows the gap and finds storage. Move the slider.</p></div><Distress /></div></section>
+  <section class="band"><div class="in stack-y"><div class="chapter"><h2>What BharatPure is</h2><div class="body"><p class="answer">A farm-to-market network for farmers, buyers, drivers and government staff. Every batch has a record from harvest to quality test to delivery, and a shopper can read it by scanning a code.</p></div></div>
+    <Shots width={300} items={[{ src: trust, alt: 'BharatPure trust score of 67 with its five parts', cap: 'A trust score that shows its working' }, { src: trace, alt: 'BharatPure page tracing a turmeric batch from harvest to listing', cap: 'One batch, from farm to scan' }]} />
+    <Shots width={900} items={[{ src: buyer, alt: 'BharatPure buyer dashboard with quality-scored mustard, turmeric and honey batches', cap: 'What a bulk buyer sees. A team project, shown with demo data.' }]} />
+  </div></section>
+</Story>

@@ -1,0 +1,16 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Hero from '../../components/Hero.astro'
+import Scene from '../../components/Scene.astro'
+const crumbs: [string, string][] = [['Notes', '/notes/']]
+---
+<Layout title="Notes on Postgres, AI Search and Migrations | Ganpati Kumar" description="Practical guides by Ganpati Kumar: PostgreSQL exclusion constraints, getting cited by ChatGPT, and moving off WordPress without losing search traffic." crumbs={crumbs} type="CollectionPage">
+  <Hero crumbs={crumbs} h1="Notes from things I actually did"><p class="lede">I write one when I’ve built the thing, tested it, and can show you the result.</p><Scene slot="object" name="pencil" ratio="1 / 0.8" alt="An orange pencil writing in a notebook" eager /></Hero>
+  <section class="band"><div class="in"><ul class="links">
+    <li><a href="/notes/postgres-exclusion-constraint/"><b>The Postgres exclusion constraint, with an example</b><span>Stop bookings, shifts or contracts from overlapping. Every query here was run on PostgreSQL 18.</span></a></li>
+    <li><a href="/notes/get-cited-by-chatgpt/"><b>How to get your business cited by ChatGPT</b><span>Thirty recorded answers from three assistants, and the checklist that came out of them.</span></a></li>
+    <li><a href="/notes/wordpress-to-static-migration/"><b>WordPress to a static site, without losing your rankings</b><span>The checklist from moving a live clinic website in December 2026.</span></a></li>
+    <li><a href="/backend-engineer-gujarat/"><b>Seven tests for a backend engineer</b><span>What to ask, and what a good answer sounds like.</span></a></li>
+    <li><a href="/cs-fundamentals/"><b>CS fundamentals, and where I used them</b><span>C, data structures, algorithms, databases, operating systems and networks.</span></a></li>
+  </ul></div></section>
+</Layout>

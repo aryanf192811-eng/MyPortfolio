@@ -1,0 +1,23 @@
+---
+// A playable 3D scene. A still picture shows first; the 3D takes over once the page has settled.
+import { Image, getImage } from 'astro:assets'
+interface Props { name: string; alt: string; eager?: boolean; shot?: ImageMetadata; bars?: string; class?: string; ratio?: string; [k: string]: unknown }
+const { name, alt, eager = false, shot, bars, class: cls, ratio = '1 / 1' } = Astro.props
+const stills = import.meta.glob<{ default: ImageMetadata }>('../assets/still/*.webp', { eager: true })
+const still = shot ? undefined : stills[`../assets/still/${name}.webp`]?.default
+const pic = shot && (await getImage({ src: shot, width: name === 'phone' ? 600 : 1200, format: 'webp', quality: 72 })).src
+const load = { loading: eager ? 'eager' : 'lazy', fetchpriority: eager ? 'high' : 'auto' } as const
+---
+<div class:list={['s3d', cls]} data-scene={name} data-pic={pic} data-bars={bars} style={`aspect-ratio:${ratio}`}>
+  {shot ? <Image class="shot" src={shot} alt={alt} width={name === 'phone' ? 300 : 600} widths={name === 'phone' ? [220, 440] : [400, 800]} sizes={name === 'phone' ? '220px' : '(max-width: 820px) 70vw, 34vw'} quality={70} {...load} />
+    : still ? <Image src={still} alt={alt} width={640} widths={[360, 640, 900]} sizes="(max-width: 820px) 92vw, 42vw" quality={70} {...load} />
+    : <span class="vh">{alt}</span>}
+</div>
+<script>
+  // Wake on the first sign of a person, or after a quiet moment. Never before the page is usable.
+  const els = [...document.querySelectorAll<HTMLElement>('.s3d')]
+  let gone = false
+  const go = () => { if (gone) return; gone = true; import('../lib/three/stage').then((m) => m.start(els)).catch(() => {}) }
+  for (const e of ['pointermove', 'pointerdown', 'touchstart', 'scroll', 'keydown']) addEventListener(e, go, { once: true, passive: true })
+  addEventListener('load', () => setTimeout(go, 6000))
+</script>

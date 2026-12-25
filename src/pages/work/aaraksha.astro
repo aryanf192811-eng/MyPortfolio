@@ -1,0 +1,34 @@
+---
+import Story from '../../layouts/Story.astro'
+import Sms from '../../components/demos/Sms.astro'
+import Shots from '../../components/Shots.astro'
+import phone from '../../assets/screens/aaraksha-3.jpg'
+import map from '../../assets/screens/aaraksha-1.jpg'
+import risk from '../../assets/screens/aaraksha-2.jpg'
+import safety from '../../assets/aaraksha/tourist-safety.jpg'
+import guardian from '../../assets/aaraksha/guardian-live.jpg'
+import rescuer from '../../assets/aaraksha/rescuer-job.jpg'
+---
+<Story slug="aaraksha" title="Aaraksha: SOS Without Internet, by Ganpati Kumar" description="Aaraksha is a travel-safety platform for Northeast India whose SOS works by text message with no data. The need, the build and a live demo you can try."
+  lede="A safety app that needs four bars of signal is a decoration. In the mountains of Northeast India, the moment you need help is the moment your phone stops helping."
+  shot={phone} alt="Aaraksha on a phone after an SOS, with a rescue team on the way"
+  under="A text message, a missed check-in or a tap all become the same thing: one live incident that four portals watch together. Send it twice and it is still one rescue."
+  built={[
+    ['It only promises what it knows', 'Every text gets one of three replies: help is coming, you are checked in, or here is exactly what to send. Nobody in trouble gets false comfort.'],
+    ['Machine learning, by hand', 'The risk model is logistic regression in about 90 lines, no library, trained on simulated incidents. I can explain every number it gives.'],
+    ['A trip record that shows tampering', 'Each check-in, scan and SOS is hashed with the one before it using SHA-256. Change one event and every hash after it stops matching.'],
+    ['One rescuer wins, cleanly', 'When two volunteers accept the same SOS at once, a row lock in PostgreSQL gives it to exactly one of them.'],
+    ['Silence is a signal', 'Miss a check-in and the Dead Man’s Switch raises the alarm for you. A job looks every five seconds.'],
+    ['Strangers can’t fake a rescue', 'Inbound texts carry a signature from the phone network’s gateway, and the server checks it before it believes a word.'],
+  ]}
+  facts={[['173', 'API endpoints'], ['45', 'database tables'], ['37', 'real-time events'], ['4', 'portals: tourist, guardian, rescuer, government']]}>
+  <section class="band"><div class="in chapter"><h2>Why Aaraksha had to exist</h2><div class="body">
+    <p class="answer">Picture a trekker above Tawang. The pass is over 3,000 metres up, there is no data, and the nearest hospital is a long drive away. The safety app is showing a loading spinner.</p>
+    <p>That app assumed the internet. I started from the opposite end: the signal is already gone. What still works? A text message does, on the oldest network and with a nearly empty battery.</p>
+  </div></div></section>
+  <section class="band tint" id="try"><div class="in stack-y"><div><h2>So the SOS is a text message</h2><p class="intro">With no data, the app packs everything a rescuer needs into one SMS. The server reads it back. This box runs the same two patterns as the server, so go ahead and damage the message.</p></div><Sms /></div></section>
+  <section class="band"><div class="in stack-y"><div class="chapter"><h2>What Aaraksha is</h2><div class="body"><p class="answer"><i>Aaraksha</i> means protection. It plans the trip, lists checked local guides and homestays, and watches over the journey.</p><p>One incident appears on four screens at once: the tourist, their family, a rescuer nearby, and the government control room. It is my entry for Smart India Hackathon 2026.</p></div></div>
+    <Shots width={300} items={[{ src: safety, alt: 'Aaraksha safety screen with a large SOS button and six emergency types', cap: 'The tourist holds one button' }, { src: guardian, alt: 'Aaraksha guardian screen saying help is on the way, with a map', cap: 'Their family sees help moving' }, { src: rescuer, alt: 'Aaraksha rescuer screen with a route and a start navigation button', cap: 'A rescuer gets the route' }]} />
+    <Shots width={560} items={[{ src: map, alt: 'Aaraksha command centre map of Northeast India with tourists and rescuers', cap: 'The control room sees all of it' }, { src: risk, alt: 'Aaraksha risk overview scoring destinations across Northeast India', cap: 'Every destination, scored for risk. Demo data.' }]} />
+  </div></section>
+</Story>

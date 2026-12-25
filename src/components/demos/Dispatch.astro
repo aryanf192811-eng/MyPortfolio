@@ -1,0 +1,20 @@
+<div class="demo" id="dispatch">
+  <div class="two">
+    <label>Vehicle<select name="v"><option value="">Available</option><option value="Vehicle is currently in maintenance and unavailable|VEHICLE_IN_SHOP|3">In the workshop</option><option value="Vehicle is already assigned to an active trip|VEHICLE_ON_TRIP|4">On another trip</option><option value="Vehicle is retired and cannot be dispatched|VEHICLE_RETIRED|2">Retired</option></select></label>
+    <label>Driver<select name="d"><option value="">Available</option><option value="Driver is already on an active trip|DRIVER_ON_TRIP|7">On another trip</option><option value="Driver is suspended and cannot be assigned|DRIVER_SUSPENDED|6">Suspended</option><option value="Driver license has expired. Renew before dispatch.|LICENSE_EXPIRED|8">Licence expired</option></select></label>
+  </div>
+  <label>Cargo <output data-c>6,200 kg</output> on a truck rated for 5,000 kg<input type="range" name="c" min="500" max="8000" step="100" value="6200" /></label>
+  <button type="button">Dispatch the truck</button>
+  <output class="verdict" aria-live="polite"><b>Send it.</b>Every rule has to pass before anything is saved.</output>
+</div>
+<script>
+  const root = document.querySelector('#dispatch')!, [v, d] = root.querySelectorAll('select'), c = root.querySelector('input')!, out = root.querySelector<HTMLElement>('.verdict')!
+  const say = (ok: boolean, b: string, t: string, code: string) => { out.dataset.ok = String(ok); out.replaceChildren(Object.assign(document.createElement('b'), { textContent: b }), t, document.createElement('br'), Object.assign(document.createElement('code'), { textContent: code })) }
+  c.addEventListener('input', () => { root.querySelector('[data-c]')!.textContent = `${(+c.value).toLocaleString('en-IN')} kg` })
+  root.querySelector('button')!.addEventListener('click', () => {
+    const over = +c.value - 5000
+    const fail = v.value || d.value || (over > 0 ? `Cargo ${c.value}kg exceeds vehicle capacity of 5000kg (excess: ${over.toFixed(1)}kg)|CARGO_OVERWEIGHT|9` : '')
+    if (fail) { const [t, code, r] = fail.split('|'); return say(false, `No. Rule ${r} failed.`, `${t}${t.endsWith('.') ? '' : '.'}`, `409 ${code}`) }
+    say(true, 'Dispatched.', 'Four writes saved together: the trip, the vehicle, the driver and the event log.', '200 DISPATCHED')
+  })
+</script>

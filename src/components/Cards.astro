@@ -1,0 +1,18 @@
+---
+// Project cards: the real screen of each system.
+import { Image } from 'astro:assets'
+import { projects } from '../data/site'
+import { layers } from '../data/layers'
+interface Props { after?: string; only?: string[] } // after: the three projects that follow this one
+const { after, only } = Astro.props
+const at = projects.findIndex((p) => p.slug === after)
+const list = after ? [1, 2, 3].map((n) => projects[(at + n) % projects.length]) : projects.filter((p) => !only || only.includes(p.slug))
+---
+<ul class="cards">
+  {list.map((p) => { const { src, alt } = layers[p.slug][0]; return (
+    <li><a class="card" href={`/work/${p.slug}/`}>
+      <span class="pic tilt"><Image class="up" src={src!} alt={alt!} width={480} widths={[360, 480, 900]} sizes="(max-width: 700px) 80vw, 27vw" quality={66} /></span>
+      <span class="say">{p.name}: {p.claim}</span><span class="who">{p.kind}</span>
+    </a></li>
+  )})}
+</ul>

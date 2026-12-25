@@ -1,0 +1,32 @@
+<div class="demo" id="ledger">
+  <p class="stock"><span>On hand <b data-hand>40</b></span><span>Reserved <b data-res>0</b></span><span>Free to use <b data-free>40</b></span></p>
+  <label for="qty">Quantity</label>
+  <input id="qty" type="number" min="1" max="999" value="25" inputmode="numeric" />
+  <div class="row">
+    <button type="button" data-t="IN">Receive</button><button type="button" data-t="RESERVE">Reserve</button><button type="button" data-t="OUT">Ship</button>
+  </div>
+  <output class="verdict" aria-live="polite"><b>Ship 25, then ship 25 again.</b>There are only 40 in the warehouse.</output>
+  <div class="scroll" tabindex="0" role="region" aria-label="Stock ledger"><table><thead><tr><th>Row</th><th>Move</th><th>Quantity</th><th>Balance after</th></tr></thead><tbody><tr><td>1</td><td>IN</td><td>40</td><td>40</td></tr></tbody></table></div>
+</div>
+<style>
+  .stock { display: flex; flex-wrap: wrap; gap: 0.5rem 2.5rem; } .stock b { display: block; font-size: 2.6rem; line-height: 1; font-family: var(--display); font-weight: 800; }
+  .row { margin-top: 1rem; } #qty { max-width: 9rem; }
+</style>
+<script>
+  const root = document.querySelector('#ledger')!, qty = root.querySelector('input')!, out = root.querySelector<HTMLElement>('.verdict')!, body = root.querySelector('tbody')!
+  let hand = 40, res = 0, n = 1
+  const say = (ok: boolean, b: string, t: string) => { out.dataset.ok = String(ok); out.replaceChildren(Object.assign(document.createElement('b'), { textContent: b }), t) }
+  root.querySelectorAll<HTMLButtonElement>('[data-t]').forEach((btn) => btn.addEventListener('click', () => {
+    const t = btn.dataset.t!, q = Math.floor(+qty.value)
+    if (!(q > 0 && q < 1000)) return say(false, 'No.', 'Quantity must be a whole number from 1 to 999.')
+    if (t === 'OUT' && q > hand) return say(false, 'No.', `INSUFFICIENT_STOCK: have ${hand}, need ${q}. Nothing was written.`)
+    if (t === 'RESERVE' && q > hand - res) return say(false, 'No.', `INSUFFICIENT_STOCK: needed ${q}, available ${hand - res}. Nothing was written.`)
+    if (t === 'IN') hand += q; else if (t === 'OUT') { hand -= q; res = Math.min(res, hand) } else res += q
+    n++
+    const tr = body.insertRow(0)
+    for (const v of [n, t, q, hand]) tr.insertCell().textContent = String(v)
+    while (body.rows.length > 6) body.deleteRow(-1)
+    root.querySelector('[data-hand]')!.textContent = String(hand); root.querySelector('[data-res]')!.textContent = String(res); root.querySelector('[data-free]')!.textContent = String(hand - res)
+    say(true, `Row ${n} added.`, 'The old rows stay as they were. The balance is worked out from all of them.')
+  }))
+</script>

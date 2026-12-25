@@ -1,0 +1,26 @@
+<div class="demo" id="distress">
+  <label for="offer">A farmer offers turmeric at <output class="big">₹120</output> a kilo</label>
+  <input id="offer" type="range" min="80" max="220" value="120" />
+  <div class="scale" aria-hidden="true"><span class="fair">Fair range, ₹175 to ₹194</span></div>
+  <output class="verdict" aria-live="polite"></output>
+  <p class="note">The fair range comes from a real recommendation for a turmeric batch with a quality score of 94. The 20% trigger is the one in the code.</p>
+</div>
+<style>
+  .big { font-size: 2.2rem; font-family: var(--display); font-weight: 800; line-height: 1; display: inline-block; min-width: 4.6rem; }
+  .scale { height: 2.6rem; background: var(--tint); border-radius: 10px; overflow: hidden; position: relative; }
+  .fair { position: absolute; inset-block: 0; left: calc((175 - 80) / 140 * 100%); width: calc(19 / 140 * 100%); background: var(--mint); white-space: nowrap; direction: rtl; font-weight: 600; display: flex; align-items: center; justify-content: flex-start; font-size: 0.95rem; }
+</style>
+<script>
+  const root = document.querySelector('#distress')!, input = root.querySelector('input')!, out = root.querySelector<HTMLElement>('.verdict')!
+  const LOW = 175.4 // rupees; the page shows it rounded
+  const sync = () => {
+    const p = +input.value, gap = ((LOW - p) / LOW) * 100
+    root.querySelector('.big')!.textContent = `₹${p}`
+    const bad = gap >= 20
+    out.dataset.ok = String(!bad)
+    const b = document.createElement('b')
+    b.textContent = bad ? `No. That is ${gap.toFixed(1)}% below fair.` : p > 194 ? 'That is above the fair range.' : gap > 0 ? `${gap.toFixed(1)}% below fair. The farmer decides.` : 'That looks fair.'
+    out.replaceChildren(b, bad ? 'The WhatsApp bot shows the farmer the gap and the nearest cold store, Sangli Cold Storage, 2.2 km away. Then the farmer decides.' : 'The bot confirms the price and stays out of the way.')
+  }
+  input.addEventListener('input', sync); sync()
+</script>

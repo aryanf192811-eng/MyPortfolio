@@ -1,0 +1,8 @@
+---
+import { Image } from 'astro:assets'
+interface Props { items: { src: ImageMetadata; alt: string; cap: string }[]; width?: number }
+const { items, width = 420 } = Astro.props
+---
+<div class="shots" style={width < 400 ? "grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))" : undefined}>
+  {items.map((i) => <figure><Image src={i.src} alt={i.alt} width={width} widths={[width, Math.min(width * 2, i.src.width)]} sizes={`(max-width: 600px) 90vw, ${width}px`} quality={70} /><figcaption>{i.cap}</figcaption></figure>)}
+</div>

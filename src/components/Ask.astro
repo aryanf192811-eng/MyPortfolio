@@ -1,0 +1,38 @@
+---
+const chips = ['Can I hire you?', 'Do you know Python?', 'Can you get my business into ChatGPT?', 'What are you proudest of?']
+---
+<div class="ask" id="ask">
+  <form>
+    <label class="vh" for="ask-input">Ask a question about Ganpati</label>
+    <input id="ask-input" type="text" name="q" placeholder="Ask me anything" autocomplete="off" maxlength="200" required />
+    <button>Ask</button>
+  </form>
+  <output for="ask-input" aria-live="polite"></output>
+  <div class="chips">{chips.map((c) => <button type="button">{c}</button>)}</div>
+</div>
+<script>
+  const box = document.querySelector<HTMLElement>('#ask')!
+  const form = box.querySelector('form')!, input = box.querySelector('input')!, out = box.querySelector('output')!
+  const load = () => Promise.all([import('../lib/ask.mjs'), import('../data/answers.mjs')])
+  input.addEventListener('focus', load, { once: true })
+
+  const el = (tag: string, text: string, href?: string) => {
+    const e = document.createElement(tag)
+    e.textContent = text
+    if (href) (e as HTMLAnchorElement).href = href
+    return e
+  }
+  async function answer(question: string) {
+    const [{ ask }, { answers }] = await load()
+    const hit = ask(question, answers)
+    const card = document.createElement('div')
+    if (hit) card.append(el('b', hit.q), el('p', hit.a), el('a', hit.link, hit.href))
+    else card.append(el('b', 'No answer for that one.'), el('p', 'Email me and I will reply myself.'), el('a', 'Email this question', `mailto:aryanf192811@gmail.com?subject=${encodeURIComponent('A question from your site')}&body=${encodeURIComponent(question)}`))
+    out.replaceChildren(card)
+  }
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (input.value.trim()) answer(input.value) })
+  box.querySelector('.chips')!.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button')
+    if (b) { input.value = b.textContent!; answer(input.value) }
+  })
+</script>

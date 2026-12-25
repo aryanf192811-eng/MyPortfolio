@@ -1,0 +1,22 @@
+---
+import Story from '../../layouts/Story.astro'
+import Compare from '../../components/demos/Compare.astro'
+import Shots from '../../components/Shots.astro'
+import app from '../../assets/screens/codeverter-2.jpg'
+import match from '../../assets/screens/codeverter-1.jpg'
+---
+<Story slug="codeverter" title="CodeVerter: A Local AI Code Converter in C++17" description="CodeVerter converts code between 26 languages with a local model, then runs both versions and compares the output. See where converted code goes wrong."
+  lede="AI-converted code has one dangerous talent: it always looks right. CodeVerter doesn’t look. It runs both versions and compares what they say."
+  shot={app} alt="CodeVerter converting Python to JavaScript with a local model"
+  under="Below the editor is a C++17 server, and below that the operating system itself. CodeVerter starts each program as its own process and stops it if it won’t stop itself."
+  built={[
+    ['I threw away the cloud version', 'The first CodeVerter was a cloud function calling someone else’s model. I rewrote it from nothing as a C++17 server that needs a compiler and little else.'],
+    ['Code that never ends, ended', 'Every run gets its own folder, ten seconds and a cap on its output. It works on Windows and on Linux, each with its own process calls.'],
+    ['Errors that tell you what to do', '“The model isn’t running” and “this model needs more memory than you have” are different problems. CodeVerter says which one you have.'],
+  ]}
+  facts={[['26', 'languages it converts between'], ['13', 'languages it can run and compare'], ['10s', 'limit before runaway code is stopped'], ['2', 'libraries in the C++ server, both single files']]}>
+  <section class="band"><div class="in chapter"><h2>Looks right, isn’t</h2><div class="body"><p class="answer">Ask a model to turn Python into JavaScript and you’ll get clean, confident code. But the two languages disagree about simple things, such as what −7 divided by 2 rounds to.</p><p>The model rarely mentions it. You find out in production.</p></div></div></section>
+  <section class="band tint" id="try"><div class="in stack-y"><div><h2>Spot the wrong one by reading</h2><p class="intro">Three of these four conversions give a different answer. Read the code first, then look at the output.</p></div><Compare /></div></section>
+  <section class="band"><div class="in duo wide-r"><div><h2>What CodeVerter is</h2><p class="answer">A converter for 26 languages that uses a model running on your own computer.</p><p>The converted version streams in as it is written, followed by a note on how fast it should run. Press Run &amp; Compare and it runs both programs side by side. Add your own cloud key and it can use that as a backup, with a banner whenever it does.</p></div>
+    <Shots width={640} items={[{ src: match, alt: 'Python and converted JavaScript side by side, both printing 55, marked Outputs match', cap: 'Two languages, one answer' }]} /></div></section>
+</Story>

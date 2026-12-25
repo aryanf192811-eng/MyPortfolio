@@ -1,0 +1,21 @@
+---
+// Sixteen months of search traffic as bars you can poke, then the growth in percentages.
+import Scene from './Scene.astro'
+import { climb, growth, growthNote } from '../data/site'
+interface Props { all?: boolean }
+const { all } = Astro.props
+---
+<div class="growth">
+  <figure>
+    <Scene name="bars" ratio="2 / 1" bars={climb.map(([, v]) => v).join()} alt="Bar chart of average daily clicks from Google, September 2025 to December 2026. The last bar, the new site, is taller than every month before it." />
+    <figcaption>Average daily clicks from Google, one bar a month since September 2025. <b>The orange bar is the new site: 11% above the best month before it.</b></figcaption>
+    <details class="data"><summary>Show the chart as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Clicks a day, best earlier month = 100</th></tr></thead><tbody>{climb.map(([m, v], i) => <tr><th scope="row">{m}{i < 4 ? ' 2025' : i < 15 ? ' 2026' : ', 16 to 23 December 2026'}</th><td>{v}</td></tr>)}</tbody></table></div></details>
+  </figure>
+  <dl class="facts">{(all ? growth : growth.slice(0, 4)).map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
+</div>
+{all && <p class="note">{growthNote}</p>}
+<style>
+  .growth { display: grid; gap: 1.5rem clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .growth .facts { grid-template-columns: 1fr 1fr; } .growth .facts div:first-child { grid-column: 1 / -1; } .growth .facts div:first-child :global(dd), .growth .facts div:first-child dd { font-size: clamp(4rem, 8vw, 7.5rem); }
+  @media (min-width: 900px) { .growth { grid-template-columns: 7fr 5fr; } }
+</style>

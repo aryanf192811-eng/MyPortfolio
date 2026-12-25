@@ -1,135 +1,62 @@
-# Ganpati — Backend Engineer Portfolio
+# ganpatikumar.me
 
-A personal portfolio built to reflect how I actually think about software: schema-first, state-machine-driven, and fully auditable. Every design decision here is justified by the content, not decoration.
+The portfolio of **Ganpati Kumar**: backend engineer, founder of [Groww-It](https://groww-it.com), and web developer and SEO strategist for [Soundrich Hearing](https://soundrichhearing.com).
 
-**Live →** [aryan.dev](https://aryan.dev) *(deploy in progress)*
+**Live:** [ganpatikumar.me](https://ganpatikumar.me)
 
----
+The idea: *I build systems that say no.* Each project refuses one specific bad thing, such as an overlapping contract, an overweight truck or a forged payment. Its page tells the story and lets you try to break it in the browser.
 
-## Stack
+## What's here
 
-| Layer | Technology |
+| | |
 |---|---|
-| Framework | React 19 + TypeScript |
-| Build | Vite 6 |
-| Animation | Framer Motion 12 |
-| 3D / Canvas | Three.js |
-| Styling | CSS custom properties (no Tailwind in component code) |
-| Email | EmailJS |
-| Icons | Lucide React + inline brand SVGs |
+| Pages | 25 static pages and a 404 |
+| Framework | [Astro](https://astro.build), plain CSS, small TypeScript files. No UI library |
+| 3D scenes | [three.js](https://threejs.org), drawn in code with no model files. Drag them, hover them, click the lamp. They load only when on screen |
+| Live demos | Seven, one per project, in `src/components/demos` |
+| Ask box | Answers questions from 29 written facts. No AI model, no API, nothing invented |
+| Résumés | Five one-page PDFs, one per role, from a single data file |
+| For search and AI | `sitemap.xml`, `robots.txt`, `llms.txt`, structured data, a share image per page |
 
----
+## Run it
 
-## Features
-
-- **Interactive hero illustration** — SVG developer character with head rotation and eye tracking driven by cursor position (chin-pivot, no detachment)
-- **Three.js particle network** — mouse-reactive node graph rendered on WebGL canvas, hero-section-only
-- **Interactive NavLogo** — mini SVG face in the navbar: blinks autonomously, pupils follow cursor
-- **Project banners** — per-project interactive SVG scenes (B-Cart schema flow, ExamForge dual-DB sync, Traveloop animated route map) with 3D card tilt on hover
-- **Mini-Projects Toggle** — dynamic switch between major and 6 interactive mini-projects (Full-Stack Hub, C++ Mastery, NEET Notes, etc.)
-- **Experience section** — animated timeline card, glowing achievement cards, click-to-switch engineering principles panel with crossfade
-- **Custom cursor** — dual ring+dot, theme-aware (no `mix-blend-mode` hacks)
-- **Full keyboard navigation** — press `1`–`5` to jump between sections
-- **Scroll-to-top** — appears after 500 px, smooth scroll back
-- **Dynamic tab title** — changes on window blur
-- **Click-to-copy email** — one-click copy in Contact section
-- **Dark / light mode** — system-preference aware, toggle in nav
-- **Scroll progress bar** — thin indicator at bottom of navbar
-- **Fully responsive** — breakpoints at 960 / 860 / 640 / 480 / 400 px
-
----
-
-## Project Structure
-
-```
-src/
-├── components/
-│   ├── Nav.tsx              # Fixed nav with scroll progress + mobile menu
-│   ├── NavLogo.tsx          # Interactive SVG face logo
-│   ├── Hero.tsx             # Hero section + developer illustration
-│   ├── HeroCanvas.tsx       # Three.js particle network (hero only)
-│   ├── Skills.tsx           # Core skills grid + full tech breakdown
-│   ├── TechIcon.tsx         # Colored brand SVG icons
-│   ├── Experience.tsx       # Timeline, achievements, principles selector
-│   ├── Projects.tsx         # Project cards with 3D tilt
-│   ├── ProjectVisuals.tsx   # Interactive SVG banners per project
-│   ├── Contact.tsx          # EmailJS contact form
-│   ├── CursorEffect.tsx     # Custom ring + dot cursor
-│   ├── ScrollToTop.tsx      # Floating back-to-top button
-│   └── Footer.tsx
-├── context/
-│   └── ThemeContext.tsx      # Dark/light mode provider
-├── lib/
-│   ├── emailConfig.ts        # EmailJS service/template IDs
-│   └── techColors.ts         # Brand color map for tech tags
-└── index.css                 # Design tokens + responsive grid system
-```
-
----
-
-## Documentation
-
-A complete reverse-engineering documentation system lives in [`/docs`](./docs/).
-
-| Document | Contents |
-|---|---|
-| [`docs/index.md`](./docs/index.md) | Master learning index — architecture summary, module list, recommended study order |
-| [`docs/module-01` … `module-15`](./docs/) | 15 deep-dive modules covering every layer of the codebase |
-| [`docs/runtime-traces.md`](./docs/runtime-traces.md) | 17 execution traces through real code paths |
-| [`docs/dependency-graphs.md`](./docs/dependency-graphs.md) | Mermaid diagrams: component tree, data flow, state machines, API sequence |
-| [`docs/senior-engineer-notes.md`](./docs/senior-engineer-notes.md) | 8 architectural decisions with rationale, tradeoffs, and alternatives |
-| [`docs/study-roadmap.md`](./docs/study-roadmap.md) | 3-week structured learning plan with 10 hands-on exercises |
-
-**Quick start for readers:** Open [`docs/index.md`](./docs/index.md) and follow the recommended study order for your experience level.
-
----
-
-## Getting Started
+Needs Node.js 22.12 or newer.
 
 ```bash
-# Install dependencies
 npm install
-
-# Development server (localhost:5173)
-npm run dev
-
-# Production build
-npm run build
-
-# Preview production build
-npm run preview
+npm run dev         # http://localhost:4321
+npm run build       # writes dist/
+npm run check       # builds, then checks links, titles, schema, sitemap, llms.txt and the ask box
 ```
 
----
+Run `npm run check` before every push. Vercel deploys whatever reaches `main`.
 
-## EmailJS Setup
+## Change something
 
-The contact form uses [EmailJS](https://www.emailjs.com) (free tier — 200 emails/month).
+| To change | Edit |
+|---|---|
+| Projects, menus, client numbers, my details for Google | `src/data/site.ts` |
+| Résumé content | `src/data/resume.mjs`, then `npm run resume:pdf` |
+| What the ask box can say | `src/data/answers.mjs` |
+| A page | the matching file in `src/pages` |
+| Colours, type and layout | `src/global.css` |
+| The 3D scenes | `src/lib/three/scenes`; the character is `src/lib/three/person.ts` |
+| The layers shown under each project | `src/data/layers.ts` |
 
-1. Create a service and template at emailjs.com
-2. Set **To Email** → `{{to_email}}` and **Reply To** → `{{reply_to}}` in your template
-3. Fill in your IDs in `src/lib/emailConfig.ts`:
+**Adding a page:** create the file, link to it from another page, and add a line to `public/llms.txt`. The sitemap picks it up by itself. Then run `npm run build && npm run og && npm run check` to make its share image and test it.
 
-```ts
-export const EMAILJS = {
-  SERVICE_ID:  'your_service_id',
-  TEMPLATE_ID: 'your_template_id',
-  PUBLIC_KEY:  'your_public_key',
-}
-```
+**Changing a 3D scene:** with the site running, run `npm run stills` to retake the still pictures. Visitors without JavaScript or WebGL see those, and the share images use them. Then build, run `npm run og`, and build again.
 
----
+**Updating facts:** change `UPDATED` in `src/data/site.ts` when content really changes. The sitemap and structured data use that date.
 
-## Design Principles
+## Things worth knowing
 
-The visual language mirrors the engineering principles described in the Experience section:
+- **Scripts can't be inline.** The security policy in `vercel.json` blocks them, and `npm run check` fails if one appears.
+- **The résumé build stops** if any PDF runs past one page.
+- **The contact form** posts to EmailJS. The IDs in `contact.astro` are public browser identifiers, not secrets.
+- **Client numbers** come from Google Search Console and a dated test. The site shows them as percentages. Keep the dates beside them.
+- **`docs/`** describes the old React site, up to commit `c45669c`. It is kept for history.
 
-- **Schema-first** — design tokens defined once in `index.css`, consumed everywhere
-- **No implicit state** — theme, scroll, cursor, and section visibility are all explicit React state
-- **Auditability** — every interactive element has a clear, traceable event chain
+## Contact
 
----
-
-## License
-
-MIT — free to use as reference or inspiration. If you build something with it, a mention is appreciated but not required.
+[aryanf192811@gmail.com](mailto:aryanf192811@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ganpati-kumar-sde) · [GitHub](https://github.com/aryanf192811-eng)

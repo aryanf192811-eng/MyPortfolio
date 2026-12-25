@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Scene from '../components/Scene.astro'
+import { roles, work, project } from '../data/resume.mjs'
+const crumbs: [string, string][] = [['Résumé', '/resume/']]
+---
+<Layout title="Résumé by Role: Backend, Python, Cloud | Ganpati Kumar" description="Pick the role you’re hiring for and get Ganpati Kumar’s matching one-page résumé: backend, full-stack, Python, cloud, or web and AI search growth." crumbs={crumbs}>
+  <div class="picker">
+    <section class="hero"><div class="hero-in split"><div>
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a></nav>
+      <h1>What are you hiring for?</h1>
+      <p class="lede">One résumé can’t answer every job. Choose the role and I’ll hand you the page written for it. Same facts, different order, no padding.</p>
+      <fieldset><legend class="vh">Role</legend>{roles.map((r, i) => <label><input type="radio" name="role" value={r.id} checked={i === 0} /><span><b>{r.label}</b>{r.short}</span></label>)}</fieldset>
+    </div><Scene name="briefcase" ratio="1 / 0.8" alt="An orange briefcase full of papers" eager /></div></section>
+    {roles.map((r) => (
+      <section class="band tint panel" id={r.id} data-role={r.id}><div class="in chapter">
+        <div><h2>{r.headline}</h2><p class="intro">{r.summary}</p><div class="row"><a class="btn" href={`/${r.file}`} download>Download the PDF</a><a class="btn line" href={`/${r.file}`}>Open it</a></div>
+          <h3 class="gap">See the proof first</h3><ul>{r.proof.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul></div>
+        <div class="body slab sheet">
+          <h3>Work</h3>{r.jobs.map(([k, items]) => { const j = work[k]; return <div class="job"><p><b>{j.title}</b><br />{j.org}, {j.date}</p><ul>{items.map((i) => <li>{(j.items as Record<string, string>)[i]}</li>)}</ul></div> })}
+          <h3>Projects that match</h3>{r.projects.slice(0, 3).map(([k, items]) => { const p = project[k]; return <div class="job"><p><b>{p.name}: {p.sub}</b></p><ul>{items.map((i) => <li>{(p.items as Record<string, string>)[i]}</li>)}</ul></div> })}
+        </div>
+      </div></section>
+    ))}
+  </div>
+  <section class="band gold"><div class="in chapter"><h2>None of these fit?</h2><div class="body"><p class="answer">Tell me the role in one line. If I’m wrong for it, I’ll say so.</p><div class="row"><a class="btn" href="/contact/">Write to me</a></div></div></div></section>
+</Layout>
+<style>
+  fieldset { border: 0; padding: 0; margin: 1.75rem 0 0; display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  label { position: relative; cursor: pointer; display: grid; }
+  input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  label span { border: 2px solid var(--line); border-radius: 14px; background: #fff; padding: 0.85rem 1rem; transition: border-color 0.15s; line-height: 1.35; }
+  label b { display: block; font: 700 1.15rem/1.2 var(--display); margin-bottom: 0.35rem; }
+  label:hover span { border-color: var(--ink); } input:checked + span { background: var(--hot); border-color: var(--ink); } input:focus-visible + span { outline: 3px solid var(--txt); outline-offset: 3px; }
+  .sheet:hover { translate: none; box-shadow: none; border-color: var(--line); } .job { margin-bottom: 1.5rem; } .job p { margin-bottom: 0.5rem; } .gap { margin: 2.5rem 0 0.75rem; }
+  /* One panel at a time, with no JavaScript. Browsers without :has() show them all. */
+  @supports selector(:has(a)) { .panel { display: none; }
+    .picker:has([value='backend']:checked) [data-role='backend'], .picker:has([value='fullstack']:checked) [data-role='fullstack'], .picker:has([value='python']:checked) [data-role='python'], .picker:has([value='cloud']:checked) [data-role='cloud'], .picker:has([value='growth']:checked) [data-role='growth'] { display: block; } }
+</style>
+<script>
+  // Links such as /resume/#python choose the role for you.
+  const pick = () => { const i = document.querySelector<HTMLInputElement>(`input[value="${CSS.escape(location.hash.slice(1))}"]`); if (i) i.checked = true }
+  addEventListener('hashchange', pick); pick()
+  document.querySelector('.picker')!.addEventListener('change', (e) => history.replaceState(null, '', `#${(e.target as HTMLInputElement).value}`))
+</script>
