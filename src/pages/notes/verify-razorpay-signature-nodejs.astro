@@ -1,0 +1,77 @@
+---
+import Note from '../../layouts/Note.astro'
+import Signature from '../../components/demos/Signature.astro'
+const helper = `import { createHmac, timingSafeEqual } from 'node:crypto'
+
+function signed(text, signature, secret) {
+  const mine = createHmac('sha256', secret).update(text).digest()
+  const given = Buffer.from(String(signature), 'hex')
+  return given.length === mine.length && timingSafeEqual(given, mine)
+}`
+const route = `app.post('/orders/:id/verify', auth, async (req, res) => {
+  const { razorpay_payment_id, razorpay_signature } = req.body
+
+  // The Razorpay order ID comes from OUR database, not from req.body
+  const { rows: [order] } = await pool.query(
+    'SELECT * FROM orders WHERE id = $1 AND user_id = $2',
+    [req.params.id, req.user.id])
+  if (!order) return res.status(404).json({ error: 'No such order' })
+
+  const text = \`\${order.razorpay_order_id}|\${razorpay_payment_id}\`
+  if (!signed(text, razorpay_signature, process.env.RAZORPAY_KEY_SECRET))
+    return res.status(400).json({ error: 'Signature does not match' })
+
+  await markPaid(order.razorpay_order_id, razorpay_payment_id)
+  res.json({ ok: true })
+})`
+const paid = `const markPaid = (orderId, paymentId) => pool.query(\`
+  WITH paid AS (
+    UPDATE orders
+    SET status = 'paid', razorpay_payment_id = $2
+    WHERE razorpay_order_id = $1 AND status = 'created'
+    RETURNING id
+  )
+  INSERT INTO tickets (order_id) SELECT id FROM paid\`,
+  [orderId, paymentId])`
+const hook = `// Before app.use(express.json()), so the body is still raw bytes
+app.post('/webhooks/razorpay',
+  express.raw({ type: 'application/json' }),
+  async (req, res) => {
+    const signature = req.get('x-razorpay-signature')
+    if (!signed(req.body, signature, process.env.RAZORPAY_WEBHOOK_SECRET))
+      return res.sendStatus(400)
+
+    const event = JSON.parse(req.body)
+    if (event.event === 'payment.captured') {
+      const p = event.payload.payment.entity
+      await markPaid(p.order_id, p.id)
+    }
+    res.sendStatus(200)
+  })`
+---
+<Note slug="verify-razorpay-signature-nodejs" title="Verify a Razorpay Payment Signature in Node.js" description="How to verify a Razorpay payment signature in Node.js and Express: HMAC SHA256 code, the webhook check, and the order ID mistake that lets people underpay." h1="How to verify a Razorpay payment signature in Node.js" lede="To verify a Razorpay payment, join your order ID and the payment ID with a | sign, run HMAC-SHA256 over that text with your key secret, and compare the result with razorpay_signature. Use the order ID you saved, never the one the browser sends back.">
+  <h2>The check</h2>
+  <pre tabindex="0"><code>{helper}</code></pre>
+  <p>No package is needed. <code>timingSafeEqual</code> compares without revealing how many characters were right, and it throws if the lengths differ, so the length is checked first. An empty, missing or nonsense signature returns false.</p>
+  <h2>The Express route</h2>
+  <pre tabindex="0"><code>{route}</code></pre>
+  <h2>The mistake that lets people underpay</h2>
+  <p>Many examples build the text from <code>razorpay_order_id</code> in the request body. The signature then proves that <b>some</b> order was paid, but not <b>this</b> one.</p>
+  <p>A customer can create two orders, one for ₹50 and one for ₹5,000. They pay the small one, then send its order ID, payment ID and signature to the verify address of the large one. Every value is genuine, so the check passes.</p>
+  <p>Reading the order ID from your own row closes it. The signature for the ₹50 order never matches the ₹5,000 one.</p>
+  <div class="play" id="try"><h2>Forge one yourself</h2><p>This is a real HMAC, running in your browser with a throwaway key. Change one character.</p><Signature /></div>
+  <h2>Pay once, get one ticket</h2>
+  <p>A genuine confirmation can arrive twice: a double tap, a retry, or the browser and the webhook together. So the change to paid and the ticket are one statement, and only the first caller finds the order still waiting.</p>
+  <pre tabindex="0"><code>{paid}</code></pre>
+  <p>I ran eight confirmations of one order at the same moment on PostgreSQL 18. One ticket came out.</p>
+  <h2>Add the webhook too</h2>
+  <p>The browser may never come back. The phone dies, the train enters a tunnel, and the money has still moved. Razorpay’s webhook tells your server directly.</p>
+  <pre tabindex="0"><code>{hook}</code></pre>
+  <p>Two things differ from the payment check, and mixing them up is the usual reason it fails:</p>
+  <ul><li><b>A different secret.</b> The webhook uses the secret you typed when you created it in the dashboard, not your API key secret.</li><li><b>A different text.</b> It signs the raw body. If <code>express.json()</code> has already parsed it, the bytes have changed and the signature won’t match.</li></ul>
+  <h2>Signature mismatch? Check these in order</h2>
+  <ol><li>Test key with a live payment, or the reverse.</li><li>The payment ID first. It is <code>order|payment</code>, in that order.</li><li>A space or a line break copied into the secret in your <code>.env</code> file.</li><li>The webhook secret used for the payment check.</li><li>No order ID was passed to Checkout, so there is nothing to match.</li></ol>
+  <h2>What a valid signature doesn’t tell you</h2>
+  <p>It doesn’t tell you the amount. Set the price on the server when you create the order, and never accept a total from the browser. It also doesn’t promise the money is captured. If automatic capture is off in your account, wait for <code>payment.captured</code> before you hand anything over.</p>
+  <p>The official pages are Razorpay’s <a href="https://razorpay.com/docs/payments/server-integration/nodejs/integration-steps/">Node.js integration steps</a> and <a href="https://razorpay.com/docs/webhooks/validate-test/">webhook validation</a>. Need payments added to something you already run? <a href="/nodejs-developer/">That’s work I do.</a></p>
+</Note>

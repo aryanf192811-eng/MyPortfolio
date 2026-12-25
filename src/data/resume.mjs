@@ -8,7 +8,7 @@ export const work = {
     build: 'Rebuilt a WordPress site as a static site, now 297 pages, with a home page that loads in about 200 KB, checked by 480 browser tests',
     move: 'Moved the live site to Cloudflare Pages with permanent redirects for about 530 old addresses',
     growth: 'Raised average daily Google clicks 571% over November and click-through rate 307% in the first 8 days after launch',
-    ai: 'Took the clinic to 1st in ChatGPT for “best hearing aid clinic in Delhi NCR”, and 1st in ChatGPT, Gemini and Claude for Uttam Nagar',
+    ai: 'Took the clinic to 1st in ChatGPT, Gemini and Claude for hearing aid clinics in Uttam Nagar, and 1st in ChatGPT for Dwarka',
     price: 'Built a 571-price finder across 6 brands, plus area, blog and Hindi pages with structured data',
   } },
 }

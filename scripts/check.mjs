@@ -53,7 +53,7 @@ const expected = {
   'can you get me cited by chatgpt?': '/notes/get-cited-by-chatgpt/', 'who are you': '/about/', 'resume pdf': '/resume/', 'where do you live': '/software-engineer-vadodara/',
   'which college': '/parul-university-software-engineer/', 'tell me about soundrich': '/work/soundrich-hearing/', 'are you available for an internship': '/contact/',
   'araksha': '/work/aaraksha/', 'bharat pure': '/work/bharatpure/', 'aws cloud': '/resume/#cloud', 'biggest achievement': '/work/peoplepay360/', 'how good is your dsa': '/cs-fundamentals/',
-  'prevent two users booking the same slot': '/notes/postgres-exclusion-constraint/', 'my site is slow': '/work/soundrich-hearing/', 'razorpay integration': '/work/latent/', 'what are your rates': '/contact/', 'websiet slow': '/work/soundrich-hearing/',
+  'prevent two users booking the same slot': '/notes/postgres-exclusion-constraint/', 'my site is slow': '/work/soundrich-hearing/', 'razorpay integration': '/notes/verify-razorpay-signature-nodejs/', 'what are your rates': '/contact/', 'websiet slow': '/work/soundrich-hearing/',
   'i need an seo expert': '/ai-seo-consultant/', 'app for my shop': '/business-software/', 'can i play a game': '/work/', 'google maps seo': '/seo-expert-vadodara/', 'do you know react': '/react-developer/', 'are you ai': '/about/',
 }
 for (const [q, href] of Object.entries(expected)) { const got = ask(q, answers)?.href; if (got !== href) bad('ask', `"${q}" gives ${got}, expected ${href}`) }

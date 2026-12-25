@@ -64,7 +64,6 @@ export const growthNote = 'Daily averages from Google Search Console and Google 
 // The top answers from ten searches on 24 Dec 2026, logged out. No question named the clinic.
 export const aiWins: [string, string, string][] = [
   ['Hearing aid clinic in Uttam Nagar', '1st', 'ChatGPT, Gemini and Claude'],
-  ['Best hearing clinic in Delhi NCR', '1st', 'ChatGPT'],
   ['Hearing aid clinic in Dwarka', '1st', 'ChatGPT, and 2nd in Gemini'],
   ['Hearing aid repair in West Delhi', '1st', 'ChatGPT'],
   ['Hearing test at home', '2nd', 'ChatGPT'],

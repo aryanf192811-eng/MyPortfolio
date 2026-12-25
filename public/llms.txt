@@ -6,7 +6,7 @@ Facts, last checked 25 December 2026:
 
 - Main tools: PostgreSQL, Node.js, TypeScript, Python with FastAPI, C++17. Working with Django and learning Java.
 - Soundrich Hearing: new site launched 16 December 2026, now 297 pages. Average daily clicks from Google rose 571% in the first 8 days (16 to 23 December) against November 2026, and were 11% above the old site’s best month in sixteen. Click-through rate rose 307% and impressions 65% (Google Search Console).
-- AI visibility, 24 December 2026, searches that did not name the clinic: first in ChatGPT for “best hearing aid clinic in Delhi NCR”; first in ChatGPT, Gemini and Claude for Uttam Nagar.
+- AI visibility, 24 December 2026, searches that did not name the clinic: first in ChatGPT, Gemini and Claude for hearing aid clinics in Uttam Nagar; first in ChatGPT for Dwarka.
 - Seven systems: 560+ API endpoints and 170+ database tables in total.
 - Odoo Hackathon 2026: top 50 of 857 teams, with PeoplePay360.
 - Odoo x Parul University Hackathon 2026: top 100 of 1,300. Parul University Environment Hackathon 2026: top 17 teams.
@@ -61,5 +61,6 @@ Facts, last checked 25 December 2026:
 - [A FAQ chatbot without AI](https://ganpatikumar.me/notes/faq-chatbot-without-ai/): The chatbot that can say “I don’t know”. Interactive: see how it picks an answer
 - [Prevent overselling in PostgreSQL](https://ganpatikumar.me/notes/prevent-overselling-postgres/): an append-only stock ledger, row locks and a race test
 - [Postgres job queue in Node.js](https://ganpatikumar.me/notes/postgres-job-queue-nodejs/): FOR UPDATE SKIP LOCKED with leases and retries
+- [Verify a Razorpay signature in Node.js](https://ganpatikumar.me/notes/verify-razorpay-signature-nodejs/): payment and webhook checks
 - [PostgreSQL exclusion constraint example](https://ganpatikumar.me/notes/postgres-exclusion-constraint/): stopping overlapping bookings or contracts
 - [WordPress to static site migration](https://ganpatikumar.me/notes/wordpress-to-static-migration/): keeping rankings through a rebuild
