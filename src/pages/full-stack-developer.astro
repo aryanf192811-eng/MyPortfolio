@@ -1,0 +1,63 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import { AGENCY } from '../data/site'
+import pay from '../assets/screens/peoplepay360-1.jpg'
+const crumbs: [string, string][] = [['Full-stack developer', '/full-stack-developer/']]
+// what people type, the straight answer, the proof, its link
+const typed: [string, string, string, string][] = [
+  ['full stack developer', 'One person for the screen, the server and the database. I built Aaraksha that way: four React portals on one Node.js backend.', 'Aaraksha', '/work/aaraksha/'],
+  ['node js developer', 'My main backend language. Express and TypeScript, up to 173 endpoints and 37 live events in one system.', 'My backend work', '/backend-engineer-gujarat/'],
+  ['react developer', 'React with TypeScript and TanStack Query. A payslip screen that explains why the salary changed.', 'PeoplePay360', '/work/peoplepay360/'],
+  ['web developer', 'Fast sites that search engines can read. 297 pages for a Delhi clinic, with a 45 KB home page.', 'Soundrich Hearing', '/work/soundrich-hearing/'],
+  ['python developer', 'FastAPI services with trained models and route planning inside.', 'My Python work', '/python-backend-developer/'],
+  ['postgresql developer', 'Constraints, transactions and migrations, in SQL I write myself.', 'A guide I wrote', '/notes/postgres-exclusion-constraint/'],
+  ['erp software developer', 'Stock, orders and manufacturing, where every unit has a history.', 'B-Cart', '/work/b-cart/'],
+  ['payment gateway integration', 'Razorpay, with every signature checked on the server.', 'Latent', '/work/latent/'],
+  ['fleet management software', 'Trips, drivers and vehicles, behind nine checks.', 'LEVO', '/work/levo/'],
+  ['ai developer', 'A local language model inside a C++ server that runs the code it writes, to see if it is right.', 'CodeVerter', '/work/codeverter/'],
+]
+---
+<Layout title="Full-Stack Developer in India: React & Node.js | Ganpati Kumar" description="Full-stack software developer in India for web apps, APIs and business software. React, Node.js, Python and PostgreSQL, with working demos you can test." crumbs={crumbs}>
+  <Hero crumbs={crumbs} h1="Full-stack software developer in India, with proof you can click">
+    <p class="lede">I’m Ganpati Kumar. I design the database, write the API, build the screens and get the result found on Google. React, Node.js, Python and PostgreSQL, for companies hiring and for businesses that need software built.</p>
+    <div class="row"><a class="btn" href="/contact/">Tell me what you need</a><a class="btn line" href="/resume/#fullstack">Full-stack résumé</a></div>
+    <Scene slot="object" name="monitor" ratio="1 / 0.76" shot={pay} alt="PeoplePay360, payroll software built with React, Node.js and PostgreSQL" eager />
+  </Hero>
+
+  <section class="band tint"><div class="in stack-y">
+    <div><h2>Which one did you type?</h2><p class="intro">People search for the same developer in ten different ways. Pick yours and see the work behind it.</p></div>
+    <ul class="typed">{typed.map(([q, a, proof, href]) => <li><a href={href}><h3>{q}</h3><p>{a} <b>{proof}</b></p></a></li>)}</ul>
+  </div></section>
+
+  <section class="band"><div class="in chapter"><h2>What does a full-stack developer do?</h2><div class="body">
+    <p class="answer">A full-stack developer builds every layer of a web application: the interface people use, the server that applies the rules, the database that remembers, and the deployment that keeps it online.</p>
+    <p>The value is in the joins. When one person owns all the layers, a rule gets written once, in the right place. A double booking belongs in the database. A slow page belongs in the build. Nobody has to argue about whose bug it is.</p>
+  </div></div></section>
+
+  <section class="band deep"><div class="in stack-y">
+    <h2>Before you hire any software developer</h2>
+    <ul class="slabs">
+      <li class="slab"><h3>Open something they built</h3><p>A live link beats a list of logos. Every project of mine has a demo you can try to break.</p></li>
+      <li class="slab"><h3>Read one database migration</h3><p>It shows how they think when nobody is watching. Mine are public on GitHub.</p></li>
+      <li class="slab"><h3>Ask what happens when it fails</h3><p>Two people click at once. The network drops. A good answer names the exact layer that catches it.</p></li>
+      <li class="slab"><h3>Ask who owns it afterwards</h3><p>The code, the domain and the accounts should be yours. With me, they are.</p></li>
+    </ul>
+  </div></section>
+
+  <section class="band"><div class="in chapter"><h2>Freelancer, agency or employee?</h2><div class="body">
+    <p class="answer">Hire a freelance developer for one clear piece of work, an agency when you also need design, search and upkeep, and an employee when the software is your business.</p>
+    <p>I can be any of the three. I take roles and internships directly, and client projects run through <a href={AGENCY}>Groww-It</a>, the studio I founded. Near me? See <a href="/software-engineer-vadodara/">software and web development in Vadodara</a>.</p>
+  </div></div></section>
+
+  <section class="band gold"><div class="in"><h2>What should the software do on day one?</h2><p class="intro">One sentence is enough to start.</p><div class="row"><a class="btn" href="/contact/">Write to me</a><a class="btn line" href="/work/">See all the work</a></div></div></section>
+</Layout>
+<style>
+  .typed { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); } .typed li { margin: 0; }
+  .typed a { display: block; text-decoration: none; } .typed p { padding: 0.8rem 1.4rem 0; color: var(--soft); } .typed b { color: var(--txt); text-decoration: underline; }
+  /* a search box, already filled in */
+  .typed h3 { display: flex; align-items: center; gap: 0.8rem; background: #fff; border: 3px solid var(--ink); border-radius: 99px; padding: 0.8rem 1.4rem; font-size: 1.25rem; box-shadow: 0 5px 0 var(--ink); transition: translate 0.2s, box-shadow 0.2s, background 0.2s; }
+  .typed h3::before { content: ''; flex: none; width: 1.1em; height: 1.1em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23f47a2a' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 5 5'/%3E%3C/svg%3E") center / contain; }
+  .typed a:is(:hover, :focus-visible) h3 { translate: 0 3px; box-shadow: 0 2px 0 var(--ink); background: var(--peach); }
+</style>

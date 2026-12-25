@@ -2,7 +2,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
-export const C = { white: '#ffffff', paper: '#fff4ea', orange: '#f47a2a', deep: '#c9520e', black: '#12403d', hair: '#0c2422', ink: '#082624', skin: '#e2a578', grey: '#d9d2cc', peach: '#ffd9bd', mint: '#a5dccb', leaf: '#4f9a63', glow: '#ffe08a' }
+export const C = { white: '#ffffff', paper: '#fff4ea', orange: '#f47a2a', deep: '#c9520e', black: '#12403d', hair: '#0c2422', ink: '#082624', skin: '#fbdcc6', grey: '#d9d2cc', peach: '#ffd9bd', mint: '#a5dccb', leaf: '#4f9a63', glow: '#ffe08a', hoodie: '#30373a', string: '#7d888b', stone: '#d8cbb8' }
 
 // Shared by every material: 1 = lamp on, 0 = lamp off.
 export const light = { value: 1 }

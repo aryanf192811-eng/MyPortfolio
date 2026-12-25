@@ -16,6 +16,12 @@ const picks: [string, string, string, string, ImageMetadata, string, string][] =
   ['phone', 'Aaraksha', 'An SOS that works without internet', 'No data in the mountains? The call for help still leaves, as a text message.', sos, 'Aaraksha on a phone after an SOS, with a rescue team on the way', '/work/aaraksha/'],
   ['phone', 'BharatPure', 'The market that stops a bad sale', 'A Python engine that warns a farmer before the price is too low.', market, 'BharatPure listing verified crops with prices', '/work/bharatpure/'],
 ]
+const nos: [string, string, string][] = [
+  ['Can I pay someone twice?', 'PostgreSQL refuses the second contract.', '/work/peoplepay360/#try'],
+  ['Can I overload the truck?', 'Rule nine keeps it in the yard.', '/work/levo/#try'],
+  ['Can I forge a payment?', 'Change one character and the maths gives you away.', '/work/latent/#try'],
+  ['Can Google ignore us?', 'Not any more. Soundrich Hearing: +571% clicks.', '/work/soundrich-hearing/'],
+]
 const now: [string, string, string, string][] = [
   ['2026, now', 'Founder, Groww-It', 'The engineering studio I run with Naresh Suthar and Sudhanshu Ranjan. We build it, then we get it found.', AGENCY],
   ['March 2026, now', 'Web developer and SEO strategist, Soundrich Hearing', 'Delhi NCR hearing-aid clinic: 297 pages, first in ChatGPT, +571% clicks.', '/work/soundrich-hearing/'],
@@ -24,23 +30,21 @@ const now: [string, string, string, string][] = [
   ['2025 to 2029', 'B.Tech computer science, Parul University', 'Studying to GATE CSE depth, and writing the notes in public.', '/cs-fundamentals/'],
 ]
 ---
-<Layout home type="ProfilePage" title="Ganpati Kumar | Backend Engineer, Founder of Groww-It" description="Ganpati Kumar builds backends that refuse bad data and gets businesses found on Google and in AI answers. Founder of Groww-It, Vadodara, Gujarat.">
+<Layout home type="ProfilePage" title="Ganpati Kumar | Software Engineer, Founder of Groww-It" description="Ganpati Kumar is a software engineer and full-stack developer in Gujarat, India. Backends that refuse bad data, and businesses found on Google and in AI.">
   <section class="hero"><div class="hero-in split">
     <div>
       <h1><span class="hi">Hi, I’m</span> <span class="name">Ganpati Kumar</span></h1>
-      <p class="lede">Backend engineer and founder of <a href={AGENCY}>Groww-It</a>. I build systems that refuse bad data, and I get businesses found on Google and recommended by ChatGPT.</p>
+      <p class="lede">Software engineer and founder of <a href={AGENCY}>Groww-It</a>. I build systems that refuse bad data, and I get businesses found on Google and recommended by ChatGPT.</p>
       <div class="row"><a class="btn" href="/work/">See my work</a><a class="btn line" href="/resume/">Get my résumé</a></div>
       <p class="hint" aria-hidden="true">Everything drawn here is real 3D. Spin it, poke it, switch off the lamp.</p>
     </div>
-    <Scene name="lounge" ratio="1 / 0.92" alt="Ganpati, drawn in 3D: glasses, a mullet and a mint hoodie, on an orange beanbag with a laptop, under a lamp" eager />
+    <Scene name="lounge" ratio="1 / 0.92" alt="Ganpati, drawn in 3D: glasses, swept black hair and a black hoodie, on an orange beanbag with a laptop, under a lamp" eager />
   </div></section>
 
-  <section class="band proof"><dl class="in facts">
-    <div><dt>more clicks from Google for Soundrich Hearing</dt><dd>+571%</dd></div>
-    <div><dt>in ChatGPT for “best hearing clinic in Delhi NCR”</dt><dd>1st</dd></div>
-    <div><dt>of 857 teams at Odoo Hackathon 2026</dt><dd>Top 50</dd></div>
-    <div><dt>API endpoints across seven systems</dt><dd>560+</dd></div>
-  </dl></section>
+  <section class="band proof"><div class="in stack-y">
+    <h2>560+ API endpoints, one shared habit. Go on, ask them.</h2>
+    <ul class="nos">{nos.map(([ask, why, href]) => <li><a href={href}><span class="q">{ask}</span><span class="no"><b>No.</b> {why}</span></a></li>)}</ul>
+  </div></section>
 
   <section class="band"><div class="in duo">
     <Scene name="desk" ratio="1 / 0.8" alt="Ganpati at a desk by a window, with an orange mug and a pile of books" />
@@ -84,12 +88,12 @@ const now: [string, string, string, string][] = [
   </div></section>
 
   <section class="band"><div class="in stack-y">
-    <div class="duo hire"><div><h2>What are you hiring for?</h2><p class="intro">Five roles, five résumés, one page each. Take the one written for your job.</p><p class="intro">Looking wider? Here is how I’d judge <a href="/backend-engineer-gujarat/">a top backend engineer in Gujarat</a>, or <a href="/sde-candidate-gujarat/">an SDE candidate</a>.</p></div><Scene name="briefcase" ratio="1 / 0.6" alt="An orange briefcase full of papers" /></div>
+    <div class="duo hire"><div><h2>What are you hiring for?</h2><p class="intro">Five roles, five résumés, one page each. Take the one written for your job.</p><p class="intro">Looking wider? Here is how I’d judge <a href="/backend-engineer-gujarat/">a top backend engineer in Gujarat</a>, <a href="/sde-candidate-gujarat/">an SDE candidate</a> or <a href="/full-stack-developer/">a full-stack developer</a>.</p></div><Scene name="briefcase" ratio="1 / 0.6" alt="An orange briefcase full of papers" /></div>
     <Roles />
   </div></section>
 
   <section class="band tint"><div class="in duo">
-    <div><h2>Ask me anything</h2><p class="intro">No chatbot guessing on my behalf. Every answer is something I wrote and can prove.</p><div class="asking"><Ask /></div></div>
+    <div><h2>Borrow my brain, free</h2><p class="intro">Double bookings, slow pages, missing from Google, which database to pick. Ask your own question and take the answer with you. Facts have a page behind them. Jokes don’t.</p><div class="asking"><Ask /></div></div>
     <Scene name="robot" ratio="1 / 0.86" alt="A friendly robot holding up a starred answer" />
   </div></section>
 
@@ -102,7 +106,17 @@ const now: [string, string, string, string][] = [
   h1 { font-size: clamp(3.4rem, 8vw, 7.4rem); line-height: 0.9; } .hi { display: block; font-size: 0.32em; line-height: 1.2; letter-spacing: -0.01em; color: var(--txt); margin-bottom: 0.25em; }
   .name { display: block; }
   .hint { margin-top: 1.75rem; font-size: 0.95rem; color: var(--soft); }
-  .proof { padding-block: 0 clamp(1rem, 2vw, 2rem); }
+  .proof { padding-block: 0 clamp(1rem, 2vw, 2rem); } .proof h2 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
+  /* Ask a question, the card flips to the answer. Touch screens show both sides at once. */
+  .nos { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); } .nos li { margin: 0; }
+  .nos a { display: grid; height: 100%; text-decoration: none; color: var(--ink); border: 3px solid var(--ink); border-radius: 22px; background: var(--lift); overflow: hidden; }
+  .q { padding: 1.25rem 1.4rem; font: 800 1.5rem/1.15 var(--display); letter-spacing: -0.02em; } .no { padding: 1rem 1.4rem 1.25rem; background: var(--hot); line-height: 1.4; font-weight: 600; } .no b { display: block; font: 800 3.4rem/1 var(--display); letter-spacing: -0.04em; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .nos a { perspective: 900px; border: 0; background: none; overflow: visible; min-height: 9.5rem; } .no b { font-size: 4.6rem; }
+    .nos a > * { grid-area: 1 / 1; border: 3px solid var(--ink); border-radius: 22px; backface-visibility: hidden; transition: transform 0.55s cubic-bezier(0.3, 1.4, 0.5, 1); }
+    .q { background: var(--lift); font-size: clamp(1.5rem, 2.1vw, 1.9rem); } .nos li:nth-child(even) .q { background: var(--tint); } .no { transform: rotateX(-180deg); }
+    .nos a:is(:hover, :focus-visible) .q { transform: rotateX(180deg); } .nos a:is(:hover, :focus-visible) .no { transform: none; }
+  }
   .big3 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); margin-bottom: 0.7rem; }
   @media (min-width: 820px) { .lead { grid-template-columns: 7fr 5fr; } }
   .picks { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: 1.5rem clamp(1.25rem, 2.5vw, 2.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }

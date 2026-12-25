@@ -12,12 +12,12 @@ export default function (): Built {
 
   // Person, sitting back, facing a little to the left
   const face = head(), you = group({ at: [0.12, 0.62, 0.42], turn: [0, -0.5, 0] })
-  const body = spin([[0, 0], [0.42, 0.02], [0.5, 0.3], [0.5, 0.72], [0.4, 1.0], [0.17, 1.13], [0, 1.14]], C.mint, { turn: [-0.24, 0, 0], size: [1, 1, 0.74] })
+  const body = spin([[0, 0], [0.42, 0.02], [0.5, 0.3], [0.5, 0.72], [0.4, 1.0], [0.17, 1.13], [0, 1.14]], C.hoodie, { turn: [-0.24, 0, 0], size: [1, 1, 0.74] })
   face.group.position.set(0, 1.62, -0.2); face.group.scale.setScalar(0.92)
   const neck = drum(0.15, 0.17, 0.3, C.skin, { at: [0, 1.17, -0.27] })
-  const legs = [-1, 1].map((s) => tube([[s * 0.22, 0.12, 0.1], [s * 0.3, 0.42, 0.75], [s * 0.32, 0.34, 1.05], [s * 0.3, -0.22, 1.28]], 0.19, C.black))
+  const legs = [-1, 1].map((s) => tube([[s * 0.22, 0.12, 0.1], [s * 0.3, 0.42, 0.75], [s * 0.32, 0.34, 1.05], [s * 0.3, -0.22, 1.28]], 0.19, C.stone))
   const feet = [-1, 1].map((s) => shoe({ at: [s * 0.32, -0.62, 1.34], turn: [0, s * 0.18, 0] }))
-  const arm = (s: number) => group({}, tube([[s * 0.45, 0.9, -0.2], [s * 0.66, 0.6, 0.02]], 0.165, C.mint), tube([[s * 0.66, 0.58, 0.04], [s * 0.62, 0.5, 0.3], [s * 0.38, 0.6, 0.55]], 0.125, C.mint), ball(0.12, C.skin, { at: [s * 0.27, 0.64, 0.66], size: [1, 0.7, 1.1] }))
+  const arm = (s: number) => group({}, tube([[s * 0.45, 0.9, -0.2], [s * 0.66, 0.6, 0.02]], 0.165, C.hoodie), tube([[s * 0.66, 0.58, 0.04], [s * 0.62, 0.5, 0.3], [s * 0.38, 0.6, 0.55]], 0.125, C.hoodie), ball(0.12, C.skin, { at: [s * 0.27, 0.64, 0.66], size: [1, 0.7, 1.1] }))
   const arms = [arm(-1), arm(1)]
 
   // Laptop on the knees, screen towards the face

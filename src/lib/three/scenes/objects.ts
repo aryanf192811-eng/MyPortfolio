@@ -37,10 +37,10 @@ export const server = (): Built => {
 // At the desk by the window, with a mug.
 export const desk = (): Built => {
   const face = head(), sip = new Spring(0, 0, 60, 9), blind = new Spring(0, 0, 90, 4)
-  const body = spin([[0, 0], [0.62, 0.02], [0.66, 0.4], [0.6, 0.78], [0.42, 1.02], [0.17, 1.14], [0, 1.15]], C.mint, { size: [1, 1, 0.68], at: [0, -1.02, 0] })
+  const body = spin([[0, 0], [0.62, 0.02], [0.66, 0.4], [0.6, 0.78], [0.42, 1.02], [0.17, 1.14], [0, 1.15]], C.hoodie, { size: [1, 1, 0.68], at: [0, -1.02, 0] })
   face.group.position.set(0, 0.62, 0.05); face.group.scale.setScalar(0.98)
   const cup = mug({ at: [0, 0, 0] }), hand = group({ at: [-0.3, -0.62, 0.72] }, cup, ball(0.13, C.skin, { at: [-0.16, -0.02, 0.06] }))
-  const arms = group({}, tube([[-0.56, -0.2, 0], [-0.84, -0.7, 0.25]], 0.18, C.mint), tube([[-0.84, -0.72, 0.27], [-0.7, -0.86, 0.56], [-0.55, -0.76, 0.7]], 0.14, C.mint), tube([[0.56, -0.2, 0], [0.86, -0.72, 0.25]], 0.18, C.mint), tube([[0.86, -0.75, 0.27], [0.62, -0.88, 0.64], [0.32, -0.9, 0.78]], 0.13, C.mint), ball(0.12, C.skin, { at: [0.14, -0.94, 0.84], size: [1.2, 0.6, 0.9] }))
+  const arms = group({}, tube([[-0.56, -0.2, 0], [-0.84, -0.7, 0.25]], 0.18, C.hoodie), tube([[-0.84, -0.72, 0.27], [-0.7, -0.86, 0.56], [-0.55, -0.76, 0.7]], 0.14, C.hoodie), tube([[0.56, -0.2, 0], [0.86, -0.72, 0.25]], 0.18, C.hoodie), tube([[0.86, -0.75, 0.27], [0.62, -0.88, 0.64], [0.32, -0.9, 0.78]], 0.13, C.hoodie), ball(0.12, C.skin, { at: [0.14, -0.94, 0.84], size: [1.2, 0.6, 0.9] }))
   const clouds = [[-0.35, 0.35, 0.2], [-0.1, 0.42, 0.26], [0.2, 0.36, 0.2]].map(([x, y, r]) => ball(r, C.white, { at: [x, y, 0] }))
   const sky = group({}, ...clouds)
   const window_ = group({ at: [-1.35, 0.75, -1.1] }, box(1.9, 2.1, 0.06, '#d9efe7', {}, 0.04), sky, box(2.05, 0.12, 0.2, C.white, { at: [0, -1.08, 0.05] }), box(0.07, 2.1, 0.1, C.white, { at: [0, 0, 0.12] }, 0.02), box(1.9, 0.07, 0.1, C.white, { at: [0, 0, 0.12] }, 0.02), box(0.1, 2.15, 0.14, C.white, { at: [-0.95, 0, 0.05] }), box(0.1, 2.15, 0.14, C.white, { at: [0.95, 0, 0.05] }), box(2.05, 0.1, 0.14, C.white, { at: [0, 1.06, 0.05] }))
@@ -138,7 +138,7 @@ export const rocket = (): Built => {
 export const pencil = (): Built => {
   const s = new Spring(0, 0, 100, 5), pages = group({}, box(2.3, 0.14, 1.75, C.white, { at: [0, -1.0, 0] }, 0.03), box(2.42, 0.08, 1.85, C.orange, { at: [0, -1.12, 0] }, 0.03))
   for (let i = 0; i < 5; i++) pages.add(box(1.6 - (i % 2) * 0.4, 0.01, 0.05, C.mint, { at: [-0.1 - (i % 2) * 0.2, -0.925, -0.55 + i * 0.26], ink: false }, 0.004))
-  const pen = group({}, spin([[0, -0.92], [0.06, -0.8], [0.2, -0.45], [0.2, -0.44]], C.skin), solid(new T.ConeGeometry(0.075, 0.2, 16), C.ink, { at: [0, -0.86, 0], turn: [Math.PI, 0, 0], ink: false }), drum(0.2, 0.2, 1.75, C.orange, { at: [0, 0.42, 0] }), drum(0.21, 0.21, 0.18, C.white, { at: [0, 1.36, 0] }), drum(0.18, 0.2, 0.26, C.deep, { at: [0, 1.56, 0] }))
+  const pen = group({}, spin([[0, -0.92], [0.06, -0.8], [0.2, -0.45], [0.2, -0.44]], '#e2a578'), solid(new T.ConeGeometry(0.075, 0.2, 16), C.ink, { at: [0, -0.86, 0], turn: [Math.PI, 0, 0], ink: false }), drum(0.2, 0.2, 1.75, C.orange, { at: [0, 0.42, 0] }), drum(0.21, 0.21, 0.18, C.white, { at: [0, 1.36, 0] }), drum(0.18, 0.2, 0.26, C.deep, { at: [0, 1.56, 0] }))
   const root = group({ turn: [0.1, 0.35, 0] }, floor(1.8, 1.3), pages, group({ at: [0.1, 0.02, 0.1], turn: [0.35, 0, -0.5] }, pen))
   return { root, eye: [0, 2, 9], aim: [0, -0.05, 0], fov: 26, yaw: 0.8, springs: [s], toys: [{ on: root, poke: () => s.hit(6), hover: (o) => o && s.hit(2.6) }], tick: (t, dt) => { const x = s.step(dt); pen.position.set(Math.sin(t * 2.2) * 0.12, Math.abs(x) * 0.6, 0); pen.rotation.set(0, x * 4, Math.sin(t * 2.2) * 0.06) } }
 }

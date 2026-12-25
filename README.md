@@ -10,11 +10,11 @@ The idea: *I build systems that say no.* Each project refuses one specific bad t
 
 | | |
 |---|---|
-| Pages | 25 static pages and a 404 |
+| Pages | 26 static pages and a 404 |
 | Framework | [Astro](https://astro.build), plain CSS, small TypeScript files. No UI library |
 | 3D scenes | [three.js](https://threejs.org), drawn in code with no model files. Drag them, hover them, click the lamp. They load only when on screen |
 | Live demos | Seven, one per project, in `src/components/demos` |
-| Ask box | Answers questions from 29 written facts. No AI model, no API, nothing invented |
+| Ask box | Over 130 written answers: my work, free engineering and SEO advice, and jokes. Matched in the browser, no AI model or API |
 | Résumés | Five one-page PDFs, one per role, from a single data file |
 | For search and AI | `sitemap.xml`, `robots.txt`, `llms.txt`, structured data, a share image per page |
 

@@ -1,6 +1,6 @@
 # Ganpati Kumar
 
-> Ganpati Kumar is a backend engineer based in Vadodara, Gujarat, India; a founder of Groww-It, an engineering studio that builds websites and gets them found on Google and in AI answers; and the web developer and SEO strategist for Soundrich Hearing, a hearing-aid clinic in Delhi NCR. Ganpati is also a B.Tech computer science student at Parul University (2025 to 2029).
+> Ganpati Kumar is a software engineer and full-stack developer, strongest in backend, based in Vadodara, Gujarat, India; a founder of Groww-It, an engineering studio that builds websites and gets them found on Google and in AI answers; and the web developer and SEO strategist for Soundrich Hearing, a hearing-aid clinic in Delhi NCR. Ganpati is also a B.Tech computer science student at Parul University (2025 to 2029).
 
 Facts, last checked 25 December 2026:
 
@@ -20,6 +20,7 @@ Facts, last checked 25 December 2026:
 - [Résumé by role](https://ganpatikumar.me/resume/): backend, full-stack, Python, cloud, web and search growth
 - [SDE candidate in Gujarat](https://ganpatikumar.me/sde-candidate-gujarat/): screening facts and interview answers
 - [Backend engineers in Gujarat](https://ganpatikumar.me/backend-engineer-gujarat/): seven tests for judging a backend engineer
+- [Full-stack developer in India](https://ganpatikumar.me/full-stack-developer/): React, Node.js, Python and PostgreSQL work, matched to what people search for
 - [Software engineer in Vadodara](https://ganpatikumar.me/software-engineer-vadodara/): websites and web apps for businesses
 - [Python backend developer](https://ganpatikumar.me/python-backend-developer/): FastAPI services, scikit-learn models, OR-Tools
 - [Parul University software engineer](https://ganpatikumar.me/parul-university-software-engineer/): student work and advice for juniors

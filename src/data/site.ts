@@ -32,6 +32,7 @@ export const nav = [
 ] as const
 
 export const footerNav = [
+  ['Full-stack developer in India', '/full-stack-developer/'],
   ['Backend engineer in Gujarat', '/backend-engineer-gujarat/'],
   ['Software engineer in Vadodara', '/software-engineer-vadodara/'],
   ['Python backend developer', '/python-backend-developer/'],
@@ -71,8 +72,8 @@ const ORG = `${AGENCY}/#org`
 export const person = {
   '@type': 'Person', '@id': PERSON, name: 'Ganpati Kumar', url: `${SITE}/`, email: `mailto:${EMAIL}`,
   image: `${SITE}/ganpati-kumar.jpg`,
-  jobTitle: ['Founder, Groww-It', 'Backend engineer', 'AI SEO strategist'],
-  description: 'Backend engineer and founder of Groww-It, based in Vadodara, Gujarat. Web developer and SEO strategist for Soundrich Hearing. B.Tech computer science student at Parul University.',
+  jobTitle: ['Founder, Groww-It', 'Software engineer', 'Backend engineer', 'Full-stack web developer', 'AI SEO strategist'],
+  description: 'Software engineer, full-stack developer and founder of Groww-It, based in Vadodara, Gujarat. Web developer and SEO strategist for Soundrich Hearing. B.Tech computer science student at Parul University.',
   worksFor: { '@id': ORG },
   hasOccupation: [
     { '@type': 'Role', roleName: 'Founder', startDate: '2026', memberOf: { '@id': ORG } },
@@ -80,7 +81,7 @@ export const person = {
   ],
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Parul University', url: 'https://www.paruluniversity.ac.in/' },
   homeLocation: { '@type': 'City', name: 'Vadodara', containedInPlace: { '@type': 'State', name: 'Gujarat' } },
-  knowsAbout: ['Backend engineering', 'PostgreSQL', 'Node.js', 'Python', 'FastAPI', 'REST API design', 'Database design', 'Data structures and algorithms', 'Search engine optimization', 'Generative engine optimization', 'Answer engine optimization'],
+  knowsAbout: ['Software engineering', 'Backend engineering', 'Full-stack web development', 'React', 'TypeScript', 'PostgreSQL', 'Node.js', 'Python', 'FastAPI', 'REST API design', 'Database design', 'Data structures and algorithms', 'Search engine optimization', 'Generative engine optimization', 'Answer engine optimization'],
   hasCredential: ['Red Hat Certified System Administrator (RHCSA)', 'AWS Academy Graduate, Cloud Foundations', 'JavaScript Specialist, Certiport', 'HTML and CSS Specialist, Certiport'].map((name) => ({ '@type': 'EducationalOccupationalCredential', name })),
   sameAs: [GITHUB, LINKEDIN, `${AGENCY}/about/ganpati-kumar/`],
 }
