@@ -1,0 +1,29 @@
+---
+import Scene from '../Scene.astro'
+---
+<div class="demo" id="frames">
+  <div class="two">
+    <Scene name="robot" ratio="1 / 0.86" alt="The robot again, for you to disturb" />
+    <div><p><b class="fps" data-fps>0</b> frames drawn in the last second</p><div class="chart" aria-hidden="true"></div><p class="note">Leave everything alone and watch the bars drop. Then move your pointer, or poke the robot.</p></div>
+  </div>
+  <output class="verdict" aria-live="off"></output>
+</div>
+<style>.two { align-items: center; } .fps { font: 800 4rem/1 var(--display); color: var(--txt); display: block; } .chart { display: flex; align-items: end; gap: 4px; height: 7rem; border-bottom: 2px solid var(--ink); margin: 1rem 0; } .chart :global(i) { flex: 1; height: 100%; background: var(--hot); border-radius: 4px 4px 0 0; transform-origin: bottom; transition: transform 0.2s; }</style>
+<script>
+  const root = document.querySelector('#frames')!, chart = root.querySelector('.chart')!, out = root.querySelector<HTMLElement>('.verdict')!, fps = root.querySelector('[data-fps]')!
+  const say = (h: string, t: string) => out.replaceChildren(Object.assign(document.createElement('b'), { textContent: h }), t)
+  const bars = Array.from({ length: 24 }, () => { const i = document.createElement('i'); i.style.transform = 'scaleY(0.01)'; chart.append(i); return i }), seen = Array(24).fill(0)
+  say('Waiting for the 3D to load.', 'It comes after the page itself, never before.')
+  let was = -1, timer = 0
+  const tick = async () => {
+    if (!document.querySelector('.gl')) return
+    const { drawn } = await import('../../lib/three/stage')
+    if (was >= 0) {
+      const n = drawn - was; seen.push(n); seen.shift(); fps.textContent = String(n); bars.forEach((b, i) => (b.style.transform = `scaleY(${Math.max(0.01, Math.min(1, seen[i] / 60))})`))
+      if (n < 1) say('Asleep.', 'Nothing is being drawn at all.'); else if (n < 16) say('Dozing.', 'Just enough frames for a slow breath.'); else say('Awake.', 'You moved, so it answers at full speed.')
+    }
+    was = drawn
+  }
+  // Only counts while somebody can see it.
+  new IntersectionObserver(([e]) => { clearInterval(timer); was = -1; if (e.isIntersecting) timer = window.setInterval(tick, 1000) }).observe(root)
+</script>

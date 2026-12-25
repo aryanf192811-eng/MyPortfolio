@@ -1,0 +1,47 @@
+<div class="demo" id="learn">
+  <div class="two">
+    <div>
+      <canvas width="480" height="400" role="img" aria-label="Trips plotted by difficulty and distance from a hospital. Orange dots needed help. The shading shows what the model predicts."></canvas>
+      <p class="note">Across: a harder trail. Up: further from a hospital. <b class="hot-dot">Orange</b> needed help, <b>dark</b> did not. Made-up trips. Click to add your own.</p>
+    </div>
+    <div>
+      <fieldset><legend>A click adds</legend><div class="row"><button type="button" data-kind="1" aria-pressed="true">Needed help</button><button type="button" data-kind="0" aria-pressed="false">Was fine</button></div></fieldset>
+      <div class="row"><button type="button" data-train>Train 200 rounds</button><button type="button" data-reset>Forget everything</button></div>
+      <label class="cut">Raise the alarm above <span data-cut>50%</span><input type="range" min="5" max="95" step="5" value="50" /></label>
+    </div>
+  </div>
+  <output class="verdict" aria-live="polite"></output>
+</div>
+<style>canvas { width: 100%; border: 2px solid var(--ink); border-radius: 14px; cursor: crosshair; background: #fff; } .hot-dot { color: var(--txt); } .cut { margin-top: 1.5rem; } .row { margin-top: 0.8rem; }</style>
+<script>
+  const root = document.querySelector('#learn')!, canvas = root.querySelector('canvas')!, c = canvas.getContext('2d')!, cut = root.querySelector('input')!, out = root.querySelector<HTMLElement>('.verdict')!
+  const sigmoid = (z: number) => 1 / (1 + Math.exp(-Math.max(-35, Math.min(35, z))))
+  let seed = 7, kind = 1, rounds = 0, w = [0, 0], bias = 0, X: number[][] = [], y: number[] = []
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+  const predict = (x: number[]) => sigmoid(w[0] * x[0] + w[1] * x[1] + bias)
+  const fill = () => { seed = 7; X = []; y = []; for (let i = 0; i < 90; i++) { const x = [rand(), rand()]; X.push(x); y.push(rand() < sigmoid(-4.2 + 2.6 * x[0] + 3 * x[1]) ? 1 : 0) } }
+  const train = (epochs: number) => {
+    for (let e = 0; e < epochs; e++) {
+      let g0 = 0, g1 = 0, gb = 0
+      X.forEach((x, i) => { const err = predict(x) - y[i]; g0 += err * x[0]; g1 += err * x[1]; gb += err })
+      w[0] -= g0 / X.length; w[1] -= g1 / X.length; bias -= gb / X.length
+    }
+    rounds += epochs
+  }
+  const draw = () => {
+    const { width: W, height: H } = canvas, t = +cut.value / 100
+    for (let i = 0; i < 30; i++) for (let j = 0; j < 25; j++) { const p = predict([(i + 0.5) / 30, 1 - (j + 0.5) / 25]); c.fillStyle = !rounds ? '#fff' : p >= t ? `rgb(244 122 42 / ${0.18 + p * 0.45})` : `rgb(165 220 203 / ${0.15 + (1 - p) * 0.4})`; c.clearRect(i * 16, j * 16, 16, 16); c.fillRect(i * 16, j * 16, 16, 16) }
+    X.forEach((x, i) => { c.beginPath(); c.arc(x[0] * W, (1 - x[1]) * H, 7, 0, 7); c.fillStyle = y[i] ? '#f47a2a' : '#0f3835'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke() })
+    root.querySelector('[data-cut]')!.textContent = `${cut.value}%`
+    const need = y.filter(Boolean).length, caught = X.filter((x, i) => y[i] && predict(x) >= t).length, right = X.filter((x, i) => (predict(x) >= t ? 1 : 0) === y[i]).length, alarms = X.filter((x) => predict(x) >= t).length
+    const b = document.createElement('b')
+    if (!rounds) { b.textContent = 'It knows nothing yet.'; delete out.dataset.ok; out.replaceChildren(b, `${need} of ${X.length} trips needed help. A model that always says “fine” would already be ${Math.round((1 - need / X.length) * 100)}% accurate.`); return }
+    b.textContent = `${Math.round((right / X.length) * 100)}% accurate. It caught ${caught} of ${need}.`; out.dataset.ok = String(caught >= need * 0.7)
+    out.replaceChildren(b, `${rounds} rounds, ${alarms} alarms, ${alarms - caught} of them false. ${caught < need * 0.7 ? 'Now lower the alarm line.' : 'More caught, and more false alarms. Somebody has to choose.'}`)
+  }
+  canvas.addEventListener('click', (e) => { const r = canvas.getBoundingClientRect(); X.push([(e.clientX - r.x) / r.width, 1 - (e.clientY - r.y) / r.height]); y.push(kind); draw() })
+  root.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((b) => b.addEventListener('click', () => { kind = +b.dataset.kind!; root.querySelectorAll('[data-kind]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))) }))
+  root.querySelector('[data-train]')!.addEventListener('click', () => { train(200); draw() })
+  root.querySelector('[data-reset]')!.addEventListener('click', () => { w = [0, 0]; bias = 0; rounds = 0; cut.value = '50'; fill(); draw() })
+  cut.addEventListener('input', draw); fill(); draw()
+</script>

@@ -10,9 +10,9 @@ The idea: *I build systems that say no.* Each project refuses one specific bad t
 
 | | |
 |---|---|
-| Pages | 26 static pages and a 404 |
+| Pages | 42 static pages and a 404 |
 | Framework | [Astro](https://astro.build), plain CSS, small TypeScript files. No UI library |
-| 3D scenes | [three.js](https://threejs.org), drawn in code with no model files. Drag them, hover them, click the lamp. They load only when on screen |
+| 3D scenes | [three.js](https://threejs.org), drawn in code with no model files. Drag them, hover them, click the lamp. Six of them are small games. They load only when on screen |
 | Live demos | Seven, one per project, in `src/components/demos` |
 | Ask box | Over 130 written answers: my work, free engineering and SEO advice, and jokes. Matched in the browser, no AI model or API |
 | Résumés | Five one-page PDFs, one per role, from a single data file |
@@ -41,6 +41,7 @@ Run `npm run check` before every push. Vercel deploys whatever reaches `main`.
 | A page | the matching file in `src/pages` |
 | Colours, type and layout | `src/global.css` |
 | The 3D scenes | `src/lib/three/scenes`; the character is `src/lib/three/person.ts` |
+| The games | `src/lib/three/games.ts`; confetti, sound and saved scores are in `src/lib/three/fx.ts` |
 | The layers shown under each project | `src/data/layers.ts` |
 
 **Adding a page:** create the file, link to it from another page, and add a line to `public/llms.txt`. The sitemap picks it up by itself. Then run `npm run build && npm run og && npm run check` to make its share image and test it.

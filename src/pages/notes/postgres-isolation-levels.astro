@@ -1,0 +1,40 @@
+---
+import Note from '../../layouts/Note.astro'
+import Isolation from '../../components/demos/Isolation.astro'
+const lock = `BEGIN;
+SELECT name FROM guards WHERE on_duty FOR UPDATE;
+-- two names came back, so one may leave
+UPDATE guards SET on_duty = false WHERE name = 'Ravi';
+COMMIT;`
+const retry = `async function serializable(pool, work, tries = 5) {
+  for (let i = 1; ; i++) {
+    const client = await pool.connect()
+    try {
+      await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE')
+      const result = await work(client)
+      await client.query('COMMIT')
+      return result
+    } catch (err) {
+      await client.query('ROLLBACK')
+      if (err.code !== '40001' || i === tries) throw err
+    } finally {
+      client.release()
+    }
+  }
+}`
+---
+<Note slug="postgres-isolation-levels" title="Postgres Isolation Levels, Explained With Two Guards" description="Postgres isolation levels as a short story: how two careful transactions break one rule, what each level catches, and the code that fixes it." h1="Two guards, one gate, nobody on duty" lede="Picture a night shift. Ravi and Meena guard a gate, and the rule is simple: one of them must stay. Both follow the rule. By midnight the gate is empty.">
+  <p>Both of them open the app at the same second. Both see “2 on duty”. Both think the same reasonable thing.</p>
+  <ul class="says"><li><b>Ravi</b> Two of us are here. I can go.</li><li><b>Meena</b> Two of us are here. I can go.</li></ul>
+  <p class="beat">Nobody lied. <b>Nobody stayed.</b></p>
+  <p>This is called write skew. Each transaction reads something the other is about to change, then writes a different row. No row is fought over, so nothing complains.</p>
+  <div class="play" id="try"><h2>Be the database</h2><p>Run both sides one line at a time. The replies were recorded from two real connections to PostgreSQL 18.</p><Isolation /></div>
+  <h2>Which isolation level stops what?</h2>
+  <ul><li><b>READ COMMITTED</b>, the default, lets both stories go wrong.</li><li><b>REPEATABLE READ</b> stops two people changing the same row from an old reading. It still lets both guards leave.</li><li><b>SERIALIZABLE</b> stops both. One transaction fails with error 40001, as if they had run one after the other.</li></ul>
+  <h2>Fix one: hold the rows you counted</h2><pre tabindex="0"><code>{lock}</code></pre>
+  <p>The second guard now waits. When the first commits, the second sees one name, not two, and stays.</p>
+  <h2>Fix two: go serializable, and try again</h2>
+  <p>An error 40001 isn’t a crash. It means “somebody got there first, look again”. So look again.</p><pre tabindex="0"><code>{retry}</code></pre>
+  <h2>Which one should you use?</h2>
+  <p>Lock the rows when you know exactly which rows the rule depends on. Go serializable when the rule covers rows that don’t exist yet, or when it’s hard to list them. If a plain constraint can hold the rule, use that first, as I did for <a href="/notes/postgres-exclusion-constraint/">overlapping bookings</a>. The <a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL manual</a> has the full table.</p>
+</Note>

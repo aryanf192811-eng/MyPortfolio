@@ -1,0 +1,19 @@
+---
+import Note from '../../layouts/Note.astro'
+import Translate from '../../components/demos/Translate.astro'
+const rows = [['-7 // 2', '-4', 'Math.trunc(-7 / 2)', '-3', 'Math.floor(-7 / 2)'], ['-7 % 3', '2', '-7 % 3', '-1', '((-7 % 3) + 3) % 3'], ['sorted([10, 9, 1])', '[1, 9, 10]', '[10, 9, 1].sort()', '[1, 10, 9]', '.sort((a, b) => a - b)'], ['bool([])', 'False', 'Boolean([])', 'true', 'list.length > 0'], ['[1, 2, 3][-1]', '3', '[1, 2, 3][-1]', 'undefined', '[1, 2, 3].at(-1)'], ['len("👍")', '1', '"👍".length', '2', '[..."👍"].length'], ['2**53 + 1', '…993', '2 ** 53 + 1', '…992', '2n ** 53n + 1n']]
+---
+<Note slug="python-to-javascript-differences" title="Python to JavaScript: 7 Differences That Change the Answer" description="Python to JavaScript differences that don’t crash but change the answer: division, remainders, sorting, rounding and empty lists, with a fix for each." h1="A perfect translation, with the wrong answer" lede="The code looked right. It ran. No error, no warning. It just gave a different answer, very calmly.">
+  <p>I built <a href="/work/codeverter/">CodeVerter</a> to turn Python into other languages with a language model on your own computer. This is the kind of argument it has to settle.</p>
+  <ul class="says"><li><b>Python</b> Minus seven, divided by two, rounded down. Minus four.</li><li><b>JavaScript</b> Minus three.</li><li><b>Python</b> Down, I said.</li></ul>
+  <p class="beat">Code that crashes is honest. <b>Code that’s quietly wrong gets promoted.</b></p>
+  <p>So CodeVerter doesn’t trust how a translation looks. It runs both programs and compares what they print.</p>
+  <div class="play" id="try"><h2>Would you have caught it?</h2><p>Eight pairs. Same answer, or different?</p><Translate /></div>
+  <h2>Seven traps, seven fixes</h2>
+  <div class="wide" tabindex="0" role="region" aria-label="Python and JavaScript compared"><table><thead><tr><th>Python</th><th>Gives</th><th>JavaScript</th><th>Gives</th><th>Write this</th></tr></thead><tbody>{rows.map((r) => <tr>{r.map((c, i) => <td>{i === 1 || i === 3 ? c : <code>{c}</code>}</td>)}</tr>)}</tbody></table></div>
+  <p>I ran each one on Python 3.14 and Node.js 24.</p>
+  <h2>How do you check a translation?</h2>
+  <ol><li>Keep the original running.</li><li>Feed both the same awkward inputs: negatives, zero, an empty list, a very large number, an emoji.</li><li>Compare the output, character by character.</li><li>Read the differences, not the code.</li></ol>
+  <p>Matching output on ten inputs isn’t proof for every input. It’s still far better than “looks fine to me”.</p>
+</Note>
+<style>.wide { overflow-x: auto; } table { border-collapse: collapse; min-width: 40rem; } th, td { text-align: left; padding: 0.5rem 0.8rem 0.5rem 0; border-bottom: 1px solid var(--line); }</style>

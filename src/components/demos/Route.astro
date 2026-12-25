@@ -1,0 +1,40 @@
+<div class="demo" id="route">
+  <svg viewBox="0 0 640 400" role="group" aria-label="A depot and eight delivery stops"><rect width="640" height="400" rx="14" fill="#e9f5f0" /><path data-best fill="none" stroke="#a5dccb" stroke-width="14" stroke-linejoin="round" /><path data-mine fill="none" stroke="#f47a2a" stroke-width="5" stroke-linejoin="round" /><g data-stops></g></svg>
+  <div class="row"><button type="button" data-undo>Undo</button><button type="button" data-clear>Clear</button><button type="button" data-show>Show the shortest</button></div>
+  <output class="verdict" aria-live="polite"></output>
+</div>
+<style>
+  svg { width: 100%; border: 2px solid var(--ink); border-radius: 14px; } #route :global(.stop) { cursor: pointer; outline: none; } #route :global(.stop circle) { fill: #fff; stroke: var(--ink); stroke-width: 3; transition: fill 0.15s; }
+  #route :global(.stop:is(:hover, :focus-visible) circle) { fill: var(--peach); } #route :global(.stop:focus-visible circle) { stroke-width: 6; } #route :global(.stop.done circle) { fill: var(--hot); } #route :global(text) { font: 800 19px var(--display); text-anchor: middle; pointer-events: none; fill: var(--ink); }
+</style>
+<script>
+  const depot = [320, 210], stops = [[95, 95], [215, 60], [250, 165], [400, 75], [560, 130], [445, 235], [520, 340], [170, 320]], all = [depot, ...stops]
+  const root = document.querySelector('#route')!, g = root.querySelector('[data-stops]')!, out = root.querySelector<HTMLElement>('.verdict')!, NS = 'http://www.w3.org/2000/svg'
+  const gap = (a: number, b: number) => Math.hypot(all[a][0] - all[b][0], all[a][1] - all[b][1]) / 10 // one unit on the map is 100 m
+  const km = (r: number[]) => [0, ...r].reduce((s, a, i, l) => s + (i ? gap(l[i - 1], a) : 0), 0) + (r.length ? gap(r.at(-1)!, 0) : 0)
+  const line = (r: number[], close: boolean) => r.length ? `M${[0, ...r, ...(close ? [0] : [])].map((i) => all[i].join(' ')).join('L')}` : ''
+  // Every order there is, tried one by one. Branches already longer than the best are dropped.
+  let best: number[] = [], bestKm = Infinity
+  const solve = (path: number[], left: number[], d: number) => { if (d >= bestKm) return; if (!left.length) { const t = d + gap(path.at(-1)!, 0); if (t < bestKm) { bestKm = t; best = path } return } for (const n of left) solve([...path, n], left.filter((x) => x !== n), d + gap(path.at(-1) ?? 0, n)) }
+  solve([], stops.map((_, i) => i + 1), 0)
+  const near: number[] = []; while (near.length < 8) { const at = near.at(-1) ?? 0; near.push(stops.map((_, i) => i + 1).filter((n) => !near.includes(n)).sort((a, b) => gap(at, a) - gap(at, b))[0]) }
+  let mine: number[] = []
+  const say = (ok: string, h: string, t: string) => { if (ok) out.dataset.ok = ok; else delete out.dataset.ok; out.replaceChildren(Object.assign(document.createElement('b'), { textContent: h }), t) }
+  const draw = () => {
+    root.querySelector('[data-mine]')!.setAttribute('d', line(mine, mine.length === 8)); g.querySelectorAll('.stop').forEach((e, i) => { e.classList.toggle('done', mine.includes(i + 1)); e.setAttribute('aria-pressed', String(mine.includes(i + 1))) })
+    if (mine.length < 8) return say('', mine.length ? `${km(mine).toFixed(1)} km so far, with the trip home.` : 'Start anywhere.', 'Click the stops in the order you’d drive them. You begin and end at the depot.')
+    const d = km(mine), over = Math.round((d / bestKm - 1) * 100)
+    say(String(d < bestKm + 0.01), d < bestKm + 0.01 ? `${d.toFixed(1)} km. Nobody can do better.` : `${d.toFixed(1)} km. ${over || 'Under 1'}% too long.`, `The shortest route is ${bestKm.toFixed(1)} km. Always driving to the nearest stop gives ${km(near).toFixed(1)} km.`)
+  }
+  const add = (n: number) => { if (!mine.includes(n)) { mine.push(n); draw() } }
+  all.forEach(([x, y], i) => {
+    const e = document.createElementNS(NS, 'g'), t = document.createElementNS(NS, 'text'); t.setAttribute('x', String(x)); t.setAttribute('y', String(y + 7)); t.textContent = i ? String(i) : 'Depot'
+    const s = document.createElementNS(NS, i ? 'circle' : 'rect'); for (const [k, v] of Object.entries(i ? { cx: x, cy: y, r: 23 } : { x: x - 36, y: y - 20, width: 72, height: 40, rx: 10, fill: '#a5dccb', stroke: '#082624', 'stroke-width': 3 })) s.setAttribute(k, String(v))
+    e.append(s, t)
+    if (i) { e.setAttribute('class', 'stop'); e.setAttribute('role', 'button'); e.setAttribute('tabindex', '0'); e.setAttribute('aria-label', `Stop ${i}`); e.addEventListener('click', () => add(i)); e.addEventListener('keydown', (k) => { if ((k as KeyboardEvent).key === 'Enter' || (k as KeyboardEvent).key === ' ') { k.preventDefault(); add(i) } }) }
+    g.append(e)
+  })
+  const show = root.querySelector('[data-show]')!, path = root.querySelector('[data-best]')!
+  show.addEventListener('click', () => { const on = path.getAttribute('d'); path.setAttribute('d', on ? '' : line(best, true)); show.textContent = on ? 'Show the shortest' : 'Hide the shortest' })
+  root.querySelector('[data-undo]')!.addEventListener('click', () => { mine.pop(); draw() }); root.querySelector('[data-clear]')!.addEventListener('click', () => { mine = []; draw() }); draw()
+</script>

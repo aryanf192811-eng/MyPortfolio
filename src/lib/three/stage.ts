@@ -1,23 +1,38 @@
 // One WebGL canvas draws every 3D scene on the page, each inside its own element.
 import { T, Spring, res, type Built, type Look } from './kit'
+import { Fx, memory, note, sound } from './fx'
 import { scenes } from './scenes'
+import type { Game } from './games'
 
-type View = { el: HTMLElement; built?: Built; scene: T.Scene; cam: T.PerspectiveCamera; rx: number; ry: number; vx: number; vy: number; drag: boolean; seen: boolean; look: Look; over: number; box: DOMRect; lift: Spring }
+type View = { el: HTMLElement; built?: Built; scene: T.Scene; cam: T.PerspectiveCamera; rx: number; ry: number; vx: number; vy: number; drag: boolean; seen: boolean; look: Look; over: number; box: DOMRect; lift: Spring; fx: Fx; game?: Game; hud?: Hud; turned: number }
+type Hud = { box: HTMLElement; say: (text: string) => void; idle: () => void }
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// The games, in the order they pass you on to each other.
+const list: Record<string, { name: string; how: string; unit: string; page: string }> = {
+  lounge: { name: 'Squash the bugs', how: 'Click the bugs. 25 seconds.', unit: 'bugs', page: '/' },
+  rocket: { name: 'Fly the rocket', how: 'Move to steer. Catch stars, miss rocks.', unit: 'stars', page: '/work/' },
+  server: { name: 'Keep the server up', how: 'Push the drawers back in. Four open is an outage.', unit: 'saves', page: '/backend-engineer-gujarat/' },
+  chip: { name: 'Stack the layers', how: 'Click to drop. Stay in the middle.', unit: 'layers', page: '/cs-fundamentals/' },
+  snake: { name: 'Play snake', how: 'It follows your pointer. Don’t bite yourself.', unit: 'apples', page: '/python-backend-developer/' },
+  cap: { name: 'Juggle the cap', how: 'Click the cap before it lands.', unit: 'throws', page: '/parul-university-software-engineer/' },
+}
+const best = (k: string) => Number(memory.get(`best-${k}`)) || 0
+
+export let drawn = 0 // frames so far; a note about this very file shows it live
 export function start(els: HTMLElement[]) {
   const canvas = document.createElement('canvas')
   canvas.className = 'gl'; canvas.setAttribute('aria-hidden', 'true')
   const gl = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' })
   gl.outputColorSpace = T.LinearSRGBColorSpace; gl.setScissorTest(true); gl.setClearColor(0, 0)
   document.body.append(canvas)
-  let W = 0, H = 0, raf = 0, last = 0, awake = 0
-  const mouse = { x: innerWidth / 2, y: innerHeight / 2 }, ray = new T.Raycaster(), at = new T.Vector2()
+  let W = 0, H = 0, raf = 0, last = 0, awake = 0, combo = 0, poked = 0, typed = -1e4
+  const mouse = { x: innerWidth / 2, y: innerHeight / 2 }, ray = new T.Raycaster(), at = new T.Vector2(), plane = new T.Plane(), q = new T.Quaternion()
 
   const views: View[] = els.map((el) => {
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, 0.1, 60)
     scene.add(new T.Group())
-    return { el, scene, cam, rx: 0, ry: 0, vx: 0, vy: 0, drag: false, seen: false, look: { x: 0, y: 0 }, over: -1, box: el.getBoundingClientRect(), lift: new Spring(1, 1, 180, 12) }
+    return { el, scene, cam, rx: 0, ry: 0, vx: 0, vy: 0, drag: false, seen: false, look: { x: 0, y: 0 }, over: -1, box: el.getBoundingClientRect(), lift: new Spring(1, 1, 180, 12), fx: new Fx(scene, still), turned: 0 }
   })
 
   // A scene is built the first time it comes near the screen, one per frame, so a phone never stalls.
@@ -25,14 +40,51 @@ export function start(els: HTMLElement[]) {
     const built = (v.built = scenes[v.el.dataset.scene!](v.el)), [ex, ey, ez] = built.eye ?? [0, 0.4, 7]
     v.cam.fov = built.fov ?? 28; v.cam.position.set(ex, ey, ez); v.cam.lookAt(...(built.aim ?? [0, 0, 0])); v.cam.updateProjectionMatrix()
     v.scene.children[0].add(built.root)
+    if (list[v.el.dataset.scene!] || built.hint) v.hud = hud(v)
   }
+
+  // Buttons and score, laid over the scene so nothing on the page moves.
+  const hud = (v: View): Hud => {
+    const key = v.el.dataset.scene!, g = list[key], box = document.createElement('div'), out = document.createElement('p'), row = document.createElement('div')
+    box.className = g ? 'hud' : 'hud hint'; out.setAttribute('role', 'status'); box.append(out, row); v.el.append(box)
+    box.addEventListener('pointerdown', (e) => e.stopPropagation())
+    const button = (text: string, act: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', act); return b }
+    const noise = button('', () => { sound.on = !sound.on; memory.set('sound', sound.on ? '1' : '0'); views.forEach((x) => x.el.querySelector('.noise')?.replaceChildren(sound.on ? 'Sound on' : 'Sound off')); note(5) })
+    noise.className = 'noise'; noise.textContent = sound.on ? 'Sound on' : 'Sound off'
+    const say = (text: string) => { out.textContent = text }
+    const idle = () => { say(g ? '' : v.built!.hint!); row.replaceChildren(...(g ? [button(g.name, play)] : []), noise) }
+    const play = async () => {
+      const { games } = await import('./games')
+      if (v.game) return
+      let score = 0
+      const quit = (text: string, over = true) => {
+        v.scene.remove(v.game!.root); v.game = undefined; v.built!.root.visible = true; v.el.classList.remove('playing'); wake()
+        if (!over) return idle()
+        const was = best(key); if (score > was) memory.set(`best-${key}`, String(score))
+        if (score > was && score > 2) { v.fx.burst(new T.Vector3(0, 0.6, 1), 50, undefined, 1.6); [5, 7, 9, 10].forEach((n, i) => setTimeout(() => note(n, 0.35), i * 110)) }
+        say(`${score} ${score === 1 ? g.unit.slice(0, -1) : g.unit}. ${score > was ? 'A new best! ' : was ? `Your best is ${was}. ` : ''}${text}`)
+        const keys = Object.keys(list), next = keys.slice(keys.indexOf(key) + 1).concat(keys).find((k) => list[k].page !== location.pathname && !best(k)), a = document.createElement('a')
+        a.href = next ? list[next].page : '/contact/'; a.textContent = next ? `Next: ${list[next].name}` : 'All six played. Hire me?'
+        row.replaceChildren(button('Again', play), a)
+      }
+      v.built!.toys?.[v.over]?.hover?.(false); v.over = -1
+      v.game = games[key]({
+        built: v.built!, fx: v.fx, end: (text) => queueMicrotask(() => v.game && quit(text)), score: (n) => { score = n; say(String(n)) },
+        on: (o, normal) => touch(v, o, normal), hit: (os) => { aim(v); const h = ray.intersectObjects(os, true)[0]?.object; return os.findIndex((o) => { for (let x: T.Object3D | null = h ?? null; x; x = x.parent) if (x === o) return true; return false }) },
+      })
+      v.scene.add(v.game.root); v.built!.root.visible = !v.game.solo; v.el.classList.add('playing'); say(matchMedia('(pointer: coarse)').matches ? g.how.replace('Click', 'Tap').replace('pointer', 'finger') : g.how); row.replaceChildren(button('Stop', () => v.game && quit('', false)))
+      ;(document.activeElement as HTMLElement | null)?.blur(); wake()
+    }
+    const h = { box, say, idle }; idle(); return h
+  }
+
   const size = () => {
     W = document.documentElement.clientWidth; H = innerHeight
     const dpr = Math.min(devicePixelRatio, 2)
     gl.setPixelRatio(dpr); gl.setSize(W, H, false); wake()
   }
   const draw = (now: number) => {
-    raf = 0
+    raf = 0; drawn++
     const dt = Math.min((now - last) / 1000, 1 / 30) || 1 / 60, t = now / 1000
     last = now
     // The canvas travels with the page and is moved back each frame, so scrolling never tears.
@@ -48,11 +100,14 @@ export function start(els: HTMLElement[]) {
       const built = v.built!
       const lx = Math.max(-1, Math.min(1, (mouse.x - (b.x + b.width / 2)) / (W * 0.45))), ly = Math.max(-1, Math.min(1, (mouse.y - (b.y + b.height * 0.4)) / (H * 0.6)))
       v.look = { x: lx, y: ly }
-      const turn = v.scene.children[0]
-      if (!v.drag) { v.vx *= 0.94; v.vy *= 0.9; v.ry += v.vx; v.rx += v.vy; v.ry -= Math.sin(v.ry) * 0.035; v.rx *= 0.93 } // settles back to the front
-      turn.rotation.y = v.ry + (still ? 0 : lx * (built.yaw ?? 0.5) * 0.45); turn.rotation.x = v.rx + (still ? 0 : ly * (built.pitch ?? 0.3) * 0.4)
+      const turn = v.scene.children[0], calm = still || !!v.game
+      if (!v.drag) { v.vx *= 0.965; v.vy *= 0.9; v.ry += v.vx; v.rx += v.vy; v.ry -= Math.sin(v.ry) * 0.035; v.rx *= 0.93 } // settles back to the front
+      v.turned = Math.abs(v.vx) > 0.02 ? v.turned + Math.abs(v.vx) : 0
+      if (v.turned > Math.PI * 4) { v.turned = 0; v.fx.burst(new T.Vector3(0, 0.8, 1), 30, [C_STAR, '#ffffff', '#f47a2a'], 1.4); note(11, 0.5) } // two full turns make it dizzy
+      turn.rotation.y = v.ry + (calm ? 0 : lx * (built.yaw ?? 0.5) * 0.45); turn.rotation.x = v.rx + (calm ? 0 : ly * (built.pitch ?? 0.3) * 0.4)
       turn.scale.setScalar(v.lift.step(dt))
-      built.tick?.(still ? 0 : t, dt, still ? { x: 0, y: 0 } : v.look)
+      if (built.root.visible) built.tick?.(still ? 0 : t, dt, still ? { x: 0, y: 0 } : v.look, (o) => (inside(v) && !v.game ? touch(v, o) : null))
+      v.game?.tick(dt); v.fx.step(dt)
       const y = H - b.bottom
       gl.setViewport(b.x, y, b.width, b.height); gl.setScissor(b.x, y, b.width, b.height)
       res.value.set(b.width, b.height)
@@ -61,37 +116,75 @@ export function start(els: HTMLElement[]) {
       if (!v.el.classList.contains('live')) v.el.classList.add('live')
     }
     // Sleep when nobody is playing: saves battery and keeps the fans quiet.
-    if (any && (now < awake || views.some((v) => v.drag || v.lift.moving || v.built?.springs?.some((s) => s.moving)))) kick()
+    if (any && (now < awake || views.some((v) => v.drag || v.game || v.fx.alive || v.lift.moving || v.built?.springs?.some((s) => s.moving)))) kick()
     else if (any && !still) setTimeout(kick, 90) // idle: about ten frames a second
   }
   const kick = () => { if (!document.hidden) raf ||= requestAnimationFrame(draw) }
   const wake = () => { awake = performance.now() + 1600; kick() }
 
-  const pick = (v: View, e: PointerEvent) => {
-    const b = v.box = v.el.getBoundingClientRect()
-    at.set(((e.clientX - b.x) / b.width) * 2 - 1, -((e.clientY - b.y) / b.height) * 2 + 1)
-    ray.setFromCamera(at, v.cam)
-    const hit = ray.intersectObject(v.scene, true)[0]?.object
-    return v.built?.toys?.findIndex(({ on }) => { for (let o: T.Object3D | null = hit ?? null; o; o = o.parent) if (o === on) return true; return false }) ?? -1
+  const inside = (v: View) => mouse.x > v.box.left && mouse.x < v.box.right && mouse.y > v.box.top && mouse.y < v.box.bottom
+  const aim = (v: View) => { const b = v.box; at.set(((mouse.x - b.x) / b.width) * 2 - 1, -((mouse.y - b.y) / b.height) * 2 + 1); ray.setFromCamera(at, v.cam) }
+  // Where the pointer meets a flat surface through o, in o's own coordinates.
+  const touch = (v: View, o: T.Object3D, normal = UP) => {
+    aim(v); o.updateWorldMatrix(true, false)
+    plane.setFromNormalAndCoplanarPoint(normal.clone().applyQuaternion(o.getWorldQuaternion(q)), o.getWorldPosition(new T.Vector3()))
+    const p = ray.ray.intersectPlane(plane, new T.Vector3())
+    return p && o.worldToLocal(p)
+  }
+  const pick = (v: View) => {
+    v.box = v.el.getBoundingClientRect(); aim(v)
+    const hit = ray.intersectObject(v.scene.children[0], true)[0]
+    return { i: v.built?.toys?.findIndex(({ on }) => { for (let o: T.Object3D | null = hit?.object ?? null; o; o = o.parent) if (o === on) return true; return false }) ?? -1, p: hit?.point }
   }
   for (const v of views) {
     v.el.addEventListener('pointerenter', () => { v.lift.to = 1.05; wake() })
     v.el.addEventListener('pointerleave', () => { v.lift.to = 1; v.built?.toys?.[v.over]?.hover?.(false); v.over = -1; wake() })
     let sx = 0, sy = 0, moved = 0
-    v.el.addEventListener('pointerdown', (e) => { v.drag = true; sx = e.clientX; sy = e.clientY; moved = 0; wake() })
+    v.el.addEventListener('pointerdown', (e) => {
+      mouse.x = e.clientX; mouse.y = e.clientY; wake()
+      if (v.game) { v.box = v.el.getBoundingClientRect(); return v.game.tap?.() }
+      v.drag = true; sx = e.clientX; sy = e.clientY; moved = 0
+    })
     v.el.addEventListener('pointermove', (e) => {
-      if (!v.drag) { const o = pick(v, e); if (o !== v.over) { v.built?.toys?.[v.over]?.hover?.(false); v.built?.toys?.[o]?.hover?.(true); v.over = o; v.el.style.cursor = o < 0 ? 'grab' : 'pointer' } return }
+      mouse.x = e.clientX; mouse.y = e.clientY
+      if (v.game) return
+      if (!v.drag) { const { i: o, p } = pick(v); if (o !== v.over) { v.built?.toys?.[v.over]?.hover?.(false); v.built?.toys?.[o]?.hover?.(true); v.over = o; v.el.style.cursor = o < 0 ? 'grab' : 'pointer'; if (p && o >= 0) v.fx.burst(p, 3, undefined, 0.6, 0.6) } return }
       const dx = e.clientX - sx, dy = e.clientY - sy; sx = e.clientX; sy = e.clientY; moved += Math.abs(dx) + Math.abs(dy)
       if (moved > 6 && !v.el.hasPointerCapture(e.pointerId)) v.el.setPointerCapture(e.pointerId)
       v.vx = dx * 0.011; v.vy = dy * 0.006; v.ry += v.vx; v.rx = Math.max(-0.7, Math.min(0.9, v.rx + v.vy)); v.el.style.cursor = 'grabbing'
     })
-    const end = (e: PointerEvent) => { if (!v.drag) return; v.drag = false; v.el.style.cursor = ''; if (moved < 6 && e.type === 'pointerup') { v.vx = 0; const i = pick(v, e); v.built?.toys?.[i]?.poke() } wake() }
+    const end = (e: PointerEvent) => {
+      if (!v.drag) return
+      v.drag = false; v.el.style.cursor = ''
+      if (moved < 6 && e.type === 'pointerup') {
+        v.vx = 0; const { i, p } = pick(v), toy = v.built?.toys?.[i]
+        if (toy && p) { // quick pokes in a row climb the scale and throw more confetti
+          combo = performance.now() - poked < 900 ? combo + 1 : 0; poked = performance.now()
+          toy.poke(v.fx, p); note(combo); v.fx.burst(p, Math.min(8 + combo * 3, 40), undefined, 1 + Math.min(combo, 10) * 0.05)
+        }
+      }
+      wake()
+    }
     v.el.addEventListener('pointerup', end); v.el.addEventListener('pointercancel', end)
-    v.el.querySelector('button')?.addEventListener('click', () => { v.built?.toys?.forEach((x) => x.poke()); wake() })
   }
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest?.('input, textarea, select, dialog, [contenteditable]')) return
+    const v = views.find((x) => x.game)
+    if (v) {
+      if (e.key === 'Escape') return v.el.querySelector<HTMLButtonElement>('.hud button')?.click()
+      if (v.game!.key && (/^(Arrow| )/.test(e.key) || /^[wasd1-4]$/i.test(e.key))) { e.preventDefault(); v.game!.key(e.key.length === 1 ? e.key.toLowerCase() : e.key); wake() }
+      return
+    }
+    // Space scrolls the page as usual, unless somebody is in the middle of typing on the laptop.
+    const typing = e.timeStamp - typed < 2500
+    if (/^[\w.,;:'"()[\]{}<>=+*/!?-]$/.test(e.key) || (typing && e.key === ' ')) for (const x of views) if (x.seen && x.built?.key) {
+      typed = e.timeStamp; if (e.key === ' ') e.preventDefault()
+      const line = x.built.key(e.key, x.fx); if (line) { x.hud?.say(line); setTimeout(() => x.hud?.idle(), 3500) } wake() }
+  })
   const io = new IntersectionObserver((es) => { for (const e of es) views.find((v) => v.el === e.target)!.seen = e.isIntersecting; wake() }, { rootMargin: '80px' })
   els.forEach((e) => io.observe(e))
   addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; wake() }, { passive: true })
   addEventListener('scroll', wake, { passive: true }); addEventListener('resize', size); addEventListener('three:paint', wake); document.addEventListener('visibilitychange', wake)
   size()
 }
+const UP = new T.Vector3(0, 1, 0), C_STAR = '#ffe08a'

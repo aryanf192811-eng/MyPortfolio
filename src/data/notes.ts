@@ -1,0 +1,19 @@
+// Every note: address, the short name, what it is about, the line on its cover, what you can play with, and its 3D object.
+export type Note = { slug: string; name: string; topic: 'Databases' | 'Code' | 'Web and search'; hook: string; play: string; scene: string; alt: string; ratio?: string }
+export const notes: Note[] = [
+  { slug: 'postgres-isolation-levels', name: 'Postgres isolation levels', topic: 'Databases', hook: 'Two guards, one gate, nobody on duty', play: 'Step through two transactions', scene: 'server', alt: 'A server rack beside a stack of databases' },
+  { slug: 'why-is-my-sql-query-slow', name: 'Why is my SQL query slow?', topic: 'Databases', hook: 'It read 10,310 pages to find ten rows', play: 'Race an index against a full read', scene: 'briefcase', alt: 'An orange briefcase', ratio: '1 / 0.86' },
+  { slug: 'logistic-regression-from-scratch-javascript', name: 'Logistic regression from scratch', topic: 'Code', hook: '76% accurate, and mostly asleep', play: 'Train a model with your own dots', scene: 'robot', alt: 'A friendly robot holding up a starred answer', ratio: '1 / 0.86' },
+  { slug: 'python-to-javascript-differences', name: 'Python to JavaScript differences', topic: 'Code', hook: 'A perfect translation, with the wrong answer', play: 'Guess eight outputs', scene: 'snake', alt: 'A coiled snake' },
+  { slug: 'vehicle-routing-problem-or-tools', name: 'Vehicle routing with OR-Tools', topic: 'Code', hook: 'Eight stops, 40,320 ways to be late', play: 'Draw the shortest route', scene: 'rocket', alt: 'A rocket on its launch pad' },
+  { slug: 'idempotency-key-nodejs', name: 'Idempotency keys in Node.js', topic: 'Databases', hook: 'Six taps, one rescue team', play: 'Press the button on a bad network', scene: 'mail', alt: 'A sealed envelope', ratio: '1 / 0.86' },
+  { slug: 'order-status-state-machine', name: 'Order status state machine', topic: 'Code', hook: 'Delivered before it was confirmed', play: 'Try to skip a step', scene: 'chip', alt: 'A computer chip pulled apart into layers' },
+  { slug: 'reduce-page-weight-fast-website', name: 'How to make a website fast', topic: 'Web and search', hook: 'The page went on a diet', play: 'Pack a page and time it', scene: 'laptop', alt: 'An open laptop' },
+  { slug: 'threejs-multiple-scenes-one-canvas', name: 'Three.js: many scenes, one canvas', topic: 'Code', hook: 'Sixteen canvases, and then the lights go out', play: 'Watch this page fall asleep', scene: 'cap', alt: 'A graduation cap on a stack of books' },
+  { slug: 'faq-chatbot-without-ai', name: 'A FAQ chatbot without AI', topic: 'Web and search', hook: 'The chatbot that can say “I don’t know”', play: 'See how it picks an answer', scene: 'robot', alt: 'A friendly robot holding up a starred answer', ratio: '1 / 0.86' },
+  { slug: 'prevent-overselling-postgres', name: 'Prevent overselling', topic: 'Databases', hook: 'Forty buyers, and 200 sold out of 100', play: 'Empty the warehouse twice', scene: 'briefcase', alt: 'An orange briefcase', ratio: '1 / 0.86' },
+  { slug: 'postgres-job-queue-nodejs', name: 'Postgres job queue in Node.js', topic: 'Databases', hook: 'The worker died. The job didn’t', play: 'Read the tested code', scene: 'server', alt: 'A server rack beside a stack of databases' },
+  { slug: 'postgres-exclusion-constraint', name: 'Postgres exclusion constraint', topic: 'Databases', hook: 'One room, two guests, one refusal', play: 'Overlap two contracts', scene: 'chip', alt: 'A computer chip pulled apart into layers' },
+  { slug: 'get-cited-by-chatgpt', name: 'Get cited by ChatGPT', topic: 'Web and search', hook: 'We asked three assistants and wrote it all down', play: 'See the answers', scene: 'mail', alt: 'A sealed envelope', ratio: '1 / 0.86' },
+  { slug: 'wordpress-to-static-migration', name: 'WordPress to static migration', topic: 'Web and search', hook: 'Moving house without losing the post', play: 'Copy the checklist', scene: 'laptop', alt: 'An open laptop' },
+]

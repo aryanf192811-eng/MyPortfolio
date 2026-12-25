@@ -1,0 +1,44 @@
+<div class="demo" id="pages">
+  <p>Find order <b class="goal" data-goal></b> among 1,000 orders.</p>
+  <div class="two">
+    <div><b>With an index</b><p class="note" data-hint>Pick the branch it lives in.</p><div class="twigs" data-twigs></div></div>
+    <div><b>Without one</b><p class="note">Read from the start until it turns up.</p><div class="bar"><i></i></div><p><span data-read>0</span> orders read</p></div>
+  </div>
+  <output class="verdict" aria-live="polite"></output>
+  <button type="button" data-new>Another order</button>
+</div>
+<style>
+  .goal { font: 800 2rem/1 var(--display); color: var(--txt); } .twigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: 0.5rem; margin-top: 0.8rem; } .twigs :global(button) { padding: 0.4rem; font-variant-numeric: tabular-nums; }
+  .bar { height: 2.2rem; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; margin: 0.8rem 0; background: var(--tint); } .bar i { display: block; height: 100%; width: 100%; background: var(--hot); transform: scaleX(0); transform-origin: left; }
+  [data-read] { font: 800 2rem/1 var(--display); }
+</style>
+<script>
+  const root = document.querySelector('#pages')!, twigs = root.querySelector('[data-twigs]')!, out = root.querySelector<HTMLElement>('.verdict')!, bar = root.querySelector<HTMLElement>('.bar i')!, read = root.querySelector('[data-read]')!, hint = root.querySelector('[data-hint]')!
+  let goal = 0, lo = 1, size = 1000, clicks = 0, scan = 0, timer = 0
+  const say = (ok: string, h: string, t: string) => { if (ok) out.dataset.ok = ok; else delete out.dataset.ok; out.replaceChildren(Object.assign(document.createElement('b'), { textContent: h }), t) }
+  const draw = () => {
+    const step = size / 10
+    twigs.replaceChildren(...Array.from({ length: 10 }, (_, i) => {
+      const from = lo + i * step, b = Object.assign(document.createElement('button'), { type: 'button', textContent: step === 1 ? `${from}` : `${from}–${from + step - 1}` })
+      b.addEventListener('click', () => {
+        if (goal < from || goal >= from + step) return say('false', 'Wrong branch.', `${goal} isn’t between ${from} and ${from + step - 1}.`)
+        clicks++; lo = from; size = step
+        if (step > 1) { hint.textContent = 'Again, one level down.'; draw(); return (twigs.firstElementChild as HTMLElement).focus() }
+        clearInterval(timer); twigs.replaceChildren(); hint.textContent = `Order ${goal}, found.`
+        say('true', `${clicks} looks.`, scan >= goal ? `The full read needed ${goal}.` : `The full read was still at order ${scan}, and it needed ${goal}.`)
+      })
+      return b
+    }))
+  }
+  const start = () => {
+    goal = 300 + Math.floor(Math.random() * 700); lo = 1; size = 1000; clicks = 0; scan = 0; clearInterval(timer)
+    root.querySelector('[data-goal]')!.textContent = String(goal); hint.textContent = 'Pick the branch it lives in.'; read.textContent = '0'; bar.style.transform = 'scaleX(0)'
+    say('', 'Three clicks will do it.', 'The full read starts with your first click.'); draw()
+  }
+  twigs.addEventListener('click', () => {
+    if (scan || !size) return
+    clearInterval(timer)
+    timer = window.setInterval(() => { scan = Math.min(goal, scan + 7); read.textContent = String(scan); bar.style.transform = `scaleX(${scan / 1000})`; if (scan >= goal) clearInterval(timer) }, 60)
+  })
+  root.querySelector('[data-new]')!.addEventListener('click', start); start()
+</script>

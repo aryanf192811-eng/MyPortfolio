@@ -1,0 +1,54 @@
+// Confetti and little notes, shared by every scene and game.
+import * as T from 'three'
+import { C } from './kit'
+
+const N = 90, up = new T.Object3D(), hue = new T.Color()
+type Bit = { p: T.Vector3; v: T.Vector3; life: number; size: number; spin: number }
+export class Fx {
+  private mesh?: T.InstancedMesh
+  private bits: Bit[] = []
+  private next = 0
+  alive = false
+  constructor(private scene: T.Scene, private quiet: boolean) {}
+  burst(at: T.Vector3, n = 12, colors: string[] = [C.orange, C.mint, C.glow, C.black], power = 1, size = 1) {
+    if (this.quiet) return
+    if (!this.mesh) {
+      this.mesh = new T.InstancedMesh(new T.BoxGeometry(0.11, 0.11, 0.03), new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying vec3 k; void main(){ k = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec3 k; void main(){ gl_FragColor = vec4(k, 1.0); }' }), N)
+      this.mesh.frustumCulled = false; this.mesh.raycast = () => {}
+      up.scale.setScalar(0); up.updateMatrix()
+      for (let i = 0; i < N; i++) { this.bits.push({ p: new T.Vector3(), v: new T.Vector3(), life: 0, size: 0, spin: 0 }); this.mesh.setMatrixAt(i, up.matrix); this.mesh.setColorAt(i, hue) }
+      this.scene.add(this.mesh)
+    }
+    for (let i = 0; i < n; i++) {
+      const k = this.next++ % N, b = this.bits[k], a = Math.random() * Math.PI * 2, f = (0.8 + Math.random() * 1.8) * power
+      b.p.copy(at); b.v.set(Math.cos(a) * f, Math.abs(Math.sin(a)) * f * 1.2 + 1.2 * power, 0.5 + Math.random()); b.life = 0.7 + Math.random() * 0.6; b.size = (0.6 + Math.random() * 0.8) * size; b.spin = Math.random() * 9
+      this.mesh.setColorAt(k, hue.setStyle(colors[i % colors.length], T.LinearSRGBColorSpace))
+    }
+    this.mesh.instanceColor!.needsUpdate = true; this.alive = true
+  }
+  step(dt: number) {
+    if (!this.alive) return
+    this.alive = false
+    this.bits.forEach((b, i) => {
+      if (b.life <= 0) return
+      b.life -= dt; b.v.y -= 6.5 * dt; b.p.addScaledVector(b.v, dt); this.alive = true
+      up.position.copy(b.p); up.rotation.set(b.life * b.spin, b.life * 7, b.spin); up.scale.setScalar(Math.max(0, Math.min(1, b.life * 3)) * b.size); up.updateMatrix(); this.mesh!.setMatrixAt(i, up.matrix)
+    })
+    this.mesh!.instanceMatrix.needsUpdate = true
+  }
+}
+
+// Remembered between visits, and harmless where storage is blocked.
+export const memory = { get: (k: string) => { try { return localStorage.getItem(k) } catch { return null } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v) } catch {} } }
+
+// Sound is off until somebody asks for it.
+export const sound = { on: memory.get('sound') === '1' }
+let audio: AudioContext | undefined
+export const note = (step: number, long = 0.22) => { // a pentatonic scale, so no two notes can clash
+  if (!sound.on) return
+  audio ??= new AudioContext(); audio.resume()
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime, s = Math.max(-5, Math.min(19, Math.round(step)))
+  o.type = 'triangle'; o.frequency.value = 262 * 2 ** (Math.floor(s / 5) + [0, 2, 4, 7, 9][((s % 5) + 5) % 5] / 12)
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + long)
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + long + 0.02)
+}

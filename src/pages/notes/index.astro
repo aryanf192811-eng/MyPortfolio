@@ -1,16 +1,25 @@
 ---
+import { Image } from 'astro:assets'
 import Layout from '../../layouts/Layout.astro'
 import Hero from '../../components/Hero.astro'
 import Scene from '../../components/Scene.astro'
+import { notes } from '../../data/notes'
 const crumbs: [string, string][] = [['Notes', '/notes/']]
+const stills = import.meta.glob<{ default: ImageMetadata }>('../../assets/still/*', { eager: true })
+const still = (n: string) => Object.entries(stills).find(([p]) => p.includes(`/${n}.`))![1].default
+const topics = ['Databases', 'Code', 'Web and search'] as const
 ---
-<Layout title="Notes on Postgres, AI Search and Migrations | Ganpati Kumar" description="Practical guides by Ganpati Kumar: PostgreSQL exclusion constraints, getting cited by ChatGPT, and moving off WordPress without losing search traffic." crumbs={crumbs} type="CollectionPage">
-  <Hero crumbs={crumbs} h1="Notes from things I actually did"><p class="lede">I write one when I’ve built the thing, tested it, and can show you the result.</p><Scene slot="object" name="pencil" ratio="1 / 0.8" alt="An orange pencil writing in a notebook" eager /></Hero>
-  <section class="band"><div class="in"><ul class="links">
-    <li><a href="/notes/postgres-exclusion-constraint/"><b>The Postgres exclusion constraint, with an example</b><span>Stop bookings, shifts or contracts from overlapping. Every query here was run on PostgreSQL 18.</span></a></li>
-    <li><a href="/notes/get-cited-by-chatgpt/"><b>How to get your business cited by ChatGPT</b><span>Thirty recorded answers from three assistants, and the checklist that came out of them.</span></a></li>
-    <li><a href="/notes/wordpress-to-static-migration/"><b>WordPress to a static site, without losing your rankings</b><span>The checklist from moving a live clinic website in December 2026.</span></a></li>
+<Layout title="Software Stories: Postgres, Code and SEO | Ganpati Kumar" description="Short, tested stories about software by Ganpati Kumar: Postgres, Node.js, Python, Three.js, fast websites and AI search. Almost all have something to play with." crumbs={crumbs} type="CollectionPage">
+  <Hero crumbs={crumbs} h1="Stories where something breaks"><p class="lede">Two guards leave a gate empty. A page goes on a diet. Each story ends with something you can use, and the code has been run.</p><Scene slot="object" name="pencil" ratio="1 / 0.8" alt="An orange pencil writing in a notebook" eager /></Hero>
+  {topics.map((t, i) => <section class:list={['band', i % 2 && 'tint']}><div class="in stack-y"><h2>{t}</h2>
+    <ul class="covers">{notes.filter((n) => n.topic === t).map((n) => <li><a href={`/notes/${n.slug}/`}><Image src={still(n.scene)} alt={n.alt} width={200} quality={65} /><h3>{n.hook}</h3><p>{n.name}</p><b>{n.play}</b></a></li>)}</ul></div></section>)}
+  <section class="band"><div class="in stack-y"><h2>Longer reads</h2><ul class="links">
     <li><a href="/backend-engineer-gujarat/"><b>Seven tests for a backend engineer</b><span>What to ask, and what a good answer sounds like.</span></a></li>
     <li><a href="/cs-fundamentals/"><b>CS fundamentals, and where I used them</b><span>C, data structures, algorithms, databases, operating systems and networks.</span></a></li>
   </ul></div></section>
 </Layout>
+<style>
+  .covers > li { margin: 0; } .covers { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  .covers a { display: flex; flex-direction: column; height: 100%; padding: 1.4rem; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 20px; text-decoration: none; transition: translate 0.2s, box-shadow 0.2s; } .covers a:is(:hover, :focus-visible) { translate: 0 -5px; box-shadow: 0 7px 0 var(--ink); }
+  .covers img { width: 7.5rem; height: 7.5rem; object-fit: contain; } .covers h3 { font-size: 1.55rem; line-height: 1.12; margin: 0.8rem 0 0.4rem; } .covers p { margin: 0 0 1rem; } .covers b { margin-top: auto; text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+</style>

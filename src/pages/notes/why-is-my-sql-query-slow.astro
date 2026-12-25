@@ -1,0 +1,31 @@
+---
+import Note from '../../layouts/Note.astro'
+import Pages from '../../components/demos/Pages.astro'
+const look = `EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM orders WHERE customer_id = 4242;`
+const fix = `CREATE INDEX orders_customer ON orders (customer_id);`
+const more = `-- the search uses lower(email), so index lower(email)
+CREATE INDEX orders_email ON orders (lower(email));
+
+-- only 2 in 100 orders are pending, so index only those
+CREATE INDEX orders_pending ON orders (created_at) WHERE status = 'pending';
+
+-- one customer, newest first
+CREATE INDEX orders_customer_date ON orders (customer_id, created_at);`
+---
+<Note slug="why-is-my-sql-query-slow" title="Why Is My SQL Query Slow? A Million-Row Story" description="Why is my SQL query slow? One query read 10,310 pages to find ten rows. How to see it with EXPLAIN, fix it with an index, and when an index won’t help." h1="It read 10,310 pages to find ten rows" lede="Imagine a librarian who finds your book by reading every page of every book in the building. Polite, thorough, and fast enough while the library is small.">
+  <p>I built that library: a table of one million orders in PostgreSQL 18. Then I asked for the orders of one customer. There were ten.</p>
+  <p class="beat">36.6 milliseconds. <b>10,310 pages read.</b> Ten rows.</p>
+  <p>That sounds quick. Now let a hundred people ask at once, on a table ten times bigger.</p>
+  <h2>Ask the database what it did</h2><pre tabindex="0"><code>{look}</code></pre>
+  <p>Look for two things. <b>Seq Scan</b> means it read everything. <b>Buffers</b> tells you how many pages that was.</p>
+  <h2>One line later</h2><pre tabindex="0"><code>{fix}</code></pre>
+  <p class="beat">0.023 milliseconds. <b>13 pages.</b></p>
+  <p>Three pages of index and ten of table. About 1,600 times faster, for 9 MB of disk.</p>
+  <div class="play" id="try"><h2>Race it yourself</h2><p>Your side is the index. The other side starts at page one.</p><Pages /></div>
+  <h2>I added an index and it’s still slow</h2>
+  <ul><li><b>You search something else.</b> An index on <code>email</code> can’t help <code>lower(email)</code>. Mine took 119 ms until I indexed the same expression. Then 0.057.</li><li><b>You search the middle of a word.</b> <code>LIKE '%kumar%'</code> can’t use an ordinary index. Look at <code>pg_trgm</code>.</li><li><b>Nearly everything matches.</b> 98% of my orders were delivered. Reading the whole table is the right plan.</li><li><b>The columns are in the wrong order.</b> An index on customer, then date is no use for a search by date alone.</li></ul><pre tabindex="0"><code>{more}</code></pre>
+  <h2>Should you index everything?</h2>
+  <p>No. Every insert has to update every index. Find the slow query first, index that, and measure again. My numbers come from one laptop with the data already in memory, so expect yours to differ. The gap won’t.</p>
+  <p>Next, see what happens when <a href="/notes/prevent-overselling-postgres/">forty people want the same row</a>.</p>
+</Note>

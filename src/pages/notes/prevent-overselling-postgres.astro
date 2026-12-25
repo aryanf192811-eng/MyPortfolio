@@ -1,0 +1,83 @@
+---
+import Note from '../../layouts/Note.astro'
+import Ledger from '../../components/demos/Ledger.astro'
+const naive = `const { rows: [p] } = await pool.query(
+  'SELECT stock FROM products WHERE id = $1', [id])
+if (p.stock < qty) throw new Error('Sold out')
+
+await pool.query(
+  'UPDATE products SET stock = $1 WHERE id = $2', [p.stock - qty, id])`
+const cond = `const { rowCount } = await pool.query(
+  'UPDATE products SET stock = stock - $1 WHERE id = $2 AND stock >= $1',
+  [qty, id])
+if (rowCount === 0) throw new Error('Sold out')`
+const table = `CREATE TABLE stock_moves (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  product_id bigint NOT NULL REFERENCES products,
+  qty        int NOT NULL CHECK (qty <> 0),   -- plus is in, minus is out
+  reason     text NOT NULL,
+  moved_at   timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX ON stock_moves (product_id) INCLUDE (qty);`
+const fn = `CREATE FUNCTION move_stock(p bigint, q int, why text) RETURNS int
+LANGUAGE plpgsql AS $$
+DECLARE on_hand int;
+BEGIN
+  PERFORM 1 FROM products WHERE id = p FOR UPDATE;   -- one at a time
+  IF NOT FOUND THEN RAISE EXCEPTION 'no product %', p; END IF;
+
+  SELECT COALESCE(sum(qty), 0) INTO on_hand
+  FROM stock_moves WHERE product_id = p;
+
+  IF on_hand + q < 0 THEN
+    RAISE EXCEPTION 'have %, need %', on_hand, -q
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  INSERT INTO stock_moves (product_id, qty, reason) VALUES (p, q, why);
+  RETURN on_hand + q;
+END $$;`
+const tryit = `SELECT move_stock(1, 40, 'Purchase 101');  -- 40
+SELECT move_stock(1, -25, 'Sale 7');       -- 15
+SELECT move_stock(1, -25, 'Sale 8');       -- ERROR: have 15, need 25`
+const guard = `CREATE FUNCTION no_rewrites() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'stock_moves is append-only: add a correcting row';
+END $$;
+
+CREATE TRIGGER append_only
+  BEFORE UPDATE OR DELETE ON stock_moves
+  FOR EACH ROW EXECUTE FUNCTION no_rewrites();`
+const trail = `SELECT id, qty, reason,
+       sum(qty) OVER (ORDER BY id) AS balance
+FROM stock_moves
+WHERE product_id = 1
+ORDER BY id;`
+---
+<Note slug="prevent-overselling-postgres" title="Prevent Overselling: Inventory Design in PostgreSQL" description="How to prevent overselling in PostgreSQL: the race condition, a one-line fix, and an append-only stock ledger with row locks. Tested with forty buyers." h1="How to prevent overselling, with an inventory design that shows its working" lede="Overselling happens when two buyers read the same stock number before either one writes. To prevent it, check and change the stock in one step: either an UPDATE that includes the condition, or a lock on the product row while you add to a stock ledger.">
+  <h2>The code that oversells</h2>
+  <p>It looks correct, and it passes every test you run alone.</p><pre tabindex="0"><code>{naive}</code></pre>
+  <p>I put 100 units on the shelf and sent 40 buyers at once, each asking for five. Twenty should have been refused.</p>
+  <div class="scroll"><table><thead><tr><th scope="col">Design</th><th scope="col">Units sold, out of 100</th><th scope="col">Can it explain the number?</th></tr></thead><tbody>
+    <tr><th scope="row">Read, then write</th><td>200</td><td>No, and it still showed stock left</td></tr>
+    <tr><th scope="row">Conditional update</th><td>100</td><td>No</td></tr>
+    <tr><th scope="row">Stock ledger with a lock</th><td>100</td><td>Yes, row by row</td></tr>
+  </tbody></table></div>
+  <p>That run was on PostgreSQL 18, through a Node.js connection pool.</p>
+  <h2>The one-line fix</h2><pre tabindex="0"><code>{cond}</code></pre>
+  <p>The check and the change are now one statement. PostgreSQL locks the row, and a second buyer’s condition is checked again against the new value. If all you need is a counter that never goes below zero, stop here. It’s fast and it’s right.</p>
+  <h2>Why I still prefer a ledger</h2>
+  <p>A counter says 15. It can’t say why. When the shelf says 12, you have nothing to compare. In <a href="/work/b-cart/">B-Cart</a> I removed the stock column, and every movement became a row. Stock on hand is what the rows add up to.</p>
+  <h2>Try to break it</h2><Ledger />
+  <h2>The stock ledger table</h2><pre tabindex="0"><code>{table}</code></pre>
+  <h2>One function, and the lock inside it</h2><pre tabindex="0"><code>{fn}</code></pre>
+  <p>There is no stock number to lock, so the product row is locked in its place. Moves of the same product go one at a time. Different products never wait for each other.</p><pre tabindex="0"><code>{tryit}</code></pre>
+  <h2>Nobody edits history</h2><p>A wrong entry gets a second row that corrects it, as in accounting. The trigger makes that a rule instead of a habit:</p><pre tabindex="0"><code>{guard}</code></pre>
+  <h2>Show the working</h2><pre tabindex="0"><code>{trail}</code></pre><p>Every row now carries its running balance. When the warehouse disagrees with the screen, you can find the line where they parted.</p>
+  <h2>What about a cart that never checks out?</h2>
+  <p>Don’t take stock when someone adds to a cart. Reserve it when they start to pay, with an expiry time, and count unexpired reservations as unavailable. If the payment succeeds, turn the reservation into a sale. If not, it lapses by itself.</p>
+  <h2>Common mistakes</h2>
+  <ul><li><b>Trusting a check in the browser.</b> It’s a courtesy. The rule has to live where all the buyers meet.</li><li><b>A transaction with no lock.</b> At PostgreSQL’s default level, two transactions can both read 40. <code>BEGIN</code> alone doesn’t stop that.</li><li><b>Locking several products in any order.</b> Two orders can each hold what the other needs. Sort the products by ID before you lock them.</li><li><b>Fearing the sum too early.</b> With the index above, adding up a few thousand rows is quick. When it isn’t, store a monthly closing balance and add from there.</li></ul>
+  <p>The locking rules are in the <a href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL documentation</a>. Need this for a real warehouse? See <a href="/business-software/">the business software I build</a>.</p>
+</Note>

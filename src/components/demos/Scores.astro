@@ -1,0 +1,20 @@
+<div class="demo" id="scores">
+  <form><label for="scores-q">Ask this site something</label><input id="scores-q" type="text" value="how do i stop double bokings" maxlength="120" autocomplete="off" /><button>Score it</button></form>
+  <div class="two"><div><b>The words, and what they’re worth</b><ul class="bits" data-words></ul></div><div><b>The best three answers</b><ol class="bits" data-best></ol></div></div>
+  <output class="verdict" aria-live="polite"><b>There is a spelling mistake in there.</b>Leave it. Press the button.</output>
+</div>
+<style>
+  form { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 0.7rem; } form label { grid-column: 1 / -1; } .bits { list-style: none; padding: 0; margin: 0.8rem 0 0; min-height: 9rem; } .bits :global(li) { margin: 0 0 0.6rem; position: relative; padding: 0.45rem 0.8rem; border-radius: 10px; overflow: hidden; background: var(--tint); display: flex; justify-content: space-between; gap: 1rem; z-index: 0; }
+  .bits :global(i) { position: absolute; inset: 0; z-index: -1; background: var(--mint); transform-origin: left; } .bits :global(b) { font-variant-numeric: tabular-nums; }
+</style>
+<script>
+  const root = document.querySelector('#scores')!, input = root.querySelector('input')!, out = root.querySelector<HTMLElement>('.verdict')!
+  const row = (text: string, n: number, max: number) => { const li = document.createElement('li'), i = document.createElement('i'); i.style.transform = `scaleX(${max ? n / max : 0})`; li.append(i, text, Object.assign(document.createElement('b'), { textContent: n.toFixed(1) })); return li }
+  root.querySelector('form')!.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!input.value.trim()) return
+    const [{ score }, { answers }] = await Promise.all([import('../../lib/ask.mjs'), import('../../data/answers.mjs')])
+    const { weights, best } = score(input.value, answers) as { weights: { w: string; weight: number }[]; best: { x: { q: string; a: string }; score: number }[] }, top = Math.max(...weights.map((t) => t.weight), 0)
+    root.querySelector('[data-words]')!.replaceChildren(...weights.map((t) => row(t.w, t.weight, top))); root.querySelector('[data-best]')!.replaceChildren(...best.slice(0, 3).map((d) => row(d.x.q, d.score, best[0].score)))
+    out.dataset.ok = String(best.length > 0); out.replaceChildren(Object.assign(document.createElement('b'), { textContent: best.length ? best[0].x.q : 'I don’t know.' }), best.length ? best[0].x.a : 'Too few of those words appear anywhere in my answers, so it says so.')
+  })
+</script>

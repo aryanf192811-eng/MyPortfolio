@@ -1,0 +1,36 @@
+<div class="demo" id="translate">
+  <p><b data-count></b></p>
+  <div class="two"><div><b>Python</b><pre tabindex="0"><code data-py></code></pre></div><div><b>JavaScript</b><pre tabindex="0"><code data-js></code></pre></div></div>
+  <div class="row"><button type="button" data-guess="1">Same answer</button><button type="button" data-guess="0">Different</button><button type="button" data-next hidden>Next pair</button></div>
+  <output class="verdict" aria-live="polite"></output>
+</div>
+<style>pre { margin-top: 0.5rem; min-height: 4.4rem; } </style>
+<script>
+  // Python’s answers were recorded from Python 3.14. The JavaScript side runs in your browser as you read this.
+  const quiz: [string, string, string, () => unknown, string][] = [
+    ['-7 // 2', '-4', 'Math.trunc(-7 / 2)', () => Math.trunc(-7 / 2), 'Python rounds down. Math.trunc rounds towards zero. Use Math.floor.'],
+    ['sorted([10, 9, 1])', '[1, 9, 10]', '[10, 9, 1].sort()', () => [10, 9, 1].sort(), 'JavaScript sorts as text unless you pass (a, b) => a - b.'],
+    ['7 / 2', '3.5', '7 / 2', () => 7 / 2, 'Plain division agrees. Not everything is a trap.'],
+    ['round(2.5)', '2', 'Math.round(2.5)', () => Math.round(2.5), 'Python sends a half to the nearest even number. JavaScript sends it up.'],
+    ['bool([])', 'False', 'Boolean([])', () => Boolean([]), 'An empty list is false in Python. In JavaScript every array is true.'],
+    ['0.1 + 0.2', '0.30000000000000004', '0.1 + 0.2', () => 0.1 + 0.2, 'Both are wrong in exactly the same way. That counts as agreement.'],
+    ['-7 % 3', '2', '-7 % 3', () => -7 % 3, 'Python’s remainder takes the sign of the 3. JavaScript’s takes the sign of the 7.'],
+    ['2**53 + 1', '9007199254740993', '2**53 + 1', () => 2 ** 53 + 1, 'Past that size a JavaScript number skips values. Use BigInt.'],
+  ]
+  const root = document.querySelector('#translate')!, out = root.querySelector<HTMLElement>('.verdict')!, guesses = root.querySelectorAll<HTMLButtonElement>('[data-guess]'), next = root.querySelector<HTMLButtonElement>('[data-next]')!
+  const text = (v: unknown) => Array.isArray(v) ? `[${v.join(', ')}]` : String(v), same = (py: string, js: string) => py.toLowerCase() === js
+  let i = 0, score = 0
+  const say = (ok: string, h: string, t: string) => { if (ok) out.dataset.ok = ok; else delete out.dataset.ok; out.replaceChildren(Object.assign(document.createElement('b'), { textContent: h }), t) }
+  const show = () => {
+    root.querySelector('[data-count]')!.textContent = `Pair ${i + 1} of ${quiz.length}. Score ${score}.`; root.querySelector('[data-py]')!.textContent = quiz[i][0]; root.querySelector('[data-js]')!.textContent = quiz[i][2]
+    guesses.forEach((b) => (b.hidden = false)); next.hidden = true; say('', 'Do they agree?', 'Read both, then choose.')
+  }
+  guesses.forEach((b) => b.addEventListener('click', () => {
+    const [py, want, js, run, why] = quiz[i], got = text(run()), equal = same(want, got), right = (b.dataset.guess === '1') === equal
+    if (right) score++
+    root.querySelector('[data-py]')!.textContent = `${py}\n# ${want}`; root.querySelector('[data-js]')!.textContent = `${js}\n// ${got}`; root.querySelector('[data-count]')!.textContent = `Pair ${i + 1} of ${quiz.length}. Score ${score}.`
+    say(String(right), right ? 'Right.' : 'It got you.', why)
+    guesses.forEach((x) => (x.hidden = true)); next.hidden = false; next.textContent = i + 1 < quiz.length ? 'Next pair' : `${score} of ${quiz.length}. Play again`; next.focus()
+  }))
+  next.addEventListener('click', () => { if (++i >= quiz.length) { i = 0; score = 0 } show(); guesses[0].focus() }); show()
+</script>

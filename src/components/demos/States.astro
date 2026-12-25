@@ -1,0 +1,27 @@
+<div class="demo" id="states">
+  <p>This order is <b class="now" data-now>draft</b></p>
+  <div class="moves"></div>
+  <output class="verdict" aria-live="polite"></output>
+  <p class="note" data-trail></p>
+  <button type="button" data-new>New order</button>
+</div>
+<style>.now { display: inline-block; font: 800 1.9rem/1 var(--display); background: var(--hot); border: 2px solid var(--ink); border-radius: 12px; padding: 0.35rem 0.9rem 0.45rem; margin-left: 0.3rem; } .moves { display: flex; flex-wrap: wrap; gap: 0.6rem; }</style>
+<script>
+  // The sales order table from B-Cart, unchanged.
+  const SO_TRANSITIONS: Record<string, string[]> = { draft: ['confirmed', 'cancelled'], confirmed: ['partially_delivered', 'fully_delivered', 'cancelled'], partially_delivered: ['fully_delivered', 'cancelled'], fully_delivered: [], cancelled: [] }
+  const root = document.querySelector('#states')!, out = root.querySelector<HTMLElement>('.verdict')!, now = root.querySelector('[data-now]')!, trail = root.querySelector('[data-trail]')!
+  let at = 'draft', path = ['draft'], no = 0
+  const say = (ok: string, h: string, t: string) => { if (ok) out.dataset.ok = ok; else delete out.dataset.ok; out.replaceChildren(Object.assign(document.createElement('b'), { textContent: h }), t) }
+  const draw = () => { now.textContent = at.replace('_', ' '); trail.textContent = `History: ${path.map((p) => p.replace('_', ' ')).join(', ')}. Refused: ${no}.` }
+  root.querySelector('.moves')!.append(...Object.keys(SO_TRANSITIONS).map((to) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: `Make it ${to.replace('_', ' ')}` })
+    b.addEventListener('click', () => {
+      if (!SO_TRANSITIONS[at].includes(to)) { no++; say('false', 'No.', `Invalid SO transition: ${at} → ${to}`) }
+      else { at = to; path.push(to); say('true', 'Allowed.', SO_TRANSITIONS[to].length ? `From here it can become ${SO_TRANSITIONS[to].map((x) => x.replace('_', ' ')).join(' or ')}.` : 'This is the end of the road. Nothing can change it now.') }
+      draw()
+    })
+    return b
+  }))
+  const fresh = () => { at = 'draft'; path = ['draft']; no = 0; draw(); say('', 'Deliver it before you confirm it.', 'Any button may be pressed. Not every button works.') }
+  root.querySelector('[data-new]')!.addEventListener('click', fresh); fresh()
+</script>

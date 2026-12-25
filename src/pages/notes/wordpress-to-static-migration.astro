@@ -4,20 +4,20 @@ const rules = `/about-us/              /about/            301
 /audiologist-in-dwarka/ /clinics/dwarka/   301
 /contact-us/            /clinics/          301`
 ---
-<Note slug="wordpress-to-static-migration" name="WordPress to static migration" title="WordPress to Static Site Migration: Keep Your Rankings" description="How I moved a live clinic website from WordPress to 297 static pages, redirected 530 old URLs and kept email working. A migration checklist you can copy." h1="Moving off WordPress to a static site without losing your rankings" lede="On 16 December 2026 a clinic’s WordPress site became 297 plain HTML pages. The old links still work, the email stayed where it was, and clicks from Google went up. This is the checklist.">
+<Note slug="wordpress-to-static-migration" title="WordPress to Static Site Migration: Keep Your Rankings" description="How I moved a live clinic website from WordPress to static pages, redirected 530 old URLs and kept email working. A migration checklist you can copy." h1="Moving off WordPress to a static site without losing your rankings" lede="On 16 December 2026 a clinic’s WordPress site became plain HTML pages. It launched with 118 and has 297 now. The old links still work, the email stayed where it was, and clicks from Google went up. This is the checklist.">
   <h2>How do you move from WordPress to a static site without losing SEO?</h2>
   <p>List every address the old site ever had, send each one to its closest new page with a permanent (301) redirect, and test all of them before launch. Keep the old hosting alive for at least a week. Then submit the new sitemap to Google and Bing. Rankings are lost mostly through forgotten addresses, not through changing tools.</p>
   <h2>1. Find every old address</h2>
   <p>The menu shows you a fraction of them. Collect addresses from the old sitemap, Search Console and its page reports, and links from other sites. For <a href="/work/soundrich-hearing/">Soundrich Hearing</a> that came to about 530.</p>
   <h2>2. Give each one a proper home</h2>
   <p>Send an old page to the new page that answers the same question. Don’t send everything to the home page. Google tends to treat that as a missing page, and visitors feel lost.</p><pre tabindex="0"><code>{rules}</code></pre>
-  <p>We wrote each rule with and without the final slash, which made 1,076 lines. Several old pages competed for the same Delhi searches, so we joined about 13 of them into one strong page. We deleted none of the old addresses. We redirected them.</p>
+  <p>We wrote each rule with and without the final slash, which made 1,076 lines. Several old pages competed for the same Delhi searches, so we pointed 53 old addresses at one strong page. We deleted none of the old addresses. We redirected them.</p>
   <h2>3. Look at the DNS before you touch it</h2>
   <p>The domain was bought at one company, but its DNS was run by the old web host, and so was the clinic’s email. Changing the wrong record would have moved the website and silently killed the inbox. Write down every record first. Copy the mail records exactly.</p>
   <h2>4. Build something with nothing to break</h2>
-  <p>One Node.js script turns data files into HTML. No plugins, no database, no login page to attack. The home page is 45 KB. The pages score 99 to 100 on mobile Lighthouse, because there is almost nothing to load.</p>
+  <p>One Node.js script turns data files into HTML. No plugins, no database, no login page to attack. The home page loads in about 200 KB, photos and fonts included. The key pages scored 98 to 100 on mobile Lighthouse in our release tests, because there is almost nothing to load.</p>
   <h2>5. Test like a stranger</h2>
-  <p>Before launch, 480 automated browser checks walked the site on phone and desktop sizes. After launch, a script visited the live site and asked: does every old link land in one step? Is the sitemap right? Are the security headers on?</p>
+  <p>Before each release, automated browser checks walk the site on phone and desktop sizes. There are 480 of them now. After launch, a script visited the live site and asked: does every old link land in one step? Is the sitemap right? Are the security headers on?</p>
   <h2>6. Launch, then tell the search engines</h2>
   <p>Submit the sitemap in Search Console and Bing Webmaster Tools. Request indexing for the few pages that matter most. We also used IndexNow, which tells Bing and others when a page changes.</p>
   <h2>7. Keep a way back</h2>

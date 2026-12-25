@@ -1,5 +1,5 @@
 // The person who lives on this site. The head and eyes follow the pointer.
-import { ball, box, drum, group, paint, ring, solid, spin, tube, C, T, Spring, type Look } from './kit'
+import { ball, box, drum, group, paint, ring, slab, solid, spin, tube, C, T, Spring, type Look } from './kit'
 
 export function head() {
   const g = group()
@@ -55,4 +55,9 @@ export function head() {
 export const hood = (o?: Parameters<typeof group>[0], c: string = C.hoodie) => group(o, ring(0.27, 0.1, c, { at: [0, -0.09, 0], turn: [1.25, 0, 0], size: [1.15, 1, 1] }), ball(0.3, c, { at: [0, -0.08, -0.27], size: [1.15, 0.75, 0.6] }), ...[-1, 1].map((s) => group({}, tube([[s * 0.1, -0.12, 0.33], [s * 0.115, -0.36, 0.39]], 0.013, C.string), ball(0.024, C.string, { at: [s * 0.115, -0.4, 0.395] }))))
 export const shoe = (o: Parameters<typeof group>[0]) => group(o, box(0.27, 0.1, 0.56, C.white, { at: [0, 0.05, 0.1] }, 0.05), ball(0.2, C.orange, { at: [0, 0.17, 0.14], size: [0.66, 0.72, 1.25] }), drum(0.12, 0.13, 0.16, C.white, { at: [0, 0.27, -0.06] }))
 export const mug = (o?: Parameters<typeof group>[0]) => group(o, drum(0.17, 0.16, 0.34, C.orange), ring(0.1, 0.03, C.orange, { at: [0.2, 0, 0], turn: [0, 0, -1.57] }, Math.PI), drum(0.14, 0.14, 0.02, '#5b2a10', { at: [0, 0.165, 0], ink: false }))
+// A graduation cap, tassel last. A rocket, flame last. Used by a scene and by its game.
+export const mortar = () => { const tassel = group({ at: [0.98, 0.42, 0.98] }, tube([[0, 0, 0], [0, -0.55, 0]], 0.018, C.orange), spin([[0, 0], [0.05, -0.04], [0.11, -0.3], [0, -0.31]], C.orange, { at: [0, -0.5, 0] }))
+  return group({}, drum(0.78, 0.72, 0.5, C.black, { at: [0, 0.1, 0] }), box(2.1, 0.12, 2.1, C.black, { at: [0, 0.42, 0] }, 0.05), ball(0.08, C.orange, { at: [0, 0.5, 0] }), tube([[0, 0.51, 0], [0.5, 0.5, 0.5], [0.98, 0.44, 0.98]], 0.018, C.orange), tassel) }
+export const craft = () => { const flame = group({ at: [0, -1.05, 0] }, spin([[0, 0.1], [0.24, 0], [0.18, -0.35], [0, -0.85]], C.glow), spin([[0, 0.1], [0.13, 0], [0.1, -0.22], [0, -0.5]], C.white, { ink: false }))
+  return group({}, spin([[0, -0.95], [0.38, -0.94], [0.56, -0.3], [0.5, 0.5], [0.26, 1.1], [0, 1.42]], C.white), spin([[0.36, 0.86], [0.26, 1.1], [0, 1.44]], C.orange, { size: [1.04, 1.01, 1.04] }), ring(0.2, 0.05, C.black, { at: [0, 0.32, 0.5], turn: [-0.08, 0, 0] }), ball(0.19, C.mint, { at: [0, 0.32, 0.45], size: [1, 1, 0.5] }), ...[0, 1, 2].map((i) => group({ turn: [0, (i * Math.PI * 2) / 3 - Math.PI / 6, 0] }, slab([[0.42, -0.2], [0.92, -0.85], [0.88, -1.2], [0.36, -0.85]], 0.1, C.orange))), drum(0.27, 0.34, 0.18, C.black, { at: [0, -1.0, 0] }), flame) }
 export { spin }

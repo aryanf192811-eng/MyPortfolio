@@ -44,6 +44,7 @@ export default function (): Built {
   const sit = you.position.y
   return {
     root, eye: [-0.6, 1.0, 11.6], aim: [0.16, 0.55, 0], fov: 27, yaw: 0.5, pitch: 0.22,
+    cheer: () => { face.bob.hit(1.6); squash.hit(-0.8) },
     springs: [squash, lamp, swing, lid, plant, ...books.map((x) => x.s)],
     toys: [
       { on: bag, poke: () => { squash.hit(-2.6); face.bob.hit(1.2) }, hover: (o) => o && squash.hit(-1) },

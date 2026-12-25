@@ -1,0 +1,31 @@
+---
+import Note from '../../layouts/Note.astro'
+import Frames from '../../components/demos/Frames.astro'
+const code = `renderer.setScissorTest(true)
+
+function drawAll() {
+  for (const { el, scene, camera } of scenes) {
+    const box = el.getBoundingClientRect()
+    if (box.bottom < 0 || box.top > innerHeight) continue
+    const y = innerHeight - box.bottom
+    renderer.setViewport(box.left, y, box.width, box.height)
+    renderer.setScissor(box.left, y, box.width, box.height)
+    renderer.render(scene, camera)
+  }
+}`
+---
+<Note slug="threejs-multiple-scenes-one-canvas" title="Three.js: Multiple Scenes on One Canvas, Without the Heat" description="How to show multiple Three.js scenes on one canvas, why browsers drop WebGL contexts after sixteen, and how this site lets its 3D fall asleep." h1="Sixteen canvases, and then the lights go out" lede="My home page has eleven 3D objects. The obvious plan was eleven canvases. It works beautifully, right up to the day it doesn’t.">
+  <p>I opened 24 WebGL canvases on one page in Chrome 160 and counted the survivors.</p>
+  <ul class="says"><li><b>Canvas 17</b> Hello! I’m new here.</li><li><b>Canvas 1</b> Who turned off the li—</li></ul>
+  <p class="beat">Twenty-four went in. <b>Sixteen came out.</b></p>
+  <p>Chrome drops the oldest one each time. And every canvas has its own copy of every shape and shader, so the phone gets warm long before that.</p>
+  <h2>One painter, many windows</h2>
+  <p>Use one renderer on one canvas that covers the screen. For each object, find its box on the page and draw only inside that box.</p><pre tabindex="0"><code>{code}</code></pre>
+  <p>The scissor is the important part. Without it, clearing one box wipes the others. Fix the canvas to the screen and give it <code>pointer-events: none</code>, so the page underneath still works.</p>
+  <h2>Then teach it to sleep</h2>
+  <p>A still robot doesn’t need sixty drawings a second. Here, an idle object breathes at about ten. Touch it and it wakes to full speed. Scroll away or change tab, and it stops.</p>
+  <div class="play" id="try"><h2>Watch this page fall asleep</h2><p>This meter reads the real drawing count of the page you’re on.</p><Frames /></div>
+  <h2>The checklist</h2>
+  <ul><li><b>Text first.</b> The 3D code here is 159 KB, and it loads only after the page can be read. A still picture holds its place.</li><li><b>Build late.</b> Each scene is made when it comes near the screen.</li><li><b>Respect “reduce motion”.</b> Some people get dizzy. It’s one media query.</li><li><b>Cap the pixels.</b> A phone with three pixels per dot does nine times the work.</li></ul>
+  <p>Three.js has <a href="https://threejs.org/examples/webgl_multiple_elements.html">an official example</a> of the same idea. Now go and poke <a href="/">the other ten</a>.</p>
+</Note>

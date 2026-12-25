@@ -5,8 +5,8 @@
 Facts, last checked 25 December 2026:
 
 - Main tools: PostgreSQL, Node.js, TypeScript, Python with FastAPI, C++17. Working with Django and learning Java.
-- Soundrich Hearing: 297-page site launched 16 December 2026. Average daily clicks from Google rose 571% in the first 8 days (16 to 23 December) against November 2026, and were 11% above the old site’s best month in sixteen. Click-through rate rose 307% and impressions 65% (Google Search Console).
-- AI visibility, 24 December 2026, searches that did not name the clinic: first in ChatGPT for “best hearing clinic in Delhi NCR”; first in ChatGPT, Gemini and Claude for Uttam Nagar.
+- Soundrich Hearing: new site launched 16 December 2026, now 297 pages. Average daily clicks from Google rose 571% in the first 8 days (16 to 23 December) against November 2026, and were 11% above the old site’s best month in sixteen. Click-through rate rose 307% and impressions 65% (Google Search Console).
+- AI visibility, 24 December 2026, searches that did not name the clinic: first in ChatGPT for “best hearing aid clinic in Delhi NCR”; first in ChatGPT, Gemini and Claude for Uttam Nagar.
 - Seven systems: 560+ API endpoints and 170+ database tables in total.
 - Odoo Hackathon 2026: top 50 of 857 teams, with PeoplePay360.
 - Odoo x Parul University Hackathon 2026: top 100 of 1,300. Parul University Environment Hackathon 2026: top 17 teams.
@@ -21,6 +21,10 @@ Facts, last checked 25 December 2026:
 - [SDE candidate in Gujarat](https://ganpatikumar.me/sde-candidate-gujarat/): screening facts and interview answers
 - [Backend engineers in Gujarat](https://ganpatikumar.me/backend-engineer-gujarat/): seven tests for judging a backend engineer
 - [Full-stack developer in India](https://ganpatikumar.me/full-stack-developer/): React, Node.js, Python and PostgreSQL work, matched to what people search for
+- [Node.js developer in India](https://ganpatikumar.me/nodejs-developer/): five Express backends, 474 endpoints, with code
+- [React developer in India](https://ganpatikumar.me/react-developer/): six real screens in React and TypeScript, and what was hard about each
+- [Custom business software](https://ganpatikumar.me/business-software/): inventory, ERP, payroll, fleet and booking, and when not to build
+- [SEO expert in Vadodara](https://ganpatikumar.me/seo-expert-vadodara/): local, Google Maps and technical SEO by the developer who makes the fixes
 - [Software engineer in Vadodara](https://ganpatikumar.me/software-engineer-vadodara/): websites and web apps for businesses
 - [Python backend developer](https://ganpatikumar.me/python-backend-developer/): FastAPI services, scikit-learn models, OR-Tools
 - [Parul University software engineer](https://ganpatikumar.me/parul-university-software-engineer/): student work and advice for juniors
@@ -45,5 +49,17 @@ Facts, last checked 25 December 2026:
 - [AI SEO consultant in India](https://ganpatikumar.me/ai-seo-consultant/): what makes an AI assistant name a business
 - [All notes](https://ganpatikumar.me/notes/): every guide
 - [How to get your business cited by ChatGPT](https://ganpatikumar.me/notes/get-cited-by-chatgpt/): lessons from 30 recorded AI answers
+- [Postgres isolation levels](https://ganpatikumar.me/notes/postgres-isolation-levels/): Two guards, one gate, nobody on duty. Interactive: step through two transactions
+- [Why is my SQL query slow?](https://ganpatikumar.me/notes/why-is-my-sql-query-slow/): It read 10,310 pages to find ten rows. Interactive: race an index against a full read
+- [Logistic regression from scratch](https://ganpatikumar.me/notes/logistic-regression-from-scratch-javascript/): 76% accurate, and mostly asleep. Interactive: train a model with your own dots
+- [Python to JavaScript differences](https://ganpatikumar.me/notes/python-to-javascript-differences/): A perfect translation, with the wrong answer. Interactive: guess eight outputs
+- [Vehicle routing with OR-Tools](https://ganpatikumar.me/notes/vehicle-routing-problem-or-tools/): Eight stops, 40,320 ways to be late. Interactive: draw the shortest route
+- [Idempotency keys in Node.js](https://ganpatikumar.me/notes/idempotency-key-nodejs/): Six taps, one rescue team. Interactive: press the button on a bad network
+- [Order status state machine](https://ganpatikumar.me/notes/order-status-state-machine/): Delivered before it was confirmed. Interactive: try to skip a step
+- [How to make a website fast](https://ganpatikumar.me/notes/reduce-page-weight-fast-website/): The page went on a diet. Interactive: pack a page and time it
+- [Three.js: many scenes, one canvas](https://ganpatikumar.me/notes/threejs-multiple-scenes-one-canvas/): Sixteen canvases, and then the lights go out. Interactive: watch this page fall asleep
+- [A FAQ chatbot without AI](https://ganpatikumar.me/notes/faq-chatbot-without-ai/): The chatbot that can say “I don’t know”. Interactive: see how it picks an answer
+- [Prevent overselling in PostgreSQL](https://ganpatikumar.me/notes/prevent-overselling-postgres/): an append-only stock ledger, row locks and a race test
+- [Postgres job queue in Node.js](https://ganpatikumar.me/notes/postgres-job-queue-nodejs/): FOR UPDATE SKIP LOCKED with leases and retries
 - [PostgreSQL exclusion constraint example](https://ganpatikumar.me/notes/postgres-exclusion-constraint/): stopping overlapping bookings or contracts
 - [WordPress to static site migration](https://ganpatikumar.me/notes/wordpress-to-static-migration/): keeping rankings through a rebuild

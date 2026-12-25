@@ -1,0 +1,37 @@
+---
+import Note from '../../layouts/Note.astro'
+import Scores from '../../components/demos/Scores.astro'
+import { answers } from '../../data/answers.mjs'
+const code = `const words = (s) => s.toLowerCase().match(/[a-z0-9+#]+/g) ?? []
+
+function makeSearch(faqs) {
+  const docs = faqs.map((f) => ({ f, has: new Set(words(f.q + ' ' + f.keywords)) }))
+  const worth = (w) => {
+    const n = docs.filter((d) => d.has.has(w)).length
+    return n ? Math.log(1 + docs.length / n) : 0
+  }
+  return (question) => {
+    const asked = [...new Set(words(question))].map((w) => [w, worth(w)])
+    const scored = docs.map((d) => ({
+      faq: d.f,
+      score: asked.reduce((s, [w, v]) => s + (d.has.has(w) ? v : 0), 0),
+    })).sort((a, b) => b.score - a.score)
+    return scored[0]?.score > 2 ? scored[0].faq : null
+  }
+}`
+---
+<Note slug="faq-chatbot-without-ai" title="How to Build a FAQ Chatbot Without AI, in 20 Lines" description="Build a FAQ chatbot without AI: no API key, no monthly bill, no invented answers. See how this site scores your question, then copy the JavaScript." h1="The chatbot that can say “I don’t know”" lede="This site answers questions in my name. An AI model would do that beautifully, right up to the day it made something up.">
+  <ul class="says"><li><b>Visitor</b> Has Ganpati worked with quantum physics?</li><li><b>A keen chatbot</b> Absolutely! For many years!</li><li><b>Mine</b> I don’t know that one.</li></ul>
+  <p class="beat">It never invents, because <b>it can’t write.</b> It can only choose.</p>
+  <p>I wrote {answers.length} answers by hand. A small script picks the best match, in your browser, in about a millisecond. No key, no server, no bill.</p>
+  <div class="play" id="try"><h2>Look inside its head</h2><p>Ask anything. You’ll see which words counted, and what almost won.</p><Scores /></div>
+  <h2>How does it choose?</h2>
+  <p><b>Rare words count more.</b> “How” and “do” appear everywhere, so they’re worth almost nothing. “Bookings” appears in few answers, so it’s worth a lot. Search engines have used this idea for decades.</p>
+  <p><b>Weak matches are refused.</b> If the best score is too low, it says so and offers my email.</p><pre tabindex="0"><code>{code}</code></pre>
+  <p>Give each answer a <code>keywords</code> line with the words real people use. “Price, cost, rates, how much” does more than any clever code. My version also forgives a wrong letter, so “pyhton” still finds Python.</p>
+  <h2>Where does it fail?</h2>
+  <p>It matches words, not meaning. Ask about the president of France and one lucky word can bring back a confident, unrelated answer. It can’t join two answers or remember your last question.</p>
+  <h2>When should you use AI instead?</h2>
+  <p>When you have hundreds of documents and questions nobody can predict. Then have it quote its source, and let it say no. For opening hours, prices and “do you deliver here?”, a list of good answers is faster, cheaper and never wrong about you.</p>
+  <p>Try the full version on <a href="/#ask">my home page</a>. It has opinions about tabs and spaces.</p>
+</Note>

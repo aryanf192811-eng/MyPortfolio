@@ -1,5 +1,6 @@
 // Ink and paint. Flat three-tone paint plus a constant-width black outline, so real 3D looks hand drawn.
 import * as T from 'three'
+import type { Fx } from './fx'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 export const C = { white: '#ffffff', paper: '#fff4ea', orange: '#f47a2a', deep: '#c9520e', black: '#12403d', hair: '#0c2422', ink: '#082624', skin: '#fbdcc6', grey: '#d9d2cc', peach: '#ffd9bd', mint: '#a5dccb', leaf: '#4f9a63', glow: '#ffe08a', hoodie: '#30373a', string: '#7d888b', stone: '#d8cbb8' }
@@ -8,7 +9,7 @@ export const C = { white: '#ffffff', paper: '#fff4ea', orange: '#f47a2a', deep: 
 export const light = { value: 1 }
 export const res = { value: new T.Vector2(1, 1) }
 
-const paintV = 'varying vec3 vN; varying vec2 vUv; void main(){ vN = normalize(mat3(modelMatrix) * normal); vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }'
+const paintV = 'varying vec3 vN; varying vec2 vUv; void main(){ vN = normalize(mat3(modelMatrix) * normal); vUv = uv; vec4 p = vec4(position, 1.0);\n#ifdef USE_INSTANCING\np = instanceMatrix * p;\n#endif\ngl_Position = projectionMatrix * modelViewMatrix * p; }'
 const paintF = `uniform vec3 c; uniform float lamp; uniform float glow; uniform float flat_; varying vec3 vN; varying vec2 vUv;
 #ifdef PIC
 uniform sampler2D pic;
@@ -82,8 +83,12 @@ export type Look = { x: number; y: number } // where the pointer is, -1 to 1, se
 export type Built = {
   root: T.Object3D
   eye?: V; aim?: V; fov?: number; yaw?: number; pitch?: number // camera, and how far it turns
-  tick?: (t: number, dt: number, look: Look) => void
-  toys?: { on: T.Object3D; poke: () => void; hover?: (over: boolean) => void }[]
+  tick?: (t: number, dt: number, look: Look, touch: (o: T.Object3D) => T.Vector3 | null) => void // touch: where the pointer meets the floor of o
+  toys?: { on: T.Object3D; poke: (fx: Fx, at: T.Vector3) => void; hover?: (over: boolean) => void }[]
   springs?: Spring[]
+  key?: (k: string, fx: Fx) => string | void // typing while this scene is on screen; may return something to say
+  hint?: string
+  cheer?: () => void
+  parts?: { s: Spring; g: T.Object3D }[]
 }
 export { T }

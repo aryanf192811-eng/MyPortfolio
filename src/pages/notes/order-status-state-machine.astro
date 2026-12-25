@@ -1,0 +1,39 @@
+---
+import Note from '../../layouts/Note.astro'
+import States from '../../components/demos/States.astro'
+const code = `const SO_TRANSITIONS = {
+  draft: ['confirmed', 'cancelled'],
+  confirmed: ['partially_delivered', 'fully_delivered', 'cancelled'],
+  partially_delivered: ['fully_delivered', 'cancelled'],
+  fully_delivered: [],
+  cancelled: [],
+}
+
+function assertTransition(from, to) {
+  if (!SO_TRANSITIONS[from]?.includes(to)) {
+    const err = new Error(\`Invalid SO transition: \${from} → \${to}\`)
+    err.code = 'INVALID_TRANSITION'
+    err.status = 400
+    throw err
+  }
+}`
+const sql = `UPDATE sales_orders SET status = $3
+ WHERE id = $1 AND status = $2
+RETURNING id;`
+---
+<Note slug="order-status-state-machine" title="Order Status State Machine in Node.js, in 15 Lines" description="An order status state machine in Node.js: the small table that stops orders being delivered before they’re confirmed. Try to break it, then copy it." h1="Delivered before it was confirmed" lede="Imagine an order that was delivered on Monday, confirmed on Tuesday and cancelled on Wednesday. The customer has the goods. The report has a headache.">
+  <p>How does that happen? With one innocent line: <code>order.status = req.body.status</code>. It accepts any word, at any time, from anyone.</p>
+  <ul class="says"><li><b>The browser</b> This order is delivered.</li><li><b>The server</b> Lovely. Was it ever confirmed?</li><li><b>The browser</b> You never used to ask.</li></ul>
+  <p class="beat">A status isn’t a word. <b>It’s a place you can only reach by certain roads.</b></p>
+  <div class="play" id="try"><h2>Try to cheat</h2><p>These are the real rules from <a href="/work/b-cart/">B-Cart</a>, my order and stock system.</p><States /></div>
+  <h2>Draw the roads</h2>
+  <p>Write down each status and where it may go next. An empty list means the journey is over.</p><pre tabindex="0"><code>{code}</code></pre>
+  <p>No library and no diagram tool. A new colleague can read it in ten seconds, and so can the person who runs the warehouse.</p>
+  <h2>Two people, one button</h2>
+  <p>The check alone has a gap. Two people can both see “confirmed”, and one delivers while the other cancels. So name the old status when you save:</p><pre tabindex="0"><code>{sql}</code></pre>
+  <p>If no row comes back, somebody moved it first. Load the order again and show them.</p>
+  <h2>Where should the side effects go?</h2>
+  <p>On the road, not at the place. Stock is reserved when an order moves from draft to confirmed. Because that road can be taken only once, the stock is reserved only once. Do both in the same transaction.</p>
+  <h2>When do you need a library?</h2>
+  <p>When states sit inside other states, or several things run side by side, look at <a href="https://stately.ai/docs/xstate">XState</a>. For an order, an invoice or a leave request, a small table is enough.</p>
+</Note>

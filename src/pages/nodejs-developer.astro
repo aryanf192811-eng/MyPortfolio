@@ -1,0 +1,64 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import Signature from '../components/demos/Signature.astro'
+const crumbs: [string, string][] = [['Node.js developer', '/nodejs-developer/']]
+// system, endpoints, what Node.js does there, link
+const systems: [string, number, string, string][] = [
+  ['Aaraksha', 173, 'Travel safety. Express, plus 37 live events over Socket.IO, so four portals see an emergency together.', '/work/aaraksha/'],
+  ['B-Cart', 104, 'Manufacturing ERP. A stock ledger, and a job queue made from one PostgreSQL table.', '/work/b-cart/'],
+  ['Latent', 74, 'Campus network. Paid bookings through Razorpay, with signatures checked on the server.', '/work/latent/'],
+  ['PeoplePay360', 70, 'Payroll. Raw SQL, transactions, and a what-if run that always rolls back.', '/work/peoplepay360/'],
+  ['LEVO', 53, 'Fleet dispatch. TypeScript and Prisma, with four records saved together or not at all.', '/work/levo/'],
+]
+const ledger = `const { rows: productRows } = await client.query(
+  'SELECT id FROM products WHERE id = $1 FOR UPDATE',
+  [productId]
+)`
+const outbox = `await client.query(
+  \`INSERT INTO event_log (event_type, payload, status)
+   VALUES ($1, $2, 'pending')\`,
+  [eventType, JSON.stringify(payload)]
+)`
+const faq = [
+  ['Is Node.js good for backend development?', 'Yes, for work that is mostly waiting: databases, payments, messages, other APIs. One process can hold thousands of open requests because it never sits idle on one of them. For heavy calculation I move the work to Python or C++, as I did in BharatPure and CodeVerter.'],
+  ['Express, Fastify or NestJS?', 'I use Express. Every Node.js developer can read it, so you can replace me. Fastify is quicker on paper, but in a business app the database is nearly always the slow part. NestJS earns its extra structure when a large team shares one codebase.'],
+  ['Do you write JavaScript or TypeScript?', 'Both. LEVO is TypeScript from end to end. For anything that will live longer than a year, I’d pick TypeScript.'],
+  ['Do you use an ORM?', 'Sometimes. LEVO uses Prisma. For payroll and stock I write SQL by hand, because the interesting rules live in constraints and locks.'],
+]
+---
+<Layout title="Node.js Developer in India: Express & Postgres | Ganpati Kumar" description="Node.js developer in Gujarat, India, for REST APIs, real-time apps, payments and ERP backends. 470+ Express endpoints across five systems, with public code." crumbs={crumbs}>
+  <Hero crumbs={crumbs} h1="Node.js developer in India, 474 endpoints in">
+    <p class="lede">I’m Ganpati Kumar, a backend engineer in Vadodara, Gujarat. I build REST APIs, live updates, payments and business systems with Node.js, Express and PostgreSQL. The code is public, so read it before you write to me.</p>
+    <div class="row"><a class="btn" href="/contact/">Tell me what you need</a><a class="btn line" href="/resume/#backend">Backend résumé</a></div>
+    <Scene slot="object" name="server" alt="A server rack whose drawers slide out, beside a stack of databases" eager />
+  </Hero>
+
+  <section class="band tint"><div class="in stack-y">
+    <div><h2>Five Node.js systems, by size</h2><p class="intro">Each bar is one backend, measured in API endpoints. Open any of them.</p></div>
+    <ul class="size">{systems.map(([name, n, what, href]) => <li style={`--n:${n / 173}`}><a href={href}><b>{name}</b><i>{n}</i><span>{what}</span></a></li>)}</ul>
+  </div></section>
+
+  <section class="band"><div class="in stack-y">
+    <div><h2>Where Node.js backends usually break</h2><p class="intro">Two requests arrive in the same second. That is the whole genre. These lines are from B-Cart.</p></div>
+    <div class="pair">
+      <article class="slab hot"><h3>Two sales, one last box</h3><p>Checking the stock and then selling it leaves a gap, and Node.js will happily run another request inside it. So the product row is locked first. The second sale waits, then hears no.</p><pre tabindex="0"><code>{ledger}</code></pre><p><a href="/notes/prevent-overselling-postgres/">How to prevent overselling</a></p></article>
+      <article class="slab"><h3>The order is saved, the follow-up is lost</h3><p>If the server stops between saving an order and telling the warehouse, nobody ever knows. So the message is a row, written in the same transaction as the order. Both exist or neither does.</p><pre tabindex="0"><code>{outbox}</code></pre><p><a href="/notes/postgres-job-queue-nodejs/">A job queue in one table</a></p></article>
+    </div>
+  </div></section>
+
+  <section class="band tint"><div class="in stack-y"><div><h2>Payments, checked where nobody can cheat</h2><p class="intro">Change one character of the payment ID and watch the signature fall apart. I built it for <a href="/work/latent/">Latent</a>.</p></div><Signature /></div></section>
+
+  <section class="band"><div class="in chapter"><h2>Questions about Node.js</h2><div class="body">{faq.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div></div></section>
+
+  <section class="band gold"><div class="in"><h2>Got an API that needs building, or rescuing?</h2><p class="intro">Tell me what it should do, and what it must never do. The second part is usually more useful.</p><div class="row"><a class="btn" href="/contact/">Write to me</a><a class="btn line" href="/backend-engineer-gujarat/">Test me first</a></div></div></section>
+</Layout>
+<style>
+  .size { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: 1.4rem; } .size li { margin: 0; }
+  .size a { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; align-items: end; text-decoration: none; max-width: 60rem; }
+  .size b { font: 800 1.45rem/1 var(--display); } .size i { font: 800 1.9rem/1 var(--display); color: var(--rust, #a83f06); }
+  .size a::after { content: ''; grid-column: 1 / -1; order: 1; height: 1.5rem; width: calc(var(--n) * 100%); background: var(--hot); border: 3px solid var(--ink); border-radius: 8px; transition: background 0.2s; }
+  .size span { order: 2; grid-column: 1 / -1; color: var(--soft); } .size a:hover::after { background: var(--mint); } .size a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--hot); }
+  .pair { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); } .pair pre { margin: 1.1rem 0; } .pair > * { min-width: 0; }
+</style>

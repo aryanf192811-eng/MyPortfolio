@@ -1,0 +1,32 @@
+<div class="demo" id="once">
+  <fieldset><legend>The server</legend><div class="row"><button type="button" data-safe="0" aria-pressed="true">Believes every request</button><button type="button" data-safe="1" aria-pressed="false">Checks the key first</button></div></fieldset>
+  <div class="field">
+    <div class="phone"><button type="button" class="sos">SOS</button><p class="note">The network loses two replies out of every three. When no answer comes, the phone sends the same request again.</p></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="What happened"><ol class="log"></ol></div>
+  </div>
+  <output class="verdict" aria-live="polite"></output>
+</div>
+<style>
+  .field { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: center; } .phone { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+  .demo .sos { width: 9rem; height: 9rem; border-radius: 50%; background: #a8261b; border-color: var(--ink); font: 800 2.6rem/1 var(--display); box-shadow: 0 9px 0 var(--ink); } .demo .sos:hover { background: #a8261b; color: #fff; border-color: var(--ink); } .sos:active { translate: 0 7px; box-shadow: 0 2px 0 var(--ink); } .sos:disabled { opacity: 0.55; }
+  .log { height: 15rem; padding: 1rem 1rem 1rem 2.6rem; margin: 0; background: var(--deep); color: var(--on-deep); border-radius: 14px; overflow-y: auto; font-size: 0.95rem; } .log :global(.team) { color: #ffb27d; font-weight: 700; } .log :global(.known) { color: var(--mint); }
+</style>
+<script>
+  const root = document.querySelector('#once')!, sos = root.querySelector<HTMLButtonElement>('.sos')!, log = root.querySelector('.log')!, out = root.querySelector<HTMLElement>('.verdict')!
+  let safe = false, teams = 0, sent = 0, open = false
+  const say = (ok: string, h: string, t: string) => { if (ok) out.dataset.ok = ok; else delete out.dataset.ok; out.replaceChildren(Object.assign(document.createElement('b'), { textContent: h }), t) }
+  const note = (t: string, c = '') => { log.append(Object.assign(document.createElement('li'), { textContent: t, className: c })); log.scrollTop = log.scrollHeight }
+  const reset = () => { teams = sent = 0; open = false; log.replaceChildren(); say('', 'One person needs one team.', 'Press the button. Press it again if you’re frightened. People do.') }
+  sos.addEventListener('click', () => {
+    sos.disabled = true; let attempt = 0
+    const go = () => {
+      attempt++; sent++
+      if (safe && open) note(`Request ${sent}: already open, here is the same incident.`, 'known'); else { teams++; open = true; note(`Request ${sent}: new incident. Team ${teams} leaves.`, 'team') }
+      if (sent % 3) { note('The reply is lost. The phone tries again.'); return setTimeout(go, 450) }
+      note('The reply arrives.'); sos.disabled = false
+      say(String(teams === 1), `${sent} requests, ${teams} ${teams === 1 ? 'team' : 'teams'}.`, teams === 1 ? 'Press as often as you like.' : `${teams - 1} of them could have gone to somebody else.`)
+    }
+    go()
+  })
+  root.querySelectorAll<HTMLButtonElement>('[data-safe]').forEach((b) => b.addEventListener('click', () => { if (sos.disabled) return; safe = b.dataset.safe === '1'; root.querySelectorAll('[data-safe]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); reset() })); reset()
+</script>

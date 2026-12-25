@@ -1,0 +1,50 @@
+---
+import Note from '../../layouts/Note.astro'
+import Route from '../../components/demos/Route.astro'
+const code = `from ortools.constraint_solver import pywrapcp, routing_enums_pb2
+
+def plan(distance, demand, capacity, vehicles, depot=0):
+    manager = pywrapcp.RoutingIndexManager(len(distance), vehicles, depot)
+    routing = pywrapcp.RoutingModel(manager)
+
+    def metres(a, b):
+        return distance[manager.IndexToNode(a)][manager.IndexToNode(b)]
+    cost = routing.RegisterTransitCallback(metres)
+    routing.SetArcCostEvaluatorOfAllVehicles(cost)
+
+    def load(a):
+        return demand[manager.IndexToNode(a)]
+    kg = routing.RegisterUnaryTransitCallback(load)
+    routing.AddDimensionWithVehicleCapacity(kg, 0, [capacity] * vehicles, True, 'Load')
+
+    params = pywrapcp.DefaultRoutingSearchParameters()
+    params.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
+    params.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
+    params.time_limit.seconds = 2
+    answer = routing.SolveWithParameters(params)
+    if not answer:
+        return None
+
+    routes = []
+    for v in range(vehicles):
+        i, stops = routing.Start(v), []
+        while not routing.IsEnd(i):
+            if manager.IndexToNode(i) != depot:
+                stops.append(manager.IndexToNode(i))
+            i = answer.Value(routing.NextVar(i))
+        if stops:
+            routes.append(stops)
+    return routes, answer.ObjectiveValue()`
+---
+<Note slug="vehicle-routing-problem-or-tools" title="Vehicle Routing Problem in Python With OR-Tools" description="The vehicle routing problem, told with one truck and eight stops. Draw your own route against the best one, then copy the tested OR-Tools Python code." h1="Eight stops, 40,320 ways to be late" lede="One truck. Eight deliveries. A driver who says, “I know the way.” They do. They know 40,320 of them.">
+  <p>Eight stops can be visited in 8 × 7 × 6 × 5 × 4 × 3 × 2 × 1 orders. That’s 40,320. Ten stops make 3.6 million. Fifteen make more than a trillion.</p>
+  <ul class="says"><li><b>The driver</b> I just go to the nearest one next.</li><li><b>The map</b> And who picks up the one you left behind?</li></ul>
+  <p class="beat">Every step was sensible. <b>The route wasn’t.</b></p>
+  <div class="play" id="try"><h2>Beat the computer</h2><p>Your browser has already tried every order. You get one guess at a time.</p><Route /></div>
+  <h2>Real trucks also fill up</h2>
+  <p>In <a href="/work/bharatpure/">BharatPure</a>, a farm-to-shop platform, vehicles carry 1,000, 800 or 80 kg. Now it isn’t only the order. It’s which truck takes what. That is the capacitated vehicle routing problem, and trying everything stops being an option.</p>
+  <p>Google’s free <a href="https://developers.google.com/optimization/routing/cvrp">OR-Tools</a> makes a decent plan first, then keeps improving it until its time is up.</p><pre tabindex="0"><code>{code}</code></pre>
+  <p>Give it a table of whole-number distances, the weight at each stop with 0 for the depot, what a truck can carry, and how many trucks you have. I checked it against trying every order for eight stops, and both found the same distance.</p>
+  <h2>Three things to know first</h2>
+  <ul><li><b>Always check for <code>None</code>.</b> If the load doesn’t fit your trucks, there is no plan.</li><li><b>Use road distance.</b> A river makes a straight line useless. BharatPure asks a road map service, and uses straight lines only if that fails.</li><li><b>“Good” isn’t “best”.</b> For many stops you get a strong answer in the time you allow, not a proven one.</li></ul>
+</Note>

@@ -1,0 +1,57 @@
+---
+import Note from '../../layouts/Note.astro'
+import Once from '../../components/demos/Once.astro'
+const index = `CREATE UNIQUE INDEX one_active_incident
+  ON incidents (tourist_id) WHERE status = 'ACTIVE';`
+const table = `CREATE TABLE idempotency_keys (
+  user_id    int NOT NULL,
+  key        uuid NOT NULL,
+  response   jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, key)
+);`
+const once = `async function once(userId, key, work) {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const { rowCount } = await client.query(
+      \`INSERT INTO idempotency_keys (user_id, key) VALUES ($1, $2)
+       ON CONFLICT DO NOTHING\`, [userId, key])
+    let response
+    if (rowCount === 0) {
+      const { rows } = await client.query(
+        'SELECT response FROM idempotency_keys WHERE user_id = $1 AND key = $2',
+        [userId, key])
+      response = rows[0].response
+    } else {
+      response = await work(client)
+      await client.query(
+        'UPDATE idempotency_keys SET response = $3 WHERE user_id = $1 AND key = $2',
+        [userId, key, JSON.stringify(response)])
+    }
+    await client.query('COMMIT')
+    return response
+  } catch (err) {
+    await client.query('ROLLBACK')
+    throw err
+  } finally {
+    client.release()
+  }
+}`
+---
+<Note slug="idempotency-key-nodejs" title="Idempotency Key in Node.js and Postgres, Step by Step" description="What an idempotency key is, told with an SOS button on a bad network. Tested Node.js and Postgres code that turns ten repeated requests into one order." h1="Six taps, one rescue team" lede="Imagine you’re lost on a hill with one bar of signal. You press SOS. Nothing happens. So you press it again. Of course you do.">
+  <p>The first press arrived. Only the reply got lost. The server can’t see your face. It sees two requests for help.</p>
+  <ul class="says"><li><b>Phone</b> Help!</li><li><b>Server</b> Sending a team.</li><li><b>Phone</b> …hello? Help!</li><li><b>Server</b> Sending <em>another</em> team.</li></ul>
+  <p class="beat">Pressing twice is human. <b>Paying twice is a bug.</b></p>
+  <div class="play" id="try"><h2>Press it</h2><p>First with a server that believes everything. Then with one that checks.</p><Once /></div>
+  <h2>“I’ll just check first” isn’t enough</h2>
+  <p>Look for an open incident, and create one if there is none. I sent six requests at the same moment to code like that. It made five incidents. They all looked before any of them had finished writing.</p>
+  <p>Let the database hold the rule. One person, one active incident:</p><pre tabindex="0"><code>{index}</code></pre>
+  <p>Insert with <code>ON CONFLICT DO NOTHING</code>, then return the row that’s there. Six requests, one incident.</p>
+  <h2>For everything else, an idempotency key</h2>
+  <p>The app makes a random ID when the person starts the action, and sends the same ID with every retry. The server does the work once and remembers the reply.</p><pre tabindex="0"><code>{table}</code></pre><pre tabindex="0"><code>{once}</code></pre>
+  <p>Ten requests with one key, all at once: one order, ten identical replies. If the work fails, the key is rolled back too, so a real retry still works.</p>
+  <h2>What this can’t do</h2>
+  <ul><li><b>It protects your database, not the outside world.</b> An email sent inside <code>work</code> can’t be rolled back. Put it in <a href="/notes/postgres-job-queue-nodejs/">a job queue</a>.</li><li><b>Make the key once per action,</b> not once per request. A new key on each retry protects nothing.</li><li><b>Delete old keys.</b> A day or two is usually enough.</li></ul>
+  <p>The SOS button is real. It lives in <a href="/work/aaraksha/">Aaraksha</a>, my travel safety platform.</p>
+</Note>

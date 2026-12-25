@@ -44,7 +44,7 @@ const pg18 = `CREATE TABLE contracts (
   PRIMARY KEY (employee_id, valid WITHOUT OVERLAPS)
 );`
 ---
-<Note slug="postgres-exclusion-constraint" name="Postgres exclusion constraint" title="Postgres Exclusion Constraint: Example With EXCLUDE" description="A PostgreSQL exclusion constraint example that stops overlapping bookings or contracts: EXCLUDE USING gist, btree_gist, error 23P01 and common mistakes." h1="The Postgres exclusion constraint, with an example you can run" lede="A unique constraint stops two rows from being equal. An exclusion constraint stops two rows from clashing in any way you can describe, such as two bookings that overlap.">
+<Note slug="postgres-exclusion-constraint" title="Postgres Exclusion Constraint: Example With EXCLUDE" description="A PostgreSQL exclusion constraint example that stops overlapping bookings or contracts: EXCLUDE USING gist, btree_gist, error 23P01 and common mistakes." h1="The Postgres exclusion constraint, with an example you can run" lede="A unique constraint stops two rows from being equal. An exclusion constraint stops two rows from clashing in any way you can describe, such as two bookings that overlap.">
   <h2>What is an exclusion constraint?</h2>
   <p>An exclusion constraint is a PostgreSQL rule that compares each new row with the existing ones using operators you choose. If every comparison is true for any pair of rows, the new row is rejected. Its usual job is preventing overlapping time ranges for the same room, person or vehicle.</p>
   <h2>The example: no double bookings</h2>

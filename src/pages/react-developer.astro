@@ -1,0 +1,64 @@
+---
+import { Image } from 'astro:assets'
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import map from '../assets/screens/aaraksha-1.jpg'
+import sos from '../assets/screens/aaraksha-3.jpg'
+import pay from '../assets/screens/peoplepay360-2.jpg'
+import fleet from '../assets/screens/levo-2.jpg'
+import vendors from '../assets/screens/bcart-3.jpg'
+import campus from '../assets/screens/latent-2.jpg'
+import code from '../assets/screens/codeverter-1.jpg'
+const crumbs: [string, string][] = [['React developer', '/react-developer/']]
+// the hard part, how it was solved, link text, link, screen, alt
+const screens: [string, string, string, string, ImageMetadata, string][] = [
+  ['Everyone must see it now', 'Four React portals share one live emergency. When a tourist presses SOS, the control room changes without a refresh.', 'Aaraksha', '/work/aaraksha/', map, 'Aaraksha live map in the control room'],
+  ['The user is panicking', 'One button, large, in three languages. It still works by text message when the internet doesn’t.', 'Aaraksha on a phone', '/work/aaraksha/', sos, 'Aaraksha safety centre with the SOS button'],
+  ['The number needs a reason', 'A payslip where each line shows the rule behind it. The diff says why this month is different.', 'PeoplePay360', '/work/peoplepay360/', pay, 'A PeoplePay360 payslip, worked out line by line'],
+  ['The form should argue back', 'Put 600 kg on a 500 kg van and the form refuses before you press save.', 'LEVO', '/work/levo/', fleet, 'LEVO new trip form warning that the load is too heavy'],
+  ['A table people can read', 'Vendors scored on what they delivered. No export to Excel needed to find the bad one.', 'B-Cart', '/work/b-cart/', vendors, 'B-Cart vendor reliability scores'],
+  ['The answer arrives in pieces', 'Code streams in from a local AI model, word by word, and the page keeps up.', 'CodeVerter', '/work/codeverter/', code, 'CodeVerter converting code between two languages'],
+]
+const faq = [
+  ['Is React good for a business website?', 'For a site people mostly read, plain HTML is faster and easier for Google. I build those with Astro. React earns its place when people work inside the page: dashboards, portals, booking, editing.'],
+  ['React or Next.js?', 'React with Vite for tools behind a login. Next.js when the same app also has public pages that need to rank. If every page is public and rarely changes, neither: use a static site.'],
+  ['How do you keep a React app fast?', 'Ship less of it. Server data goes through TanStack Query so nothing is fetched twice, heavy parts load when they’re needed, and I test on a slow phone profile, not my laptop.'],
+  ['Can you take over an existing React project?', 'Yes. I’ll read it first and tell you what I’d keep. A rewrite is the last option, because the old code already knows things nobody wrote down.'],
+]
+---
+<Layout title="React Developer in India: TypeScript Web Apps | Ganpati Kumar" description="React developer in Vadodara, India. Dashboards, portals and web apps in React and TypeScript, shown with six real screens and the hard part behind each one." crumbs={crumbs}>
+  <Hero crumbs={crumbs} h1="React developer in India, judged by the screens">
+    <p class="lede">I’m Ganpati Kumar. I build web apps in React and TypeScript, along with the API and the database behind them. Below are six screens, and the thing that made each one difficult.</p>
+    <div class="row"><a class="btn" href="/contact/">Tell me what you need</a><a class="btn line" href="/resume/#fullstack">Full-stack résumé</a></div>
+    <Scene slot="object" name="phone" ratio="1 / 0.95" shot={sos} alt="Aaraksha’s safety centre, built in React, on a phone" eager />
+  </Hero>
+
+  <section class="band tint"><div class="in stack-y">
+    <div><h2>Any React developer can show you a nice screen</h2><p class="intro">Ask what was hard about it.</p></div>
+    <ul class="cards">{screens.map(([hard, how, name, href, src, alt]) => <li><a class="card" href={href}><span class="pic tilt"><Image class="up" src={src} alt={alt} width={480} widths={[320, 480, 900]} sizes="(max-width: 700px) 80vw, 27vw" quality={67} /></span><span class="say">{hard}</span><span class="who">{how} <b>{name}</b></span></a></li>)}</ul>
+  </div></section>
+
+  <section class="band deep"><div class="in stack-y">
+    <h2>What I use, and when I don’t</h2>
+    <ul class="slabs">
+      <li class="slab"><h3>React and TypeScript</h3><p>For anything people work in all day. Types catch the wrong field name before your customer does.</p></li>
+      <li class="slab"><h3>TanStack Query</h3><p>For data that lives on a server. Loading, retrying and refreshing are handled in one place.</p></li>
+      <li class="slab"><h3>Tailwind CSS</h3><p>For apps with many screens and one look.</p></li>
+      <li class="slab"><h3>No React at all</h3><p>This site is Astro and plain HTML. The only heavy script is the 3D, and it waits until the page is ready.</p></li>
+    </ul>
+  </div></section>
+
+  <section class="band"><div class="in duo">
+    <div><h2>The screen is half the job</h2><p class="answer">A button that says “saved” when nothing was saved is worse than an error. I write the <a href="/nodejs-developer/">Node.js API</a> and the database too, so the screen only says what is true.</p></div>
+    <div class="tilt pic"><Image class="up" src={campus} alt="Latent campus map with places marked, built in React" width={620} widths={[360, 620, 1000]} sizes="(max-width: 820px) 88vw, 40vw" quality={67} /></div>
+  </div></section>
+
+  <section class="band tint"><div class="in chapter"><h2>Questions about React</h2><div class="body">{faq.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div></div></section>
+
+  <section class="band gold"><div class="in"><h2>What should people be able to do on it?</h2><p class="intro">One sentence is enough. A photo of a whiteboard is even better.</p><div class="row"><a class="btn" href="/contact/">Write to me</a><a class="btn line" href="/full-stack-developer/">The full-stack version</a></div></div></section>
+</Layout>
+<style>
+  .who b { color: var(--txt); display: block; margin-top: 0.3rem; }
+  .pic { background: var(--mint); border-radius: var(--r); padding: 7% 7% 0; } .duo .pic img { width: 100%; height: auto; border-radius: 10px 10px 0 0; display: block; }
+</style>

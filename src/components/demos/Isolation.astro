@@ -1,0 +1,40 @@
+<div class="demo iso" id="isolation">
+  <div class="two">
+    <label>The situation<select name="s"><option value="g">Two guards, one gate</option><option value="l">One day of leave, two managers</option></select></label>
+    <label>Isolation level<select name="l"><option value="0">READ COMMITTED (the default)</option><option value="1">REPEATABLE READ</option><option value="2">SERIALIZABLE</option></select></label>
+  </div>
+  <div class="terms"><div><b data-a></b><pre tabindex="0"><code></code></pre></div><div><b data-b></b><pre tabindex="0"><code></code></pre></div></div>
+  <div class="row"><button type="button" data-next>Run the next line</button><button type="button" data-again>Start again</button></div>
+  <output class="verdict" aria-live="polite"></output>
+</div>
+<style>
+  .terms { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); } .terms pre { min-height: 19.5rem; margin: 0.5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .iso :global(em) { font-style: normal; color: #ffb27d; } .iso :global(i) { font-style: normal; color: var(--mint); }
+</style>
+<script>
+  // Recorded from two real connections to PostgreSQL 18, one line at a time.
+  const root = document.querySelector('#isolation')!, [story, level] = root.querySelectorAll('select'), [a, b] = root.querySelectorAll('pre code'), out = root.querySelector<HTMLElement>('.verdict')!, next = root.querySelector<HTMLButtonElement>('[data-next]')!
+  const names = ['READ COMMITTED', 'REPEATABLE READ', 'SERIALIZABLE'], CLASH = 'ERROR 40001: could not serialize access due to concurrent update', SKEW = 'ERROR 40001: could not serialize access due to read/write dependencies among transactions'
+  const lines = (): [number, string, string][] => {
+    const n = +level.value, begin = `BEGIN ISOLATION LEVEL\n  ${names[n]};`
+    if (story.value === 'l') return [[0, begin, 'BEGIN'], [1, begin, 'BEGIN'], [0, 'SELECT days ...;', 'days = 1'], [1, 'SELECT days ...;', 'days = 1'], [0, 'UPDATE ... SET days = 0;', 'UPDATE 1'], [0, 'COMMIT;', 'COMMIT'], [1, 'UPDATE ... SET days = 0;', n ? CLASH : 'UPDATE 1'], [1, 'COMMIT;', n ? 'ROLLBACK' : 'COMMIT']]
+    return [[0, begin, 'BEGIN'], [1, begin, 'BEGIN'], [0, 'SELECT count(*) ...\n  WHERE on_duty;', 'count = 2'], [1, 'SELECT count(*) ...\n  WHERE on_duty;', 'count = 2'], [0, "UPDATE ... SET on_duty = false\n  WHERE name = 'Ravi';", 'UPDATE 1'], [1, "UPDATE ... SET on_duty = false\n  WHERE name = 'Meena';", 'UPDATE 1'], [0, 'COMMIT;', 'COMMIT'], [1, 'COMMIT;', n === 2 ? SKEW : 'COMMIT']]
+  }
+  const say = (ok: string, h: string, t: string) => { if (ok) out.dataset.ok = ok; else delete out.dataset.ok; out.replaceChildren(Object.assign(document.createElement('b'), { textContent: h }), t) }
+  let at = 0
+  const reset = () => {
+    at = 0; next.disabled = false; a.replaceChildren(); b.replaceChildren()
+    const g = story.value === 'g'
+    root.querySelector('[data-a]')!.textContent = g ? 'Ravi goes home' : 'Manager A approves'; root.querySelector('[data-b]')!.textContent = g ? 'Meena goes home' : 'Manager B approves'
+    say('', g ? 'The rule: somebody must stay.' : 'The rule: Asha has one day left.', g ? 'Each guard checks that two people are on duty before leaving.' : 'Each manager checks that a day is left before approving.')
+  }
+  const step = () => {
+    const all = lines(), [who, sql, reply] = all[at++], box = who ? b : a
+    box.append(`${sql}\n`, Object.assign(document.createElement(reply.startsWith('ERROR') ? 'em' : 'i'), { textContent: `${reply}\n\n` }))
+    if (at < all.length) return say('', `Line ${at} of ${all.length}`, who ? 'The second connection moved.' : 'The first connection moved.')
+    next.disabled = true
+    const n = +level.value, g = story.value === 'g', safe = g ? n === 2 : n > 0
+    say(String(safe), safe ? 'The rule held.' : g ? 'Nobody is guarding the gate.' : 'One day of leave, approved twice.', safe ? 'PostgreSQL refused the second one. Your code should catch 40001 and try again.' : 'No error, no warning. Both commits succeeded.')
+  }
+  next.addEventListener('click', step); root.querySelector('[data-again]')!.addEventListener('click', reset); story.addEventListener('change', reset); level.addEventListener('change', reset); reset()
+</script>

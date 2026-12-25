@@ -1,0 +1,37 @@
+---
+import Note from '../../layouts/Note.astro'
+import Learn from '../../components/demos/Learn.astro'
+const code = `const sigmoid = (z) => 1 / (1 + Math.exp(-Math.max(-35, Math.min(35, z))))
+
+function train(X, y, { epochs = 2000, rate = 0.15, l2 = 0.01 } = {}) {
+  const w = new Array(X[0].length).fill(0)
+  let bias = 0
+  const predict = (x) => sigmoid(x.reduce((sum, v, j) => sum + v * w[j], bias))
+  for (let e = 0; e < epochs; e++) {
+    const grad = w.map(() => 0)
+    let gradBias = 0
+    X.forEach((x, i) => {
+      const error = predict(x) - y[i]
+      x.forEach((v, j) => (grad[j] += error * v))
+      gradBias += error
+    })
+    w.forEach((_, j) => (w[j] -= rate * (grad[j] / X.length + l2 * w[j])))
+    bias -= (rate * gradBias) / X.length
+  }
+  return predict
+}`
+---
+<Note slug="logistic-regression-from-scratch-javascript" title="Logistic Regression From Scratch in JavaScript" description="Logistic regression from scratch in JavaScript, in 20 lines, with a model you can train in the page. And why 76% accuracy can still miss most cases." h1="76% accurate, and mostly asleep" lede="Aaraksha needed to guess which trips might go wrong. I wrote the model by hand, in plain JavaScript. It scored 76%. Then I asked it a ruder question.">
+  <ul class="says"><li><b>Me</b> How often are you right?</li><li><b>The model</b> 76% of the time.</li><li><b>Me</b> And if you’d said “all fine” every single time?</li><li><b>The model</b> …71%.</li></ul>
+  <p class="beat">Accuracy is a <b>very polite number.</b></p>
+  <p>Out of 441 risky trips in the test, it caught 158. That’s 36%. For a safety tool, this is the number that matters, and accuracy hides it.</p>
+  <h2>The whole algorithm</h2>
+  <p>Multiply each fact by a weight. Add them up. Squash the sum into a chance between 0 and 1. Compare it with the truth, nudge the weights, repeat.</p><pre tabindex="0"><code>{code}</code></pre>
+  <p>No library. Keep your inputs between 0 and 1, or the big ones will shout over the small ones.</p>
+  <div class="play" id="try"><h2>Train one now</h2><p>Teach it, then move the alarm line. Watch what you gain, and what it costs.</p><Learn /></div>
+  <h2>The alarm line is a decision, not a sum</h2>
+  <p>At 50% the model speaks only when it’s fairly sure. Lower the line and it catches more people, with more false alarms. The maths can’t choose between a wasted call and a missed one. A person has to.</p>
+  <h2>What I’d tell you before you copy this</h2>
+  <ul><li><b>My labels are simulated.</b> 7,600 invented trips, 17 facts each, 1,520 kept aside for the test. It proves the code learns. It proves nothing about real mountains.</li><li><b>Use the same code to prepare data</b> in training and in the live app. Two versions will drift apart.</li><li><b>Fix the random seed,</b> so a better score means a better model and not a luckier shuffle.</li></ul>
+  <p>It sits inside <a href="/work/aaraksha/">Aaraksha</a>, my travel safety platform. The basics behind it are in <a href="/cs-fundamentals/">my CS fundamentals</a>.</p>
+</Note>

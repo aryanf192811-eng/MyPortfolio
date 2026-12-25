@@ -1,0 +1,56 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import Ledger from '../components/demos/Ledger.astro'
+import Dispatch from '../components/demos/Dispatch.astro'
+import { AGENCY } from '../data/site'
+import stock from '../assets/screens/bcart-2.jpg'
+const crumbs: [string, string][] = [['Business software', '/business-software/']]
+// software, the rule that makes it worth building, system, link
+const kinds: [string, string, string, string][] = [
+  ['Inventory and stock management', 'Stock is the sum of what came in and went out. Nobody can type a new number.', 'B-Cart', '/work/b-cart/'],
+  ['ERP for manufacturing', 'Bills of materials, work orders, sales and purchases, each allowed only its next step.', 'B-Cart', '/work/b-cart/'],
+  ['HR and payroll', 'One active contract per employee, enforced by the database. Every payslip explains itself.', 'PeoplePay360', '/work/peoplepay360/'],
+  ['Fleet and transport management', 'Nine checks before a vehicle leaves: licence, load, service, driver.', 'LEVO', '/work/levo/'],
+  ['Booking with online payment', 'Two people can’t take the same slot, and a payment counts only when its signature checks out.', 'Latent', '/work/latent/'],
+  ['Farm and supply chain traceability', 'Every batch keeps its history from harvest to sale, and the price has a floor.', 'BharatPure', '/work/bharatpure/'],
+]
+const faq = [
+  ['How much does custom business software cost in India?', 'It depends on how many different things people must do in it, more than on how many people use it. One workflow done properly is a small project. A full ERP is a large one. I’d start with the workflow that costs you the most each month, and quote for that alone.'],
+  ['Can you connect it to Tally, WhatsApp or my website?', 'If the other system has an API or a clean export, yes. I check that before I quote, because a missing API is the most common surprise in this kind of work.'],
+  ['Who owns the software?', 'You do: the code, the data, the domain and the accounts. Another developer can pick it up from the repository.'],
+  ['Will it work on a phone?', 'Yes. The person who counts stock is standing in a warehouse, not sitting at a desk, so I design that screen for a phone first.'],
+]
+---
+<Layout title="Custom Business Software: ERP, Payroll & Stock | Ganpati Kumar" description="Custom business software in India: inventory, ERP, HR and payroll, fleet and booking systems. Try the real rules on this page, then see when not to build." crumbs={crumbs}>
+  <Hero crumbs={crumbs} h1="Custom business software that says no to bad data">
+    <p class="lede">Your spreadsheet accepts anything. That’s the problem with it. I’m Ganpati Kumar, a software engineer in Vadodara, Gujarat, and I build inventory, ERP, payroll, fleet and booking software that refuses the entry that would have cost you money.</p>
+    <div class="row"><a class="btn" href="/contact/">Tell me what goes wrong</a><a class="btn line" href="#try">Break one first</a></div>
+    <Scene slot="object" name="monitor" ratio="1 / 0.76" shot={stock} alt="B-Cart, inventory and ERP software, showing a stock ledger" eager />
+  </Hero>
+
+  <section class="band tint"><div class="in stack-y">
+    <div><h2>What I’ve built, and the rule inside it</h2><p class="intro">Screens are easy to copy. The rule is what you pay for.</p></div>
+    <ul class="links">{kinds.map(([k, rule, name, href]) => <li><a href={href}><b>{k}</b><span>{rule} See {name}.</span></a></li>)}</ul>
+  </div></section>
+
+  <section class="band" id="try"><div class="in stack-y"><div><h2>Inventory: sell stock you don’t have</h2><p class="intro">Go on. Sell more than there is, then look at the trail it leaves.</p></div><Ledger /></div></section>
+  <section class="band tint"><div class="in stack-y"><div><h2>Fleet: send out the wrong truck</h2><p class="intro">Overload it, or give it to a driver whose licence has lapsed.</p></div><Dispatch /></div></section>
+
+  <section class="band deep"><div class="in stack-y">
+    <div><h2>Four reasons not to hire me</h2><p class="intro">Custom software is the right answer less often than developers admit.</p></div>
+    <ul class="slabs">
+      <li class="slab"><h3>You need standard accounts</h3><p>Buy Tally or Zoho Books. Tax rules change every year and that’s their job, not yours.</p></li>
+      <li class="slab"><h3>You’re one person</h3><p>A good spreadsheet is fine until a second person edits it. Come back then.</p></li>
+      <li class="slab"><h3>Nobody agrees on the process</h3><p>Software makes a process faster. If the process is an argument, you get a faster argument.</p></li>
+      <li class="slab"><h3>An existing product fits nine parts in ten</h3><p>Change the tenth part of how you work instead. It’s cheaper.</p></li>
+    </ul>
+    <p class="answer">Build your own when the way you work is the reason customers choose you, or when a wrong entry costs more than the software would.</p>
+  </div></section>
+
+  <section class="band"><div class="in chapter"><h2>How I’d start</h2><div class="body"><ol><li>You tell me the last mistake that cost you money.</li><li>I write the rule that would have stopped it, in one sentence you can check.</li><li>You try a working version of that one screen with your own data.</li><li>Then we decide whether the rest is worth building.</li></ol><p>Larger projects run through <a href={AGENCY}>Groww-It</a>, the studio I founded.</p></div></div></section>
+
+  <section class="band tint"><div class="in chapter"><h2>Questions owners ask</h2><div class="body">{faq.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div></div></section>
+  <section class="band gold"><div class="in"><h2>What was the last mistake that cost you money?</h2><p class="intro">Send me that. It’s a better brief than a list of features.</p><div class="row"><a class="btn" href="/contact/">Write to me</a><a class="btn line" href="/software-engineer-vadodara/">I’m near Vadodara</a></div></div></section>
+</Layout>

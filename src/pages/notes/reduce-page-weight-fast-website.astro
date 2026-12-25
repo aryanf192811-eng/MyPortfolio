@@ -1,0 +1,18 @@
+---
+import Note from '../../layouts/Note.astro'
+import Weight from '../../components/demos/Weight.astro'
+---
+<Note slug="reduce-page-weight-fast-website" title="How to Reduce Page Weight and Make a Website Fast" description="How to reduce page weight: what popular libraries and photos really cost on a slow phone, what my own pages weigh, and a five-step diet that works." h1="The page went on a diet" lede="A website never gets heavy in one day. It has a slider on Monday, a font on Tuesday and an icon pack for one arrow on Wednesday.">
+  <ul class="says"><li><b>The website</b> I’ve only had a small library.</li><li><b>The phone</b> And before that?</li><li><b>The website</b> …the photo was 3 MB.</li></ul>
+  <p>Nobody notices on office Wi-Fi. The customer notices, on a bus, with one bar of signal.</p>
+  <p class="beat">Your visitor pays for every kilobyte <b>before they read a word.</b></p>
+  <div class="play" id="try"><h2>Pack a page</h2><p>Tick what you’d add. The sizes are real downloads, compressed. The clock counts only the download, so real pages are slower.</p><Weight /></div>
+  <h2>What my pages weigh</h2>
+  <p>On 25 December 2026 I measured a first visit on a phone. This site’s home page needed about 115 KB in 13 requests. <a href="/work/soundrich-hearing/">Soundrich Hearing</a>, a clinic site I rebuilt, needed about 197 KB in 19: 50 of HTML, 63 of photos, 51 of fonts and 26 of scripts.</p>
+  <p>The 3D objects here are heavier, at 159 KB. So they come later, after the page is ready to read.</p>
+  <h2>How do you reduce page weight?</h2>
+  <ol><li><b>Resize the photos.</b> Send them at the size they’re shown, as AVIF or WebP. This is usually the biggest win.</li><li><b>Say no to a library that does one thing.</b> One icon is a few lines of SVG. A simple slider is CSS.</li><li><b>Cut the fonts.</b> One or two families, only the letters you use.</li><li><b>Put the text in the HTML.</b> It appears first, and search engines read it without running anything.</li><li><b>Load the toys last.</b> Chat boxes, maps and videos can wait for a tap.</li></ol>
+  <h2>How do you check?</h2>
+  <p>Open the browser’s developer tools, choose Network, tick “Disable cache”, choose a slow connection and reload. Then read the total at the bottom. <a href="https://pagespeed.web.dev/">PageSpeed Insights</a> will do it for any public page.</p>
+  <p>Thinking about leaving a heavy WordPress site? <a href="/notes/wordpress-to-static-migration/">Here’s how I moved one.</a></p>
+</Note>

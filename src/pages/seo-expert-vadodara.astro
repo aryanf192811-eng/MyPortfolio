@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets'
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Scene from '../components/Scene.astro'
+import Growth from '../components/Growth.astro'
+import { AGENCY, SITE, personRef } from '../data/site'
+import phone from '../assets/soundrich/phone-home.jpg'
+const crumbs: [string, string][] = [['SEO expert in Vadodara', '/seo-expert-vadodara/']]
+const faq = [
+  ['How much does SEO cost in Vadodara?', 'Ask what’s included before you compare prices. Many low monthly packages buy reports and links, and nobody touches the site. I quote after the free audit, for a list of changes you can read.'],
+  ['How long does SEO take?', 'A site with technical faults can move within weeks once they’re fixed. Soundrich passed its best month in sixteen within eight days of launch, because the old site was holding it back. A new site in a crowded trade needs months.'],
+  ['Can you put me first on Google?', 'Nobody can promise that, and Google says so itself. I can promise the work, the tests and the numbers, including the ones that go down.'],
+  ['Do I need a new website for SEO?', 'Often not. If the pages load quickly and Google can read them, I improve what you have. I suggest a rebuild when repairs would cost more.'],
+]
+const service = { '@type': 'Service', name: 'Local and technical SEO in Vadodara', serviceType: 'Search engine optimization', provider: personRef, areaServed: [{ '@type': 'City', name: 'Vadodara' }, { '@type': 'State', name: 'Gujarat' }], url: `${SITE}/seo-expert-vadodara/` }
+---
+<Layout title="SEO Expert in Vadodara: Local & Technical SEO | Ganpati Kumar" description="SEO expert in Vadodara, Gujarat, who is also the developer. Google Maps, local and technical SEO, with growth measured in Search Console and a free audit." crumbs={crumbs} schema={[service]}>
+  <Hero crumbs={crumbs} h1="SEO expert in Vadodara, and the developer who does the fixes">
+    <p class="lede">I’m Ganpati Kumar. Most SEO reports end with “ask your developer”. I am the developer. I find what is holding your site back on Google and on Maps, change it, and show you the percentages afterwards.</p>
+    <div class="row"><a class="btn" href={`${AGENCY}/free-audit/`}>Get a free audit</a><a class="btn line" href="/work/soundrich-hearing/">See the case study</a></div>
+    <Scene slot="object" name="laptop" alt="An open laptop" eager />
+  </Hero>
+
+  <section class="band tint"><div class="in stack-y"><div><h2>One local business, before and after</h2><p class="intro">Soundrich Hearing is a clinic in Delhi NCR. Its old site was fading. The new one launched on 16 December 2026. Run your pointer over the bars.</p></div><Growth all /></div></section>
+
+  <section class="band"><div class="in stack-y">
+    <div><h2>Check your own business in five minutes</h2><p class="intro">No tools and no sign-up. If two of these fail, that’s where your customers are going.</p></div>
+    <ol class="five">
+      <li><h3>Search for what you sell, plus “near me”</h3><p>Use a phone, away from your shop. Not your business name. If you’re missing from the map, start with your Google Business Profile.</p></li>
+      <li><h3>Read your own listing</h3><p>Main category, hours, phone number, address. The category matters most, and it’s the one people guess.</p></li>
+      <li><h3>Type site: and your domain into Google</h3><p>Nothing there means Google can’t read you. Pages you’ve never seen mean something else is wrong.</p></li>
+      <li><h3>Open your site on mobile data</h3><p>Count to three. If you’re still counting, so is your customer.</p></li>
+      <li><h3>Look for a price</h3><p>Can a stranger learn what you do, where you are and roughly what it costs, without calling? Google and ChatGPT are strangers too.</p></li>
+    </ol>
+  </div></section>
+
+  <section class="band deep"><div class="in how">
+    <div class="tilt phone"><Image src={phone} alt="The Soundrich Hearing home page on a phone" width={390} widths={[320, 390, 780]} sizes="(max-width: 900px) 60vw, 290px" quality={68} /></div>
+    <div class="body">
+      <h2>What I actually change</h2>
+      <h3>Technical SEO</h3><p>Speed, redirects, broken links, sitemaps, structured data, and pages that Google was told to ignore by accident. For Soundrich that meant about 530 old addresses and a home page that loads in about 200 KB.</p>
+      <h3>Local SEO and Google Maps</h3><p>One name, address and phone number everywhere, the right category, and a page for each area you truly serve. Requests for directions rose 124%.</p>
+      <h3>Pages worth finding</h3><p>One page for one question, with the answer in the first lines. No fifty copies with the town name swapped.</p>
+      <h3>AI search</h3><p>More people now ask ChatGPT for a name. That’s a job of its own, so it has its own page: <a href="/ai-seo-consultant/">AI SEO consultant</a>.</p>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="in chapter"><h2>What I won’t do</h2><div class="body"><p class="answer">Bought links, invented reviews, hidden text, or a hundred city pages that say the same thing. They work until the week they don’t, and then you pay twice.</p><p>I work from Vadodara for businesses anywhere in Gujarat and the rest of India. Client work runs through <a href={AGENCY}>Groww-It</a>, the studio I founded.</p></div></div></section>
+
+  <section class="band tint"><div class="in chapter"><h2>Fair questions</h2><div class="body">{faq.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}</div></div></section>
+  <section class="band gold"><div class="in"><h2>Three fixes, two working days, no charge</h2><p class="intro">Send your site and the search you most want to win. You can carry out the fixes with anyone.</p><div class="row"><a class="btn" href={`${AGENCY}/free-audit/`}>Get a free audit</a><a class="btn line" href="/contact/">Write to me</a></div></div></section>
+</Layout>
+<style>
+  .five { list-style: none; counter-reset: five; padding: 0; margin-bottom: 0; display: grid; gap: 1.75rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .five li { counter-increment: five; margin: 0; display: grid; grid-template: auto 1fr / auto 1fr; gap: 0.4rem 1.1rem; } .five li::before { content: counter(five); font: 800 3.4rem/0.9 var(--display); color: var(--hot); -webkit-text-stroke: 2px var(--ink); grid-row: 1 / 3; } .five p { color: var(--soft); }
+  .how { display: grid; gap: 2.5rem 6rem; align-items: center; } .how h3 { margin: 1.6rem 0 0.4rem; } .how .body { max-width: 42rem; }
+  .phone { border-radius: 22px; box-shadow: 0 10px 0 var(--hot); width: min(60vw, 290px); margin: auto; } .phone img { border-radius: 22px; width: 100%; height: auto; }
+  @media (min-width: 900px) { .how { grid-template-columns: 5fr 7fr; } }
+</style>

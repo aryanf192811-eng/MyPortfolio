@@ -34,11 +34,15 @@ export const nav = [
 export const footerNav = [
   ['Full-stack developer in India', '/full-stack-developer/'],
   ['Backend engineer in Gujarat', '/backend-engineer-gujarat/'],
+  ['Node.js developer in India', '/nodejs-developer/'],
+  ['React developer in India', '/react-developer/'],
+  ['Custom business software', '/business-software/'],
   ['Software engineer in Vadodara', '/software-engineer-vadodara/'],
   ['Python backend developer', '/python-backend-developer/'],
   ['SDE candidate in Gujarat', '/sde-candidate-gujarat/'],
   ['Parul University engineer', '/parul-university-software-engineer/'],
   ['AI SEO consultant', '/ai-seo-consultant/'],
+  ['SEO expert in Vadodara', '/seo-expert-vadodara/'],
   ['CS fundamentals for GATE', '/cs-fundamentals/'],
   ['Hackathons', '/hackathons/'],
 ] as const

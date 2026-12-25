@@ -108,6 +108,12 @@ h2 + .answer { margin-top: 0.9rem; }
 .s3d > .shot { inset: 50% auto auto 50%; translate: -50% -50%; width: 74%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border: 6px solid var(--ink); border-radius: 12px; }
 .s3d[data-scene='phone'] > .shot { width: auto; height: 74%; aspect-ratio: 780 / 1688; border-radius: 18px; }
 .s3d.live > img { visibility: hidden; }
+.hud { position: absolute; z-index: 2; inset: auto 0 -1.5rem; display: grid; justify-items: center; gap: 0.5rem; pointer-events: none; }
+.hud p { margin: 0; padding: 0.35rem 0.9rem; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 600; line-height: 1.35; text-align: center; max-width: 26rem; } .hud p:empty { display: none; }
+.hud div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; pointer-events: auto; }
+.hud :is(button, a) { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1.05rem; border: 2px solid var(--ink); border-radius: 12px; background: var(--hot); color: var(--ink); font: 700 1rem/1.2 Figtree, sans-serif; text-decoration: none; box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
+.hud :is(button, a):hover { translate: 0 2px; box-shadow: 0 2px 0 var(--ink); } .hud .noise { background: #fff; } .hud a { background: var(--mint); }
+.s3d.playing { touch-action: none; cursor: crosshair; } .hud.hint { bottom: 0; } @media (max-width: 820px) { .hud { bottom: -0.75rem; } } .playing .hud { inset: 0 0 auto; } :is(.playing .hud, .hud.hint) { grid-auto-flow: column; justify-content: center; align-items: center; }
 
 /* A system as three plates. Real thickness, real gaps, no library. */
 .stage { position: relative; container-type: inline-size; --mx: 0; --my: 0; touch-action: pan-y; }
@@ -212,6 +218,7 @@ figcaption { margin-top: 0.9rem; font-size: 0.95rem; line-height: 1.4; color: va
 /* Link lists */
 .links { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
 .deep .links { border-color: currentColor; }
+.stack-y > .links { margin-top: 1.5rem; }
 .links li { margin: 0; border-bottom: 1px solid var(--line); }
 .links a { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.2rem 2rem; padding: 1rem 0; text-decoration: none; transition: padding 0.2s; }
 .links a b { font: 700 1.2rem/1.25 var(--display); }
@@ -224,6 +231,19 @@ figcaption { margin-top: 0.9rem; font-size: 0.95rem; line-height: 1.4; color: va
 .prose h2:first-child { margin-top: 0; }
 .prose h3 { margin: 1.6em 0 0.4em; }
 .prose pre, .prose .scroll, .prose figure, .prose .demo { margin: 1.5em 0; }
+/* Stories: a line that stops you, people talking, and a full-width strip to play in */
+.tale { overflow-x: clip; }
+.prose .beat { font: 800 clamp(1.75rem, 4.2vw, 3.1rem)/1.06 var(--display); letter-spacing: -0.025em; text-wrap: balance; margin: 1.1em 0; }
+.prose .beat b { color: var(--txt); }
+.prose .says { list-style: none; padding: 0; margin: 1.8em 0; display: grid; gap: 0.7rem; }
+.prose .says li { margin: 0; width: fit-content; max-width: 88%; padding: 0.7rem 1.1rem; border: 2px solid var(--ink); border-radius: 18px 18px 18px 4px; background: #fff; }
+.prose .says li:nth-child(even) { justify-self: end; border-radius: 18px 18px 4px 18px; background: var(--mint); }
+.prose .says b { display: block; font-size: 0.95rem; }
+.prose .play { position: relative; margin: 3.5rem 0; padding: 3rem 0 3.4rem; scroll-margin-top: 1rem; }
+.prose .play::before { content: ''; position: absolute; z-index: -1; inset: 0 -100vw; background: var(--peach); }
+.prose .play h2 { margin-top: 0; }
+.tale { position: relative; z-index: 0; }
+@media (min-width: 1000px) { .prose .play .demo { margin-inline: -7rem; } }
 
 /* Ask */
 .ask form { display: flex; border-radius: 16px; overflow: hidden; border: 2px solid var(--ink); box-shadow: 0 6px 0 var(--hot); }

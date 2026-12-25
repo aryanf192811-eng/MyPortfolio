@@ -1,0 +1,27 @@
+---
+// KB over the wire, compressed, measured on 25 December 2026. The photo is an example.
+const parts: [string, number, boolean][] = [['My home page, all of it', 115, true], ['jQuery 3.7', 30, false], ['Bootstrap, CSS and JS', 43, false], ['A slider library (Swiper)', 37, false], ['React’s DOM package', 36, false], ['Font Awesome, one style', 171, false], ['A photo straight from a phone (say 3 MB)', 3072, false]]
+---
+<div class="demo" id="weight">
+  <div class="two">
+    <fieldset><legend>What goes on the page</legend>{parts.map(([n, kb, on], i) => <label class="pick"><input type="checkbox" value={kb} checked={on} disabled={i === 0} /> <span>{n}</span> <b>{kb.toLocaleString('en-IN')} KB</b></label>)}</fieldset>
+    <div>
+      <label>Who is waiting<select><option value="1.6">A slow 4G phone, 1.6 Mbps</option><option value="0.4">A crowded train, 0.4 Mbps</option><option value="10">A good connection, 10 Mbps</option></select></label>
+      <div class="scale"><i></i></div><p class="total"><b data-kb></b></p>
+    </div>
+  </div>
+  <output class="verdict" aria-live="polite"></output>
+</div>
+<style>
+  .demo .pick { display: grid; grid-template-columns: auto 1fr auto; gap: 0.7rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid var(--line); font-weight: 500; } .pick input { width: 1.4rem; height: 1.4rem; accent-color: var(--hot); } .pick b { font-variant-numeric: tabular-nums; }
+  .scale { height: 3.2rem; border: 2px solid var(--ink); border-radius: 12px; background: var(--tint); overflow: hidden; margin-top: 1.4rem; } .scale i { display: block; height: 100%; background: var(--hot); transform-origin: left; transition: transform 0.35s; } .total b { font: 800 2.6rem/1.2 var(--display); }
+</style>
+<script>
+  const root = document.querySelector('#weight')!, out = root.querySelector<HTMLElement>('.verdict')!, speed = root.querySelector('select')!
+  const draw = () => {
+    const kb = [...root.querySelectorAll<HTMLInputElement>('input:checked')].reduce((s, i) => s + +i.value, 0), sec = (kb * 1024 * 8) / (+speed.value * 1e6)
+    root.querySelector('[data-kb]')!.textContent = `${kb.toLocaleString('en-IN')} KB`; root.querySelector<HTMLElement>('.scale i')!.style.transform = `scaleX(${Math.min(1, kb / 3600)})`
+    out.dataset.ok = String(sec < 3); out.replaceChildren(Object.assign(document.createElement('b'), { textContent: `${sec < 10 ? sec.toFixed(1) : Math.round(sec)} seconds of downloading.` }), sec < 3 ? 'Nobody noticed. That is the goal.' : sec < 10 ? 'Long enough to look at another tab.' : 'They’ve gone. The photo is lovely, though.')
+  }
+  root.addEventListener('change', draw); draw()
+</script>

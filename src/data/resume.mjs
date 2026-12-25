@@ -5,10 +5,10 @@ export const work = {
     growth: 'Run client audits, technical SEO and AI search work, from first call to measured result',
   } },
   soundrich: { url: 'soundrichhearing.com', title: 'Web Developer & SEO Strategist', org: 'Soundrich Hearing (remote)', date: 'Mar 2026 – Present', items: {
-    build: 'Rebuilt a WordPress site as 297 static pages with a home page of 45 KB, checked by 480 browser tests',
+    build: 'Rebuilt a WordPress site as a static site, now 297 pages, with a home page that loads in about 200 KB, checked by 480 browser tests',
     move: 'Moved the live site to Cloudflare Pages with permanent redirects for about 530 old addresses',
     growth: 'Raised average daily Google clicks 571% over November and click-through rate 307% in the first 8 days after launch',
-    ai: 'Took the clinic to 1st in ChatGPT for “best hearing clinic in Delhi NCR”, and 1st in ChatGPT, Gemini and Claude for Uttam Nagar',
+    ai: 'Took the clinic to 1st in ChatGPT for “best hearing aid clinic in Delhi NCR”, and 1st in ChatGPT, Gemini and Claude for Uttam Nagar',
     price: 'Built a 571-price finder across 6 brands, plus area, blog and Hindi pages with structured data',
   } },
 }
@@ -60,7 +60,7 @@ export const roles = [
     projects: [['peoplepay', ['db', 'sim']], ['aaraksha', ['api', 'sms']], ['codeverter', ['sys', 'move']]],
     proof: [['A database that refuses overlapping contracts', '/work/peoplepay360/'], ['Stock kept as a ledger, not a number', '/work/b-cart/'], ['Seven tests for a backend engineer', '/backend-engineer-gujarat/']] },
   { id: 'fullstack', file: 'Ganpati_Resume_Full-Stack.pdf', label: 'Full-stack or frontend', short: 'React, TypeScript, Node.js, fast websites', headline: 'Full-Stack Developer',
-    summary: 'Full-stack developer who ships the whole thing: schema, API, interface and launch. Built four connected React portals for one platform, and a 297-page client site with a 45 KB home page. Founder of Groww-It.',
+    summary: 'Full-stack developer who ships the whole thing: schema, API, interface and launch. Built four connected React portals for one platform, and a 297-page client site with a 200 KB home page. Founder of Groww-It.',
     skills: s('front', 'lang', 'back', 'data', 'cloud', 'cs'),
     jobs: [['growwit', ['eng']], ['soundrich', ['build', 'price', 'move']]],
     projects: [['aaraksha', ['ui', 'api']], ['peoplepay', ['ui', 'db']], ['codeverter', ['sys']]],
