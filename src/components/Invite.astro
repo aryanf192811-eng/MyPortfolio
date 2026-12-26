@@ -1,5 +1,5 @@
 ---
-// A small poster that slides in three seconds after a visit begins and leads to the 2026 Wrapped. Once closed or opened, it stays away.
+// A small poster that slides in three seconds after a visit begins and leads to the 2026 Wrapped. Once closed or opened, it stays as a round button on a desktop and goes away on a phone.
 import { weeks } from '../data/year'
 const top = Math.sqrt(Math.max(...weeks))
 ---
@@ -8,7 +8,7 @@ const top = Math.sqrt(Math.max(...weeks))
     <svg viewBox="0 0 416 216" aria-hidden="true"><circle cx="208" cy="116" r="92" fill="#ffd15c" class="sun" />
       <text x="203" y="160" text-anchor="middle" class="year">2026</text>
       {weeks.map((w, i) => { const h = 5 + (Math.sqrt(w) / top) * 104; return <rect x={i * 8} y={197 - h} width="6.6" height={h + 1} class="tower" style={`--i:${i}`} /> })}<rect y="196" width="416" height="20" class="floor" /></svg>
-    <span class="words"><b>My 2026, wrapped</b><span>19 pages, nine songs, and a skyline built from my real commits.</span><span class="go">Open it</span></span>
+    <span class="words"><b>My 2026, wrapped</b><span>19 pages, ten songs, and a skyline built from my real commits.</span><span class="go">Open it</span></span>
   </a>
   <button type="button" aria-label="Close">×</button>
 </aside>
@@ -19,19 +19,27 @@ const top = Math.sqrt(Math.max(...weeks))
   svg { display: block; width: 100%; height: auto; } .year { font: 800 154px/1 var(--display); letter-spacing: -0.065em; fill: #fff6ea; } .tower, .floor { fill: #12403d; } .tower { transform-box: fill-box; transform-origin: bottom; animation: rise 0.7s calc(0.5s + var(--i) * 14ms) cubic-bezier(0.2, 1.4, 0.4, 1) both; } @keyframes rise { from { transform: scaleY(0); } }
   .words { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; align-items: center; background: #12403d; padding: 0.2rem 1.2rem 1.2rem; font-size: 0.98rem; line-height: 1.35; } .words b { font: 800 1.55rem/1.15 var(--display); letter-spacing: -0.03em; grid-column: 1 / -1; } .go { background: #f47a2a; color: #082624; font: 700 1.05rem/1 var(--display); padding: 0.8rem 1rem; border-radius: 0.8rem; white-space: nowrap; } a:hover .go { background: #ffd15c; }
   button { position: absolute; top: 0.6rem; right: 0.6rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: #082624; color: #fff6ea; font: 400 1.7rem/1 Figtree, sans-serif; cursor: pointer; }
+  /* Closed, on a desktop: the same poster, folded into a round button */
+  .mini { width: 4.6rem; perspective: none; } .mini a { height: 4.6rem; border-radius: 50%; border: 3px solid #12403d; box-shadow: 0 10px 26px rgb(8 38 36 / 0.32); animation: fold 0.55s cubic-bezier(0.2, 1.3, 0.4, 1); transition: scale 0.25s cubic-bezier(0.2, 1.6, 0.4, 1); } .mini a:hover { scale: 1.1; } @keyframes fold { from { scale: 0.2; rotate: -90deg; } }
+  .mini svg { width: auto; max-width: none; height: 100%; margin-left: -2.28rem; } .mini .tower { animation: none; } .mini:hover .tower { animation: rise 0.7s calc(var(--i) * 9ms) cubic-bezier(0.2, 1.4, 0.4, 1) both; } .mini .year { font-size: 74px; letter-spacing: -0.05em; fill: #12403d; translate: 5px -34px; } .mini button { display: none; }
+  .mini .words { position: absolute; right: calc(100% + 0.75rem); top: 50%; translate: 0.6rem -50%; display: block; width: max-content; padding: 0.7rem 1rem; border-radius: 0.8rem; opacity: 0; pointer-events: none; transition: opacity 0.2s, translate 0.25s; } .mini a { overflow: visible; } .mini svg { clip-path: circle(2.12rem at calc(2.28rem + 2.12rem) 50%); } .mini .words b { font-size: 1.1rem; } .mini .words > span { display: none; } .mini a:is(:hover, :focus-visible) .words { opacity: 1; translate: 0 -50%; }
+  @media (max-width: 899px), (hover: none) { .mini { display: none; } } :global(body:has(dialog[open], .playing)) .mini { display: none; }
   .bye { transition: translate 0.4s, opacity 0.4s; translate: 0 2rem; opacity: 0; }
   @media (max-width: 560px) { .invite { right: 0.8rem; bottom: 0.8rem; } svg { height: 8.4rem; } }
   @media (max-height: 500px) { .invite { width: 20rem; } svg { height: 6rem; } }
-  @media (prefers-reduced-motion: reduce) { a, .tower { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { a, .tower, .mini a, .mini:hover .tower { animation: none; } }
   @media print { .invite { display: none; } }
 </style>
 <script>
   const box = document.querySelector<HTMLElement>('.invite')!, KEY = 'seen-2026'
   const seen = () => { try { return localStorage.getItem(KEY) } catch { return null } }, done = () => { try { localStorage.setItem(KEY, '1') } catch {} }
-  const bye = () => { done(); box.classList.add('bye'); setTimeout(() => { box.hidden = true }, 400) }
-  const show = () => { if (document.querySelector('dialog[open], .playing') || document.hidden) return void setTimeout(show, 4000); box.hidden = false } // not over a game or an open window
-  const wait = () => { if (!seen()) setTimeout(show, 3000) }
+  const fold = () => { box.classList.remove('bye'); box.classList.add('mini'); box.hidden = false }
+  const bye = () => { const on = box.contains(document.activeElement); done(); box.classList.add('bye'); setTimeout(() => { fold(); if (on) box.querySelector('a')!.focus({ preventScroll: true }) }, 400) }
+  const film = document.querySelector('.film'), inFilm = () => { const r = film?.getBoundingClientRect(); return !!r && r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4 }
+  const show = () => { if (document.querySelector('dialog[open], .playing') || document.hidden || inFilm()) return void setTimeout(show, 4000); box.hidden = false } // not over a game, a film or an open window
+  const wait = () => { if (seen()) fold(); else setTimeout(show, 3000) }
   box.querySelector('button')!.addEventListener('click', bye); box.querySelector('a')!.addEventListener('click', done)
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) bye() })
+  addEventListener('scroll', () => { if (!box.hidden && !box.classList.contains('mini') && !box.classList.contains('bye') && inFilm()) bye() }, { passive: true })
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden && !box.classList.contains('mini')) bye() })
   if ((document as Document & { prerendering?: boolean }).prerendering) document.addEventListener('prerenderingchange', wait, { once: true }); else wait()
 </script>
