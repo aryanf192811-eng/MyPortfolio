@@ -25,7 +25,7 @@ export const project = {
     route: 'Solved capacity-limited vehicle routing with OR-Tools over real road distances',
     api: '83 endpoints, 36 tables, an append-only record of 22 batch event types, and a 189-check backend regression suite',
   } },
-  peoplepay: { name: 'PeoplePay360', sub: 'HR and payroll, Odoo Hackathon 2026 top 50', url: 'github.com/aryanf192811-eng/pay360', page: 'peoplepay360', stack: 'Node.js, Express, PostgreSQL (raw SQL), React, TypeScript', items: {
+  peoplepay: { name: 'PeoplePay360', sub: 'HR and payroll, Odoo top 50 zone-wise', url: 'github.com/aryanf192811-eng/pay360', page: 'peoplepay360', stack: 'Node.js, Express, PostgreSQL (raw SQL), React, TypeScript', items: {
     db: 'PostgreSQL exclusion constraint makes overlapping active contracts impossible at database level',
     sim: 'What-if simulator runs the real payroll engine in a transaction and always rolls back',
     ui: 'React and TanStack Query interface with a payslip diff that explains why a salary changed',
@@ -85,7 +85,7 @@ export const roles = [
     proof: [['+571% clicks from Google', '/work/soundrich-hearing/'], ['How I get a business into AI answers', '/ai-seo-consultant/'], ['What 30 AI answers taught me', '/notes/get-cited-by-chatgpt/']] },
 ]
 export const awards = [
-  ['Odoo Hackathon 2026, zonal finalist', 'Top 50 teams, from 20,363 registrations'],
+  ['Odoo Hackathon 2026, zonal finalist', 'Top 50 zone-wise, 20,363 registrations overall'],
   ['Odoo x Parul University Hackathon 2026, finalist', 'Top 100 of 1,300'],
   ['Parul University Environment Hackathon 2026, round 3', 'Top 17 teams'],
 ]
