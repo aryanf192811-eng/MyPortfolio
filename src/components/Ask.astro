@@ -8,6 +8,7 @@ const chips = ['Why is my website slow?', 'How do I stop double bookings?', 'Can
     <button>Ask</button>
   </form>
   <output for="ask-input" aria-live="polite"></output>
+  <p class="note wild" hidden>Stump me and an AI answers instead. Your question goes to its provider, so keep secrets out of it.</p>
   <div class="chips">{chips.map((c) => <button type="button">{c}</button>)}</div>
 </div>
 <script>
@@ -17,8 +18,10 @@ const chips = ['Why is my website slow?', 'How do I stop double bookings?', 'Can
   // When there is no answer, at least there is a line.
   const shrugs = ['I don’t know. I could nod wisely, if that helps.', 'I looked everywhere. It’s a small place, but I looked.', 'You’ve found the edge of my knowledge. Mind the step.', 'I was hoping you wouldn’t ask that.', 'Good question. That’s what people say when they have no answer.']
   const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)]
-  let last = ''
-  input.addEventListener('focus', load, { once: true })
+  let last = '', turn = 0, robot: Promise<boolean> | undefined
+  // Is there an AI to fall back on? Asked once, and only when somebody starts typing.
+  const awake = () => (robot ??= fetch('/api/ask/').then((r) => r.json()).then((r) => { box.querySelector<HTMLElement>('.wild')!.hidden = !r.on; return !!r.on }).catch(() => false))
+  input.addEventListener('focus', () => { load(); awake() }, { once: true })
 
   const el = (tag: string, text: string, href?: string) => {
     const e = document.createElement(tag)
@@ -26,19 +29,32 @@ const chips = ['Why is my website slow?', 'How do I stop double bookings?', 'Can
     if (href) (e as HTMLAnchorElement).href = href
     return e
   }
+  const human = (question: string) => [el('a', 'WhatsApp this question', `https://wa.me/916205202811?text=${encodeURIComponent(`Hi Ganpati, your website couldn’t answer this: ${question}`)}`), ' ', el('a', 'Email this question', `mailto:aryanf192811@gmail.com?subject=${encodeURIComponent('A question from your site')}&body=${encodeURIComponent(question)}`)]
+  const robotSays = async (question: string, card: HTMLElement) => {
+    const mine = ++turn; card.replaceChildren(el('b', 'My robot is thinking'), el('p', 'It paces when it thinks.')); out.replaceChildren(card)
+    const r = await fetch('/api/ask/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: question.slice(0, 200) }) }).then((x) => x.json()).catch(() => ({}))
+    if (mine !== turn) return
+    if (r.a) card.replaceChildren(el('b', 'My robot says'), el('p', r.a), el('small', 'Written by an AI, not by me. It exaggerates, and it can be wrong. '), ...human(question))
+    else card.replaceChildren(el('b', pick(shrugs)), el('p', r.error ?? 'The human might know. Send it over and I’ll reply myself.'), ...human(question))
+  }
   async function answer(question: string) {
-    const [{ rank }, { answers }] = await load()
-    const hit = rank(question, answers)[0]
+    const [{ score, words, rank }, { answers }] = await load()
+    const best = score(question, answers).best[0], hit = best?.x, mine = ++turn
     const card = document.createElement('div')
+    // A written answer that covers most of the question wins. A weak match goes to the robot, if there is one.
+    const sure = best && best.hits >= new Set(words(question)).size * 0.6
+    if (!sure && (await awake())) return mine === turn ? robotSays(question, card) : undefined
+    if (mine !== turn) return
     if (hit) {
       const said = pick([hit.a, ...(hit.more ?? [])].filter((x) => x !== last || !hit.more)); last = said
       card.append(el('b', hit.q), el('p', said))
       if (hit.code) { const pre = el('pre', ''); pre.tabIndex = 0; pre.append(el('code', hit.code)); card.append(pre) }
       card.append(el('a', hit.link, hit.href))
+      awake().then((on) => { if (!on) return; const b = el('button', 'Now the unhinged version'); (b as HTMLButtonElement).type = 'button'; b.className = 'mad'; b.addEventListener('click', () => robotSays(question, card)); card.append(b) })
       const next = rank(`${hit.q} ${hit.k}`, answers, 0).filter((x) => x !== hit && !x.more).slice(0, 3)
       chipBox.replaceChildren(...next.map((x) => el('button', x.q)), el('button', 'Tell me a joke'))
       chipBox.querySelectorAll('button').forEach((b) => (b.type = 'button'))
-    } else card.append(el('b', pick(shrugs)), el('p', 'The human might know. Send it over and I’ll reply myself.'), el('a', 'WhatsApp this question', `https://wa.me/916205202811?text=${encodeURIComponent(`Hi Ganpati, your website couldn’t answer this: ${question}`)}`), ' ', el('a', 'Email this question', `mailto:aryanf192811@gmail.com?subject=${encodeURIComponent('A question from your site')}&body=${encodeURIComponent(question)}`))
+    } else card.append(el('b', pick(shrugs)), el('p', 'The human might know. Send it over and I’ll reply myself.'), ...human(question))
     out.replaceChildren(card)
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); if (input.value.trim()) answer(input.value) })
