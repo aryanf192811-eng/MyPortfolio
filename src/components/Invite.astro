@@ -1,0 +1,37 @@
+---
+// A small poster that slides in three seconds after a visit begins and leads to the 2026 Wrapped. Once closed or opened, it stays away.
+import { weeks } from '../data/year'
+const top = Math.sqrt(Math.max(...weeks))
+---
+<aside class="invite" aria-label="My 2026, wrapped" hidden>
+  <a href="/2026-wrapped/">
+    <svg viewBox="0 0 416 216" aria-hidden="true"><circle cx="208" cy="116" r="92" fill="#ffd15c" class="sun" />
+      <text x="203" y="160" text-anchor="middle" class="year">2026</text>
+      {weeks.map((w, i) => { const h = 5 + (Math.sqrt(w) / top) * 104; return <rect x={i * 8} y={197 - h} width="6.6" height={h + 1} class="tower" style={`--i:${i}`} /> })}<rect y="196" width="416" height="20" class="floor" /></svg>
+    <span class="words"><b>My 2026, wrapped</b><span>19 pages, nine songs, and a skyline built from my real commits.</span><span class="go">Open it</span></span>
+  </a>
+  <button type="button" aria-label="Close">×</button>
+</aside>
+<style>
+  .invite { position: fixed; z-index: 8; right: 1.2rem; bottom: 1.2rem; width: min(23rem, 100vw - 1.6rem); perspective: 900px; } .invite[hidden] { display: none; }
+  a { display: block; overflow: hidden; border-radius: 1.4rem; background: #ff9440; color: #fff6ea; text-decoration: none; box-shadow: 0 26px 60px rgb(8 38 36 / 0.42); transform-origin: 50% 100%; animation: arrive 1s cubic-bezier(0.2, 1.2, 0.35, 1) both; }
+  @keyframes arrive { from { transform: translateY(120%) rotateX(-70deg) rotate(6deg); } }
+  svg { display: block; width: 100%; height: auto; } .year { font: 800 154px/1 var(--display); letter-spacing: -0.065em; fill: #fff6ea; } .tower, .floor { fill: #12403d; } .tower { transform-box: fill-box; transform-origin: bottom; animation: rise 0.7s calc(0.5s + var(--i) * 14ms) cubic-bezier(0.2, 1.4, 0.4, 1) both; } @keyframes rise { from { transform: scaleY(0); } }
+  .words { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; align-items: center; background: #12403d; padding: 0.2rem 1.2rem 1.2rem; font-size: 0.98rem; line-height: 1.35; } .words b { font: 800 1.55rem/1.15 var(--display); letter-spacing: -0.03em; grid-column: 1 / -1; } .go { background: #f47a2a; color: #082624; font: 700 1.05rem/1 var(--display); padding: 0.8rem 1rem; border-radius: 0.8rem; white-space: nowrap; } a:hover .go { background: #ffd15c; }
+  button { position: absolute; top: 0.6rem; right: 0.6rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: #082624; color: #fff6ea; font: 400 1.7rem/1 Figtree, sans-serif; cursor: pointer; }
+  .bye { transition: translate 0.4s, opacity 0.4s; translate: 0 2rem; opacity: 0; }
+  @media (max-width: 560px) { .invite { right: 0.8rem; bottom: 0.8rem; } svg { height: 8.4rem; } }
+  @media (max-height: 500px) { .invite { width: 20rem; } svg { height: 6rem; } }
+  @media (prefers-reduced-motion: reduce) { a, .tower { animation: none; } }
+  @media print { .invite { display: none; } }
+</style>
+<script>
+  const box = document.querySelector<HTMLElement>('.invite')!, KEY = 'seen-2026'
+  const seen = () => { try { return localStorage.getItem(KEY) } catch { return null } }, done = () => { try { localStorage.setItem(KEY, '1') } catch {} }
+  const bye = () => { done(); box.classList.add('bye'); setTimeout(() => { box.hidden = true }, 400) }
+  const show = () => { if (document.querySelector('dialog[open], .playing') || document.hidden) return void setTimeout(show, 4000); box.hidden = false } // not over a game or an open window
+  const wait = () => { if (!seen()) setTimeout(show, 3000) }
+  box.querySelector('button')!.addEventListener('click', bye); box.querySelector('a')!.addEventListener('click', done)
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) bye() })
+  if ((document as Document & { prerendering?: boolean }).prerendering) document.addEventListener('prerenderingchange', wait, { once: true }); else wait()
+</script>
