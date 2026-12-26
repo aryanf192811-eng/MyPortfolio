@@ -3,6 +3,7 @@ import '../global.css'
 import figtree from '../fonts/figtree.woff2?url'
 import gabarito from '../fonts/gabarito.woff2?url'
 import Ask from '../components/Ask.astro'
+import Invite from '../components/Invite.astro'
 import { briefs } from '../data/briefs'
 import { SITE, EMAIL, wa, GITHUB, LINKEDIN, AGENCY, UPDATED, nav, footerNav, person, org, personRef, website } from '../data/site'
 
@@ -89,6 +90,7 @@ const speculation = { prefetch: [{ where: { href_matches: '/*' }, eagerness: 'mo
         <nav aria-label="Pages by topic">{footerNav.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
       </div>
     </footer>
+    {path !== '/2026-wrapped/' && <Invite />}
     {!home && (
       <dialog id="ask-dialog" aria-label="Ask about Ganpati">
         <form method="dialog"><button class="close">Close</button></form>
