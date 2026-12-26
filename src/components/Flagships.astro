@@ -16,15 +16,15 @@ const hard: [string, string, string, string, string][] = [
   <li>
     <div class="size"><b>{big}</b><span>{label}</span></div>
     <div><p class="name">{p.name}</p><h3>{problem}</h3><p>{how}</p></div>
-    <p class="go"><a href={`/work/${slug}/`}>Try {p.name}</a><a href={p.repo}>Read the code</a></p>
+    <p class="go"><a href={`/work/${slug}/#film`} aria-label={`Watch the ${p.name} story`}>Watch the story</a></p>
   </li>
 ) })}</ol>
 <style>
   .flag { list-style: none; padding: 0; margin-bottom: 0; border-top: 2px solid; }
-  .flag li { margin: 0; padding: clamp(1.4rem, 2.4vw, 2.1rem) 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.9rem 2.5rem; }
+  .flag li { position: relative; margin: 0; padding: clamp(1.4rem, 2.4vw, 2.1rem) 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.9rem 2.5rem; }
   .size b { display: block; font: 800 clamp(2.75rem, 5vw, 4.5rem)/0.95 var(--display); letter-spacing: -0.035em; color: var(--txt); } .size span { display: block; margin-top: 0.5rem; color: var(--soft); max-width: 15rem; }
   .name { font-weight: 700; margin: 0; } h3 { font-size: clamp(1.35rem, 2vw, 1.8rem); margin: 0.2rem 0 0.5rem; } h3 + p { margin: 0; color: var(--soft); max-width: 40rem; }
-  .go { margin: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; } .go a { font-weight: 700; padding-block: 0.5rem; }
+  .go { margin: 0; } .go a { font-weight: 700; } .go a::after { content: ''; position: absolute; inset: 0; } .flag li:hover h3 { text-decoration: underline; text-decoration-color: var(--hot); text-decoration-thickness: 3px; }
   @media (max-width: 899px) { .size { order: 1; } .go { order: 2; } }
-  @media (min-width: 900px) { .flag li { grid-template-columns: 15rem 1fr 9rem; } .go { flex-direction: column; } }
+  @media (min-width: 900px) { .flag li { grid-template-columns: 15rem 1fr 9rem; } }
 </style>
