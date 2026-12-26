@@ -84,6 +84,7 @@ export type Built = {
   root: T.Object3D
   eye?: V; aim?: V; fov?: number; yaw?: number; pitch?: number // camera, and how far it turns
   tick?: (t: number, dt: number, look: Look, touch: (o: T.Object3D) => T.Vector3 | null) => void // touch: where the pointer meets the floor of o
+  shoot?: (cam: T.PerspectiveCamera, w: number, h: number) => void // a scene that moves its own camera
   toys?: { on: T.Object3D; say?: string[]; poke: (fx: Fx, at: T.Vector3) => void; hover?: (over: boolean) => void }[]
   springs?: Spring[]
   key?: (k: string, fx: Fx) => string | void // typing while this scene is on screen; may return something to say
