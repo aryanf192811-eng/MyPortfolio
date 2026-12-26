@@ -15,7 +15,7 @@ The idea: *I build systems that say no.* Each project refuses one specific bad t
 | 3D scenes | [three.js](https://threejs.org), drawn in code with no model files. Drag them, hover them, click the lamp. They load only when on screen |
 | Arcade | `/play/`: seven games, badges, a slap you can send to a friend, a score card, a six-second video and a boss key |
 | Story films | Seven, one per project page. Scroll or press play, and the 3D scene acts out the problem and the fix |
-| 2026 Wrapped | `/2026-wrapped/`: my year in 19 chapters. The skyline and the mountains are both drawn from my real GitHub activity |
+| 2026 Wrapped | `/2026-wrapped/`: my year in 19 chapters. The skyline and the mountains are both drawn from my real GitHub activity. The songs are Apple’s 30-second previews, listed in `src/data/songs.ts` |
 | Recruiter tour | `/hire/`: six slides, one minute |
 | Live demos | Seven, one per project, in `src/components/demos` |
 | Ask box | Over 130 written answers: my work, free engineering and SEO advice, and jokes. Matched in the browser. Anything they miss can go to an AI model, clearly labelled |
