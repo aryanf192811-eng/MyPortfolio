@@ -10,10 +10,12 @@ The idea: *I build systems that say no.* Each project refuses one specific bad t
 
 | | |
 |---|---|
-| Pages | 45 static pages and a 404, plus two small serverless functions |
+| Pages | 46 static pages and a 404, plus two small serverless functions |
 | Framework | [Astro](https://astro.build), plain CSS, small TypeScript files. No UI library |
 | 3D scenes | [three.js](https://threejs.org), drawn in code with no model files. Drag them, hover them, click the lamp. They load only when on screen |
 | Arcade | `/play/`: seven games, badges, a slap you can send to a friend, a score card, a six-second video and a boss key |
+| Story films | Seven, one per project page. Scroll or press play, and the 3D scene acts out the problem and the fix |
+| 2026 Wrapped | `/2026-wrapped/`: my year in 19 chapters. The skyline and the mountains are both drawn from my real GitHub activity |
 | Recruiter tour | `/hire/`: six slides, one minute |
 | Live demos | Seven, one per project, in `src/components/demos` |
 | Ask box | Over 130 written answers: my work, free engineering and SEO advice, and jokes. Matched in the browser. Anything they miss can go to an AI model, clearly labelled |
@@ -53,6 +55,8 @@ Run `npm run check` before every push. Vercel deploys whatever reaches `main`.
 | A page | the matching file in `src/pages` |
 | Colours, type and layout | `src/global.css` |
 | The 3D scenes | `src/lib/three/scenes`; the character is `src/lib/three/person.ts` |
+| The story films | words in `src/data/films.ts`, scenes in `src/lib/three/scenes/films.ts` |
+| 2026 Wrapped | `src/pages/2026-wrapped.astro`, `src/lib/wrapped.ts`, `src/lib/three/wrapped.ts`; the daily numbers are in `src/data/year.ts` |
 | The short answer near the top of a page | `src/data/briefs.ts` |
 | Badges, daily villains, score card | `src/data/badges.ts`, `src/lib/dare.ts`, `src/lib/share.ts` |
 | Where Soundrich ranks first | `searchWins` and `aiWins` in `src/data/site.ts`, with the date in the note |
