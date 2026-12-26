@@ -3,6 +3,7 @@
 import Layout from './Layout.astro'
 import Hero from '../components/Hero.astro'
 import Scene from '../components/Scene.astro'
+import Film from '../components/Film.astro'
 import Cards from '../components/Cards.astro'
 import Stack from '../components/Stack.astro'
 import { projects, SITE, personRef } from '../data/site'
@@ -16,15 +17,17 @@ const tall = shot.height > shot.width
 <Layout title={title} description={description} crumbs={crumbs} type="Article" schema={[code]}>
   <Hero crumbs={crumbs} h1={`${p.name}: ${p.claim}`}>
     <p class="lede">{lede}</p>
-    <div class="row"><a class="btn" href="#try">Try to break it</a><a class="btn line" href={p.repo}>Read the code</a></div>
+    <div class="row"><a class="btn" href="#film">Watch the story</a><a class="btn line" href="#try">Try to break it</a></div>
     <p class="note">{p.kind}. Built with {p.stack}.</p>
     <Scene slot="object" name={tall ? 'phone' : 'monitor'} shot={shot} alt={alt} ratio={tall ? '1 / 0.95' : '1 / 0.76'} eager />
   </Hero>
+  <Film slug={slug} name={p.name} />
   <slot />
   <section class="band tint"><div class="in stack-y">
     <div class="duo"><div><h2>Now look underneath</h2><p class="answer">{under}</p></div><Stack project={slug} /></div>
     <ul class="slabs">{built.map(([h, t]) => <li class="tilt"><div class="slab"><h3>{h}</h3><p set:html={t} /></div></li>)}</ul>
     <slot name="under" />
+    <p><a href={p.repo}>{p.name} on GitHub</a></p>
   </div></section>
   <section class="band"><div class="in stack-y"><h2>{p.name} in numbers</h2><dl class="facts">{facts.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl></div></section>
   <section class="band tint"><div class="in stack-y"><h2>Three more to open</h2><Cards after={slug} /></div></section>
