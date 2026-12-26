@@ -6,7 +6,7 @@ import a from '../../assets/screens/peoplepay360-1.jpg'
 import b from '../../assets/screens/peoplepay360-2.jpg'
 import c from '../../assets/screens/peoplepay360-3.jpg'
 ---
-<Story slug="peoplepay360" title="PeoplePay360: HR & Payroll Software on PostgreSQL" description="HR and payroll software that uses a PostgreSQL exclusion constraint to make overlapping contracts impossible. Odoo Hackathon 2026, top 50."
+<Story slug="peoplepay360" title="PeoplePay360: HR & Payroll Software on PostgreSQL" description="HR and payroll software that uses a PostgreSQL exclusion constraint to make overlapping contracts impossible. Odoo Hackathon 2026, top 50 zone-wise."
   lede="Payroll goes wrong quietly. Nobody notices the second contract until somebody has been paid twice. So I made the second contract impossible."
   shot={a} alt="PeoplePay360 payroll overview"
   under="Most systems check for a clash in the app and hope. Here the interface, the API and every future script all stand on one rule, and PostgreSQL holds it."
@@ -15,7 +15,7 @@ import c from '../../assets/screens/peoplepay360-3.jpg'
     ['The simulator is the real engine', '“What if we raised the allowance?” opens a transaction, runs the exact function real payroll uses, reads the answer and always rolls back. There is no second calculator to drift.'],
     ['Every payslip can explain itself', 'Payslip Diff compares two months line by line and says why the figure changed. Salary formulas run in a real parser, never in eval.'],
   ]}
-  facts={[['Top 50', 'at Odoo Hackathon 2026, from 20,000+ registrations'], ['70', 'API endpoints'], ['19', 'tables, every query in SQL we wrote'], ['1', 'payroll engine, shared by real runs and simulations']]}>
+  facts={[['Top 50', 'zone-wise at Odoo Hackathon 2026, which drew 20,000+ registrations'], ['70', 'API endpoints'], ['19', 'tables, every query in SQL we wrote'], ['1', 'payroll engine, shared by real runs and simulations']]}>
   <section class="band"><div class="in chapter"><h2>Why payroll needs a stubborn database</h2><div class="body">
     <p class="answer">A payslip is where four records have to agree: the contract, the work schedule, the attendance and the leave. Most HR tools store them apart and hope they match on payday.</p>
     <p>The nastiest failure is a raise. Someone adds the new contract, forgets to end the old one, and now one person has two active salaries.</p>
