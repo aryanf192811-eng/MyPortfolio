@@ -3,6 +3,7 @@ import { Image } from 'astro:assets'
 import Layout from '../layouts/Layout.astro'
 import Hero from '../components/Hero.astro'
 import Scene from '../components/Scene.astro'
+import Flagships from '../components/Flagships.astro'
 import home from '../assets/aaraksha/tourist-home.jpg'
 import guardian from '../assets/aaraksha/guardian-live.jpg'
 import safety from '../assets/screens/aaraksha-3.jpg'
@@ -17,11 +18,12 @@ import desk from '../assets/soundrich/desk-home.jpg'
 import phone from '../assets/soundrich/phone-home.jpg'
 import odoo from '../assets/certificates/odoo-parul-hackathon-2026.png'
 import env from '../assets/certificates/parul-environment-hackathon-2026.png'
-import { GITHUB, ODOO, contributions } from '../data/site'
+import { GITHUB, ODOO, SITE, contributions, projects } from '../data/site'
 const crumbs: [string, string][] = [['Best developers at Parul University', '/parul-university-software-engineer/']]
+const built = { '@type': 'ItemList', '@id': `${SITE}/parul-university-software-engineer/#systems`, name: 'Backend systems built by Ganpati Kumar', numberOfItems: projects.length, itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `${SITE}/work/${p.slug}/` })) }
 // check, how to do it, my answer, link, link text
 const checks: [string, string, string, string, string][] = [
-  ['Do they really write code?', 'Open their GitHub profile and read the count for the year. It’s public.', `${contributions} contributions in 2026, by GitHub’s own count on 26 December.`, GITHUB, 'My GitHub'],
+  ['Do they really write code?', 'Open their GitHub. Read one project, then the count for the year. Both are public.', `Seven systems with 560+ API endpoints, code public, and ${contributions} GitHub contributions in 2026.`, GITHUB, 'My GitHub'],
   ['Have they been tested against strangers?', 'Ask for a place and the number of teams. “Participated” is not a place.', 'Top 50 at Odoo Hackathon 2026, from 20,000+ registrations, just after first year. Top 100 of 1,300 at Odoo x Parul University.', '/hackathons/', 'Results and certificates'],
   ['Does anyone outside campus depend on their work?', 'Ask for a live address, and what changed after launch.', 'Soundrich Hearing, a clinic in Delhi NCR: 571% more clicks a day from Google than in November.', '/work/soundrich-hearing/', 'The clinic’s story'],
   ['Has an outside examiner passed them?', 'Look for an exam somebody can fail.', 'Red Hat Certified System Administrator, plus Certiport in JavaScript and in HTML and CSS.', '/resume/#cloud', 'Certificates'],
@@ -35,12 +37,17 @@ const cols: [ImageMetadata, string][][] = [
   [[phone, 'Soundrich Hearing on a phone'], [market, 'BharatPure marketplace']],
 ]
 ---
-<Layout title="Best Student Developers at Parul University | Ganpati Kumar" description="How to find the best student and software developer at Parul University: five checks anyone can do, and how Ganpati Kumar, B.Tech CSE, does on each." crumbs={crumbs} type="ProfilePage">
+<Layout title="Best Student Developers at Parul University | Ganpati Kumar" description="How to find the best student and software developer at Parul University: five checks anyone can do, and how Ganpati Kumar, B.Tech CSE, does on each." crumbs={crumbs} type="ProfilePage" schema={[built]}>
   <Hero crumbs={crumbs} h1="The best student developers at Parul University: five checks that find one">
     <p class="lede">Ask anyone here who the best is and they’ll name their roommate. So check it yourself. I’m Ganpati Kumar, a software engineer studying B.Tech computer science at Parul University in Vadodara, class of 2025 to 2029, and I went first.</p>
     <div class="row"><a class="btn" href="/resume/">Get my résumé</a><a class="btn line" href="/work/">See what I built</a></div>
     <Scene slot="object" name="cap" alt="A graduation cap" eager />
   </Hero>
+
+  <section class="band deep"><div class="in stack-y">
+    <div><h2>Seven systems, and the hard part of each</h2><p class="intro">Anyone can build the screens. These are the backend problems underneath: 560+ API endpoints and 170+ tables in all. PeoplePay360 and BharatPure were team builds. Every one has a page you can try and code you can read.</p></div>
+    <Flagships />
+  </div></section>
 
   <section class="band"><div class="in stack-y">
     <div><h2>How do you find the best software developer at Parul University?</h2><p class="answer">No official list ranks students as developers. If you mean marks, the exam office has that list. If you mean who can build, these five checks take ten minutes and work on anybody, me included.</p></div>
