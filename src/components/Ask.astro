@@ -15,7 +15,7 @@ const chips = ['Why is my website slow?', 'How do I stop double bookings?', 'Can
   const form = box.querySelector('form')!, input = box.querySelector('input')!, out = box.querySelector('output')!, chipBox = box.querySelector('.chips')!
   const load = () => Promise.all([import('../lib/ask.mjs'), import('../data/answers.mjs')])
   // When there is no answer, at least there is a line.
-  const shrugs = ['I don’t know, and unlike some assistants, I’ll admit it.', '404: wisdom not found.', 'My knowledge has a WHERE clause, and that’s outside it.', 'I looked everywhere. It’s a short list, but I looked.', 'That one is above my pay grade, and my payroll system checked.']
+  const shrugs = ['I don’t know. I could nod wisely, if that helps.', 'I looked everywhere. It’s a small place, but I looked.', 'You’ve found the edge of my knowledge. Mind the step.', 'I was hoping you wouldn’t ask that.', 'Good question. That’s what people say when they have no answer.']
   const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)]
   let last = ''
   input.addEventListener('focus', load, { once: true })
@@ -38,7 +38,7 @@ const chips = ['Why is my website slow?', 'How do I stop double bookings?', 'Can
       const next = rank(`${hit.q} ${hit.k}`, answers, 0).filter((x) => x !== hit && !x.more).slice(0, 3)
       chipBox.replaceChildren(...next.map((x) => el('button', x.q)), el('button', 'Tell me a joke'))
       chipBox.querySelectorAll('button').forEach((b) => (b.type = 'button'))
-    } else card.append(el('b', pick(shrugs)), el('p', 'The human might know. Email this and I’ll reply myself.'), el('a', 'Email this question', `mailto:aryanf192811@gmail.com?subject=${encodeURIComponent('A question from your site')}&body=${encodeURIComponent(question)}`))
+    } else card.append(el('b', pick(shrugs)), el('p', 'The human might know. Send it over and I’ll reply myself.'), el('a', 'WhatsApp this question', `https://wa.me/916205202811?text=${encodeURIComponent(`Hi Ganpati, your website couldn’t answer this: ${question}`)}`), ' ', el('a', 'Email this question', `mailto:aryanf192811@gmail.com?subject=${encodeURIComponent('A question from your site')}&body=${encodeURIComponent(question)}`))
     out.replaceChildren(card)
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); if (input.value.trim()) answer(input.value) })

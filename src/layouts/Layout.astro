@@ -3,7 +3,7 @@ import '../global.css'
 import figtree from '../fonts/figtree.woff2?url'
 import gabarito from '../fonts/gabarito.woff2?url'
 import Ask from '../components/Ask.astro'
-import { SITE, EMAIL, GITHUB, LINKEDIN, AGENCY, UPDATED, nav, footerNav, person, org, personRef, website } from '../data/site'
+import { SITE, EMAIL, wa, GITHUB, LINKEDIN, AGENCY, UPDATED, nav, footerNav, person, org, personRef, website } from '../data/site'
 
 interface Props {
   title: string; description: string
@@ -81,7 +81,7 @@ const speculation = { prefetch: [{ where: { href_matches: '/*' }, eagerness: 'mo
           <p class="brand">Ganpati Kumar</p>
           <p>Backend engineer and founder of <a href={AGENCY}>Groww-It</a>.<br />Vadodara, Gujarat, India.</p>
           <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
-          <p><a href={GITHUB} rel="me">GitHub</a> <a href={LINKEDIN} rel="me">LinkedIn</a></p>
+          <p><a href={wa(home ? 'Hi Ganpati, I found your website. ' : `Hi Ganpati, I was reading “${title.split(' | ')[0]}” on your website. `)}>WhatsApp</a> <a href={GITHUB} rel="me">GitHub</a> <a href={LINKEDIN} rel="me">LinkedIn</a></p>
         </div>
         <nav aria-label="Pages by topic">{footerNav.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
       </div>

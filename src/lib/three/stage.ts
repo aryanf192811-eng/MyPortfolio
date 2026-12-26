@@ -1,16 +1,16 @@
 // One WebGL canvas draws every 3D scene on the page, each inside its own element.
 import { T, Spring, res, type Built, type Look } from './kit'
-import { Fx, memory, note, sound } from './fx'
+import { Fx, memory, note, sound, warm } from './fx'
 import { scenes } from './scenes'
 import type { Game } from './games'
 
-type View = { el: HTMLElement; built?: Built; scene: T.Scene; cam: T.PerspectiveCamera; rx: number; ry: number; vx: number; vy: number; drag: boolean; seen: boolean; look: Look; over: number; box: DOMRect; lift: Spring; fx: Fx; game?: Game; hud?: Hud; turned: number }
+type View = { el: HTMLElement; built?: Built; scene: T.Scene; cam: T.PerspectiveCamera; rx: number; ry: number; vx: number; vy: number; drag: boolean; seen: boolean; look: Look; over: number; box: DOMRect; lift: Spring; fx: Fx; game?: Game; hud?: Hud; turned: number; said?: number; hush?: number }
 type Hud = { box: HTMLElement; say: (text: string) => void; idle: () => void }
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // The games, in the order they pass you on to each other.
 const list: Record<string, { name: string; how: string; unit: string; page: string; scene?: string }> = {
-  slap: { name: 'Slap me', how: 'Bad day? Click my face. Avoid the cushion.', unit: 'slaps', page: '/', scene: 'lounge' },
+  slap: { name: 'Slap me', how: 'Bad day? Click my face. Answer the phone. Avoid the cushion.', unit: 'slaps', page: '/', scene: 'lounge' },
   lounge: { name: 'Squash the bugs', how: 'Click the bugs. 25 seconds.', unit: 'bugs', page: '/' },
   rocket: { name: 'Fly the rocket', how: 'Move to steer. Catch stars, miss rocks.', unit: 'stars', page: '/work/' },
   server: { name: 'Keep the server up', how: 'Push the drawers back in. Four open is an outage.', unit: 'saves', page: '/backend-engineer-gujarat/' },
@@ -50,7 +50,8 @@ export function start(els: HTMLElement[]) {
     box.className = mine.length ? 'hud' : 'hud hint'; out.setAttribute('role', 'status'); box.append(out, row); v.el.append(box)
     box.addEventListener('pointerdown', (e) => e.stopPropagation())
     const button = (text: string, act: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', act); return b }
-    const noise = button('', () => { sound.on = !sound.on; memory.set('sound', sound.on ? '1' : '0'); views.forEach((x) => x.el.querySelector('.noise')?.replaceChildren(sound.on ? 'Sound on' : 'Sound off')); note(5) })
+    const label = () => views.forEach((x) => x.el.querySelector('.noise')?.replaceChildren(sound.on ? 'Sound on' : 'Sound off'))
+    const noise = button('', () => { sound.on = !sound.on; memory.set('sound', sound.on ? '1' : '0'); label(); warm(); note(5) })
     noise.className = 'noise'; noise.textContent = sound.on ? 'Sound on' : 'Sound off'
     const say = (text: string) => { out.textContent = text }
     const idle = () => { say(mine.length ? '' : v.built!.hint!); row.replaceChildren(...mine.map((k) => button(list[k].name, () => play(k))), noise) }
@@ -58,8 +59,9 @@ export function start(els: HTMLElement[]) {
       const g = list[key], { games } = await import('./games')
       if (v.game) return
       let score = 0
+      if (key === 'slap' && memory.get('sound') !== '0') sound.on = true // pressing “Slap me” is asking for it; “Sound on” switches it off for good
       const quit = (text: string, over = true) => {
-        v.scene.remove(v.game!.root); v.game = undefined; v.built!.root.visible = true; v.el.classList.remove('playing'); wake()
+        v.scene.remove(v.game!.root); v.game = undefined; v.built!.root.visible = true; v.el.classList.remove('playing'); sound.on = memory.get('sound') === '1'; label(); wake()
         if (!over) return idle()
         const was = best(key); if (score > was) memory.set(`best-${key}`, String(score))
         if (score > was && score > 2) { v.fx.burst(new T.Vector3(0, 0.6, 1), 50, undefined, 1.6); [5, 7, 9, 10].forEach((n, i) => setTimeout(() => note(n, 0.35), i * 110)) }
@@ -74,10 +76,10 @@ export function start(els: HTMLElement[]) {
       }
       v.built!.toys?.[v.over]?.hover?.(false); v.over = -1
       v.game = games[key]({
-        built: v.built!, fx: v.fx, end: (text) => queueMicrotask(() => v.game && quit(text)), score: (n, text) => { score = n; say(text ?? String(n)) },
+        built: v.built!, fx: v.fx, end: (text) => queueMicrotask(() => v.game && quit(text)), score: (n, text, keep) => { score = n; say(text ?? (keep ? v.hud!.box.firstChild!.textContent!.replace(/^\d+/, String(n)) : String(n))) },
         on: (o, normal) => touch(v, o, normal), hit: (os) => { aim(v); const h = ray.intersectObjects(os, true)[0]?.object; return os.findIndex((o) => { for (let x: T.Object3D | null = h ?? null; x; x = x.parent) if (x === o) return true; return false }) },
       })
-      v.scene.add(v.game.root); v.built!.root.visible = !v.game.solo; v.el.classList.add('playing'); say(matchMedia('(pointer: coarse)').matches ? g.how.replace('Click', 'Tap').replace('pointer', 'finger') : g.how); row.replaceChildren(button('Stop', () => v.game && (v.game.stop && score ? v.game.stop() : quit('', false))), noise, ...(v.game.tools ?? []))
+      v.scene.add(v.game.root); v.built!.root.visible = !v.game.solo; v.el.classList.add('playing'); say(matchMedia('(pointer: coarse)').matches ? g.how.replace('Click', 'Tap').replace('pointer', 'finger') : g.how); row.replaceChildren(button('Stop', () => v.game && (v.game.stop && score ? v.game.stop() : quit('', false))), noise, ...(v.game.tools ?? [])); label()
       ;(document.activeElement as HTMLElement | null)?.blur(); wake()
     }
     const h = { box, say, idle }; idle(); return h
@@ -165,7 +167,9 @@ export function start(els: HTMLElement[]) {
         v.vx = 0; const { i, p } = pick(v), toy = v.built?.toys?.[i]
         if (toy && p) { // quick pokes in a row climb the scale and throw more confetti
           combo = performance.now() - poked < 900 ? combo + 1 : 0; poked = performance.now()
-          toy.poke(v.fx, p); note(combo); v.fx.burst(p, Math.min(8 + combo * 3, 40), undefined, 1 + Math.min(combo, 10) * 0.05)
+          toy.poke(v.fx, p); note(combo)
+          if (toy.say) { const line = toy.say[(v.said = (v.said ?? -1) + 1) % toy.say.length]; v.hud?.say(line); clearTimeout(v.hush); v.hush = window.setTimeout(() => v.game || v.hud?.idle(), 3200) }
+          v.fx.burst(p, Math.min(8 + combo * 3, 40), undefined, 1 + Math.min(combo, 10) * 0.05)
         }
       }
       wake()

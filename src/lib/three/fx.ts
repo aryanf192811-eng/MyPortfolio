@@ -1,6 +1,7 @@
 // Confetti and little notes, shared by every scene and game.
 import * as T from 'three'
 import { C } from './kit'
+import slaps from '../../assets/slap.mp3?url'
 
 const N = 90, up = new T.Object3D(), hue = new T.Color()
 type Bit = { p: T.Vector3; v: T.Vector3; life: number; size: number; spin: number }
@@ -41,7 +42,7 @@ export class Fx {
 // Remembered between visits, and harmless where storage is blocked.
 export const memory = { get: (k: string) => { try { return localStorage.getItem(k) } catch { return null } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v) } catch {} } }
 
-// Sound is off until somebody asks for it.
+// Sound is off until somebody asks for it. Only “Slap me” counts as asking.
 export const sound = { on: memory.get('sound') === '1' }
 let audio: AudioContext | undefined
 export const note = (step: number, long = 0.22) => { // a pentatonic scale, so no two notes can clash
@@ -60,4 +61,27 @@ export const thwack = (power: number) => { // a crack of noise that falls in pit
   const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain()
   s.buffer = buf; f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(1500 + power * 900, t); f.frequency.exponentialRampToValueAtTime(320, t + long); g.gain.value = 0.25 + Math.min(1, power) * 0.25
   s.connect(f).connect(g).connect(audio.destination); s.start(t)
+}
+
+// Real recordings (CC0), all in one small file: three slaps, then ten yells by one man, mild to loud. [start, length] in seconds.
+const cuts = [[0.1, 0.34], [0.54, 0.314], [0.954, 0.314], [1.368, 0.276], [1.744, 0.308], [2.152, 0.367], [2.619, 0.441], [3.16, 0.452], [3.711, 0.58], [4.391, 0.505], [4.996, 0.568], [5.665, 0.572], [6.336, 0.659]]
+let tape: AudioBuffer | undefined, getting = false, lastCut = -1, spoke = 0, mouthful: GainNode | undefined
+export const warm = async () => { // fetched only once somebody is about to hear it
+  if (!sound.on || tape || getting) return
+  getting = true; audio ??= new AudioContext(); audio.resume()
+  try { tape = await audio.decodeAudioData(await (await fetch(slaps)).arrayBuffer()) } catch { getting = false }
+}
+const cut = (i: number, loud: number, speed: number, wait = 0) => {
+  const s = audio!.createBufferSource(), g = audio!.createGain(); s.buffer = tape!; s.playbackRate.value = speed; g.gain.value = loud
+  s.connect(g).connect(audio!.destination); s.start(audio!.currentTime + wait, cuts[i][0], cuts[i][1]); return g
+}
+export const smack = (power: number, anger: number, hushed = false) => { // anger: 0 to 1, how far the streak has gone
+  if (!sound.on) return
+  if (!tape) { warm(); return thwack(power) }
+  cut(Math.floor(Math.random() * 3), 0.45 + Math.min(1, power) * 0.35, 0.92 + Math.random() * 0.2)
+  const now = audio!.currentTime
+  if (now - spoke < 0.24) return // one mouth: very fast slaps don't stack up voices
+  mouthful?.gain.setTargetAtTime(0, now, 0.015)
+  let i; do i = 3 + Math.min(9, Math.floor(anger * 6 + Math.random() * 4)); while (i === lastCut)
+  lastCut = i; spoke = now; mouthful = cut(i, hushed ? 0.22 : 0.6, (hushed ? 0.9 : 0.95) + Math.random() * 0.1, 0.045)
 }

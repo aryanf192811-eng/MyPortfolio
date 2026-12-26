@@ -1,5 +1,7 @@
 export const SITE = 'https://ganpatikumar.me'
 export const EMAIL = 'aryanf192811@gmail.com'
+export const PHONE = '+91 62052 02811'
+export const wa = (text: string) => `https://wa.me/916205202811?text=${encodeURIComponent(text)}` // opens WhatsApp with the message already written
 export const GITHUB = 'https://github.com/aryanf192811-eng'
 export const LINKEDIN = 'https://www.linkedin.com/in/ganpati-kumar-sde'
 export const AGENCY = 'https://groww-it.com'

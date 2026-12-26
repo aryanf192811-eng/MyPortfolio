@@ -6,7 +6,7 @@ import { slap } from './slap'
 
 export type Ctx = {
   built: Built; fx: Fx
-  score: (n: number, text?: string) => void
+  score: (n: number, text?: string, keep?: boolean) => void // keep: count, but leave the words up
   end: (quip: string) => void
   on: (o: T.Object3D, normal?: T.Vector3) => T.Vector3 | null // where the pointer touches a flat surface of o
   hit: (objects: T.Object3D[]) => number // which object is under the pointer
@@ -39,7 +39,7 @@ const bugs = ({ built, fx, score, end, on }: Ctx): Game => {
         if (Math.abs(p.x) > 2.1) { b.a = -b.a; p.x = clamp(p.x, -2.1, 2.1) } if (p.y < -1.3 || p.y > 2.3) { b.a = Math.PI - b.a; p.y = clamp(p.y, -1.3, 2.3) }
         b.g.rotation.z = b.a; b.legs.rotation.z = Math.sin(left * 30) * 0.2
       }
-      if (left <= 0) end(rank(n, [[0, 'The bugs send their thanks.'], [8, 'Solid. You may review my pull requests.'], [16, 'Production is safe with you.'], [26, 'You are now the QA department.']]))
+      if (left <= 0) end(rank(n, [[0, 'The bugs have asked for you by name.'], [8, 'Not bad. Two of those were features.'], [16, 'Somewhere, a tester is crying happy tears.'], [26, 'You frighten me a little.']]))
     },
     tap() { const p = on(root, FRONT); if (!p) return; let best = -1, d = 0.45; all.forEach((b, i) => { const x = Math.hypot(b.g.position.x - p.x, b.g.position.y - p.y); if (x < d) { d = x; best = i } }); if (best < 0) note(-4); else squash(best) },
     key(k) { if (k === ' ' && all.length) squash(0) },
@@ -57,7 +57,7 @@ const uptime = ({ built, fx, score, end, hit }: Ctx): Game => {
       wait -= dt
       const shutOnes = drawers.filter((d) => !d.s.to)
       if (wait < 0) { const d = shutOnes[Math.floor(Math.random() * shutOnes.length)]; if (d) { d.s.to = 0.85; d.s.hit(2) } wait = Math.max(0.26, 0.95 - n * 0.022) }
-      if (!shutOnes.length) { drawers.forEach((d) => (d.s.to = 0)); end(rank(n, [[0, 'Total outage. The status page says “investigating”.'], [12, 'Three nines, if we round kindly.'], [28, 'Four nines. Put it on your CV.'], [45, 'Even the coffee machine is up.']])) }
+      if (!shutOnes.length) { drawers.forEach((d) => (d.s.to = 0)); end(rank(n, [[0, 'Everything is down. Act natural.'], [12, 'It lasted longer than my New Year plans.'], [28, 'Tonight you may sleep.'], [45, 'Please come and work nights with me.']])) }
     },
     tap: () => shut(hit(drawers.map((d) => d.g))),
     key(k) { if ('1234'.includes(k)) shut(+k - 1); if (k === ' ') shut(drawers.findIndex((d) => d.s.to)) },
@@ -92,7 +92,7 @@ const slither = ({ fx, score, end, on }: Ctx): Game => {
         fx.burst(apple.getWorldPosition(new T.Vector3()), 14, [C.deep, C.orange, C.leaf]); note(++n % 15); score(n); len += 2
         do apple.position.set((Math.random() * 2 - 1) * (X - 0.2), 0, (Math.random() * 2 - 1) * (Z - 0.2)); while (Math.hypot(apple.position.x - x, apple.position.z - z) < 0.9)
       }
-      if (age > 1.5 && body.slice(6).some((b) => Math.hypot(b.position.x - x, b.position.z - z) < 0.17)) { fx.burst(face.getWorldPosition(new T.Vector3()), 24); end(rank(n, [[0, 'IndentationError: unexpected snake.'], [6, 'A fine lunch. No exceptions raised.'], [14, 'import appetite'], [25, 'That is less a snake, more a monorepo.']])) }
+      if (age > 1.5 && body.slice(6).some((b) => Math.hypot(b.position.x - x, b.position.z - z) < 0.17)) { fx.burst(face.getWorldPosition(new T.Vector3()), 24); end(rank(n, [[0, 'You bit yourself. We’ve all had that lunch.'], [6, 'Full, happy, slightly bitten.'], [14, 'That’s not a snack. That’s a wedding buffet.'], [25, 'Somebody loosen its belt.']])) }
     },
     key(k) { if (arrows[k]) steer = arrows[k] },
   }
@@ -118,7 +118,7 @@ const stack = ({ fx, score, end }: Ctx): Game => {
     },
     tap() {
       const side = n % 2, off = side ? cur.position.z - z : cur.position.x - x, size = side ? d : w, keep = size - Math.abs(off), y = n * H
-      if (keep <= 0.04) { bits.push({ m: cur, v: 0 }); note(-5, 0.5); return end(rank(n, [[0, 'Stack underflow.'], [6, 'A respectable call stack.'], [14, 'Stack overflow, the good kind.'], [24, 'Please apply for planning permission.']])) }
+      if (keep <= 0.04) { bits.push({ m: cur, v: 0 }); note(-5, 0.5); return end(rank(n, [[0, 'Gravity says hello.'], [6, 'Taller than my patience.'], [14, 'My laundry looks like this. It’s also leaning.'], [24, 'The pilots have been told.']])) }
       tower.remove(cur)
       const top = () => tower.localToWorld(new T.Vector3(x, y, z))
       if (Math.abs(off) < 0.13) { row++; note(4 + row); fx.burst(top(), 10 + row * 4) } // dead centre, nothing lost
@@ -149,7 +149,7 @@ const juggle = ({ fx, score, end, on }: Ctx): Game => {
       vy -= (6.2 + n * 0.14) * dt; const p = hat.position; p.y += vy * dt; p.x += vx * dt
       if (Math.abs(p.x) > 1.9) { p.x = clamp(p.x, -1.9, 1.9); vx = -vx }
       hat.rotation.z = -vx * 0.18; hat.rotation.y += spin * dt; hat.rotation.x = 0.35
-      if (p.y < -2.3) end(rank(n, [[0, 'Dropped out. It happens to the best.'], [8, 'Second division, with honours in clicking.'], [18, 'First class with distinction.'], [32, 'The university would like its hat back.']]))
+      if (p.y < -2.3) end(rank(n, [[0, 'Caught by the floor. Safe hands.'], [8, 'Your parents are clapping politely.'], [18, 'Your parents are now telling strangers.'], [32, 'Let it go. You graduated.']]))
     },
     tap() { const p = on(root, FRONT); if (p && Math.hypot(p.x - hat.position.x, p.y - hat.position.y) < 0.95) kick(p.x - hat.position.x); else note(-4) },
     key(k) { if (k === ' ' && vy < 0) kick((Math.random() - 0.5) * 0.4) },
@@ -180,7 +180,7 @@ const fly = ({ fx, score, end, on }: Ctx): Game => {
         const near = Math.hypot(m.position.x - ship.position.x, (m.position.y - ship.position.y) * 0.75) < (star ? 0.45 : 0.36)
         if (near && star) { score(++n); note(n % 15); fx.burst(m.position, 10, [C.glow, C.orange]) }
         if (near || m.position.y < -2.6) { root.remove(m); things.splice(i, 1) }
-        if (near && !star) { fx.burst(ship.position, 34, [C.orange, C.glow, C.white, C.black], 1.4); note(-5, 0.5); return end(rank(n, [[0, 'Hit by legacy code. Classic.'], [8, 'Low orbit. The view is lovely.'], [18, 'Past the moon, still under budget.'], [30, 'Houston has asked for your repository.']])) }
+        if (near && !star) { fx.burst(ship.position, 34, [C.orange, C.glow, C.white, C.black], 1.4); note(-5, 0.5); return end(rank(n, [[0, 'In fairness, the rock was there first.'], [8, 'High enough to lose signal. Bliss.'], [18, 'You can see your problems from here. Tiny.'], [30, 'Bring back snacks.']])) }
       }
     },
     key(k) { if (arrows[k]) steer = arrows[k][0] },

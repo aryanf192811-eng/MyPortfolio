@@ -58,6 +58,10 @@ Run `npm run check` before every push. Vercel deploys whatever reaches `main`.
 - **Client numbers** come from Google Search Console and a dated test. The site shows them as percentages. Keep the dates beside them.
 - **`docs/`** describes the old React site, up to commit `c45669c`. It is kept for history.
 
+## Sounds
+
+The slaps and yells in `src/assets/slap.mp3` are CC0 recordings from OpenGameArt: [yells by HaelDB](https://opengameart.org/content/male-gruntyelling-sounds), [thwacks by AntumDeluge](https://opengameart.org/content/thwack-sounds) and [punches by qubodup](https://opengameart.org/content/punch).
+
 ## Contact
 
 [aryanf192811@gmail.com](mailto:aryanf192811@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ganpati-kumar-sde) · [GitHub](https://github.com/aryanf192811-eng)

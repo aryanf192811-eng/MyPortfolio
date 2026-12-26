@@ -1,22 +1,30 @@
-// "Slap me": a close-up of the character, a glove, and somewhere to put a bad day.
-import { ball, box, drum, group, ring, slab, solid, tube, spin, paint, C, T, Spring } from './kit'
+// "Slap me": a close-up of the character, a few things to hit him with, and somewhere to put a bad day.
+import { ball, box, drum, group, ring, slab, solid, tube, spin, paint, put, light, C, T, Spring } from './kit'
 import { head, hood } from './person'
-import { memory, note, thwack } from './fx'
+import { memory, note, smack, thwack, warm } from './fx'
 import type { Ctx, Game } from './games'
 
 const FRONT = new T.Vector3(0, 0, 1), RED = '#ee7a66', S = 1.8, TOP = 1.2, WAIT = 3
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.25 : 1
-const lines = ['Ow.', 'Hey!', 'Not the glasses.', 'Swiping hurts more, by the way.', 'Is this about the pull request?', 'That one returned a 500.', 'Other cheek. Load balancing.', 'I bruise in hex codes.', 'Have you tried tea?', 'I can’t feel my semicolons.', 'This is going in the logs.', 'Retrying with backoff.', 'My left cheek has timed out.', 'I see three of you. All angry.', 'HR is a table in my database.', 'Fine. Ship it on a Friday.']
-const quips: [number, string][] = [[0, 'That was a pat.'], [10, 'A firm code review.'], [25, 'Cheaper than a stress ball.'], [50, 'I’ll be coding with my ears tomorrow.'], [100, 'Whoever annoyed you owes me an apology.']]
+// {name} is whoever is on the badge.
+const lines = ['Ow.', 'Okay. That felt personal.', '{name} did this. Not me!', 'I just fixed my hair.', 'Did you warm up for this?', 'That was the good cheek.', 'My mother will hear about this.', 'Swipe, if you really mean it.', 'I said “feedback welcome”. I meant email.', 'You could at least buy me chai first.', 'It’s the glasses, isn’t it?', 'I had plans for this face.', 'What did {name} do to you?', 'Everybody laughs until it’s their cheek.', 'I was about to compliment your shoes.', 'I can hear colours now.', 'Honestly? Lovely wrist work.', 'My teeth have swapped places.', 'Tell {name} we’re even.', 'I’ve stopped feeling it. Is that bad?', 'You’re smiling. I can tell.', 'Who am I? Who is {name}?']
+const boops = ['Boop.', 'Did you just boop me?', 'That was worse than the slap.', 'My nose has done nothing wrong.', 'Honk.']
+const alarms = ['Wait, wait, wait!', 'Time out!', 'One second, one second!', 'I’m calling a meeting!', 'Not the face! Okay, not again!']
+const peeks = ['Is it over?', 'Has the angry person gone?', 'I was very brave in there.', 'It’s nice behind the cushion.']
+const calls = ['Hi Mum. No, nothing. OW. Nothing!', 'Yes Mum, I ate.', 'That noise? Traffic.', 'No Mum, I’m at work.', 'She says I should sit up straight.', 'She says harder. MUM!']
+const quips: [number, string][] = [[0, 'I’ve had handshakes that hurt more.'], [10, 'My left cheek would like a word.'], [25, 'You feel lighter. I feel swollen.'], [60, 'It’s soup for me this week.'], [120, 'Whoever annoyed you owes me flowers.'], [220, 'Let’s both go outside.']]
+const any = (l: string[]) => l[Math.floor(Math.random() * l.length)]
 const blame = ['Mondays', 'The printer', 'Merge conflicts', 'One small change', 'Exams', 'The Wi-Fi', 'Traffic', 'My boss']
 
 const glove = () => group({}, box(0.62, 0.62, 0.26, C.white, {}, 0.12), ...[-0.22, -0.075, 0.075, 0.22].map((x, i) => tube([[x, 0.2, 0], [x * 1.25, [0.68, 0.8, 0.8, 0.66][i], 0.02]], 0.088, C.white)), tube([[-0.24, -0.1, 0.04], [-0.5, 0.14, 0.08]], 0.095, C.white), drum(0.3, 0.27, 0.22, C.orange, { at: [0, -0.4, 0] }))
 const fish = () => group({}, ball(0.34, C.mint, { at: [0, 0.35, 0], size: [0.85, 1.7, 0.5] }), slab([[0, -0.1], [0.32, -0.5], [0, -0.38], [-0.32, -0.5]], 0.1, C.orange), slab([[0.2, 0.55], [0.5, 0.25], [0.22, 0.12]], 0.07, C.orange), ball(0.07, C.white, { at: [-0.1, 0.68, 0.14] }), ball(0.035, C.ink, { at: [-0.1, 0.68, 0.2], ink: false }))
 const keyboard = () => group({}, box(0.66, 1.5, 0.12, C.black, { at: [0, 0.3, 0] }, 0.06), ...Array.from({ length: 21 }, (_, i) => box(0.15, 0.15, 0.08, i === 8 ? C.orange : C.white, { at: [(i % 3 - 1) * 0.19, -0.28 + Math.floor(i / 3) * 0.19, 0.08], ink: false }, 0.03)))
+const slipper = () => group({}, slab([[-0.2, -0.5], [0.2, -0.5], [0.24, -0.1], [0.3, 0.45], [0.22, 0.85], [0, 0.95], [-0.22, 0.85], [-0.3, 0.45], [-0.24, -0.1]], 0.12, C.glow), slab([[-0.17, -0.45], [0.17, -0.45], [0.2, -0.1], [0.25, 0.45], [0.18, 0.78], [0, 0.87], [-0.18, 0.78], [-0.25, 0.45], [-0.2, -0.1]], 0.02, C.white, { at: [0, 0, 0.08], ink: false }), ...[-1, 1].map((s) => tube([[s * 0.26, 0.1, 0.06], [s * 0.2, 0.36, 0.24], [0, 0.6, 0.1]], 0.05, C.deep)))
 const tools: { from: number; make: () => T.Group; spray: string[]; say: string }[] = [
   { from: 0, make: glove, spray: [C.orange, C.glow, C.white], say: '' },
-  { from: 15, make: fish, spray: [C.mint, C.white, '#7fc4d6'], say: 'Is that a fish?' },
-  { from: 35, make: keyboard, spray: [C.white, C.black, C.orange], say: 'Not the mechanical one!' },
+  { from: 12, make: slipper, spray: [C.glow, C.deep, C.white], say: 'Is that my mother’s slipper?!' },
+  { from: 30, make: fish, spray: [C.mint, C.white, '#7fc4d6'], say: 'Is that… dinner?' },
+  { from: 55, make: keyboard, spray: [C.white, C.black, C.orange], say: 'Not the keyboard! Use the mouse!' },
 ]
 
 // Counts the days in a row that somebody came back to do this.
@@ -27,7 +35,8 @@ const diary = (slaps: number) => {
   return `${total > slaps ? ` ${total} slaps in all.` : ''}${slaps && days > 1 ? ` Day ${days} in a row.` : ''}`
 }
 
-export const slap = ({ fx, score, end, on }: Ctx): Game => {
+export const slap = ({ fx, score, end, on, hit: under }: Ctx): Game => {
+  warm(); light.value = 1 // even if somebody has just switched the lamp off
   // Him, behind a desk, wearing a badge with your problem on it
   const face = head(), skull = group({ at: [0, 1.4, -0.12] }, face.group); face.group.position.y = 0.22
   const mouth = group({ at: [0, -0.23, 0.4] }, ball(0.09, C.ink, { size: [0.9, 1.1, 0.4], ink: false }), ball(0.05, RED, { at: [0, -0.045, 0.025], size: [1, 0.6, 0.4], ink: false })); mouth.visible = false
@@ -49,32 +58,43 @@ export const slap = ({ fx, score, end, on }: Ctx): Game => {
   // The cushion he hides behind, stars for the dizzy part, and a pane of glass to aim on
   const cushion = group({ at: [0.14, -4, 1.7] }, box(2.3, 2.1, 0.5, C.mint, {}, 0.25), ...[-1, 1].flatMap((s) => [ball(0.21, C.skin, { at: [s * 1.12, -0.2, 0.12] }), tube([[s * 0.5, -0.7, 0.26], [s * 0.2, 0, 0.29], [s * 0.5, 0.7, 0.26]], 0.012, C.ink, { ink: false })]))
   const stars = group({ at: [0.14, TOP + 1.25, -0.1], turn: [0.25, 0, 0] }, ...Array.from({ length: 5 }, (_, i) => { const a = i * Math.PI * 0.4; return slab(Array.from({ length: 10 }, (_, j) => [Math.sin(j * Math.PI / 5) * (j % 2 ? 0.08 : 0.18), Math.cos(j * Math.PI / 5) * (j % 2 ? 0.08 : 0.18)] as [number, number]), 0.05, C.glow, { at: [Math.cos(a) * 1.25, 0, Math.sin(a) * 1.25] }) })); stars.scale.setScalar(0.001)
-  const glass = group({ at: [0, 0, 1.4] }), arm = group({ at: [2.4, 0.6, 1.5] }), root = group({}, him, ...hands, desk, cushion, stars, glass, arm)
+  // Mum rings. Pick up, and he can't hide while he talks.
+  const dial = document.createElement('canvas'), ink = dial.getContext('2d')!; dial.width = 180; dial.height = 330
+  ink.fillStyle = C.black; ink.fillRect(0, 0, 180, 330); ink.textAlign = 'center'; ink.fillStyle = '#fff'; ink.font = '800 58px Gabarito, sans-serif'; ink.fillText('Mum', 90, 110); ink.font = '600 24px Figtree, sans-serif'; ink.fillText('calling…', 90, 148); ink.fillStyle = '#4fbf73'; ink.beginPath(); ink.arc(90, 250, 38, 0, 7); ink.fill()
+  const phone = group({ at: [2.05, -1.02, 1.35], turn: [-0.12, -0.25, 0] }, box(0.68, 1.22, 0.1, C.white, {}, 0.05), put(new T.Mesh(new T.PlaneGeometry(0.58, 1.06), paint('#fff', { pic: new T.CanvasTexture(dial), glow: 1 })), { at: [0, 0, 0.06] })); phone.scale.setScalar(0.001)
+  const glass = group({ at: [0, 0, 1.4] }), arm = group({ at: [2.4, 0.6, 1.5] }), root = group({}, phone, him, ...hands, desk, cushion, stars, glass, arm)
   let tool = 0; arm.add(tools[0].make())
 
-  const yaw = new Spring(0, 0, 120, 7), roll = new Spring(0, 0, 130, 7), puff = new Spring(1, 1, 320, 10), specs = new Spring(0, 0, 160, 6), shield = new Spring(-4, -4, 260, 20), flap = new Spring(0.05, 0.05, 90, 4)
-  let n = 0, t = 0, side = 1, swing = 1, hurt = 0, heat = 0, tilt = 0, idle = 0, next = 9, hide = 0, up = 0, rest = 0, was: T.Vector3 | null = null, over = false, hinted = false
+  const yaw = new Spring(0, 0, 120, 7), roll = new Spring(0, 0, 130, 7), puff = new Spring(1, 1, 320, 10), specs = new Spring(0, 0, 160, 6), shield = new Spring(-4, -4, 260, 20), flap = new Spring(0.05, 0.05, 90, 4), pop = new Spring(0, 0, 200, 12)
+  let n = 0, t = 0, side = 1, swing = 1, hurt = 0, heat = 0, tilt = 0, idle = 0, next = 9, hide = 0, up = 0, rest = 0, was: T.Vector3 | null = null, over = false, hinted = false, hits = 0, quiet = 0, ring = 0, wait = 7, call = 0, off = 0, fell = 1, boop = 0
   const marks = [0, 0]
 
   const field = document.createElement('input'), help = document.createElement('datalist')
   field.type = 'text'; field.maxLength = 18; field.placeholder = 'Who annoyed you?'; field.setAttribute('aria-label', 'Who or what annoyed you? It goes on the badge.'); field.setAttribute('list', 'blame'); field.autocomplete = 'off'
   help.id = 'blame'; help.append(...blame.map((value) => Object.assign(document.createElement('option'), { value })))
   const first = blame[Math.floor(Math.random() * 7)]; write(first)
-  field.addEventListener('input', () => write(field.value.trim() || first)); field.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.stopPropagation(); field.blur() } })
+  const name = () => field.value.trim() || first
+  // Special lines stay up for a few slaps, so there is time to read them.
+  const say = (text: string, keep = 0) => { if (keep) quiet = hits + keep; score(n, `${n}  ${text.replace('{name}', name())}`) }
+  const answer = () => { ring = 0; pop.to = 0; call = 6; hide = 0; up = 0; shield.to = -4; next = 9; idle = 0; note(9); fx.burst(new T.Vector3(1.9, -0.6, 1.6), 16, [C.leaf, C.mint]); say(`${calls[0]} (double slaps!)`, 3) }
+  field.addEventListener('input', () => write(name())); field.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.stopPropagation(); field.blur() } })
 
   const finish = (why: string) => { if (over) return; over = true; end(`${quips.filter(([min]) => n >= min).at(-1)![1]}${why}${diary(n)}`) }
-  const hit = (s: number, power: number) => {
+  const hit = (s: number, power: number, nose = false) => {
     if (over || rest > 0) return
     rest = 0.07; side = s; swing = 0
     if (hide > 0 && up > 0.22) { // he saw it coming
-      puff.hit(-3); shield.hit(-7); thwack(0.3); fx.burst(new T.Vector3(0.14, TOP, 2), 30, [C.white, C.mint], 1.3); return finish(' Then you hit the cushion.')
+      puff.hit(-3); shield.hit(-7); thwack(0.3); fx.burst(new T.Vector3(0.14, TOP, 2), 30, [C.white, C.mint], 1.3); return finish(' Then you fought a cushion, and lost.')
     }
-    n++; idle = 0; hinted = false; heat = Math.min(1, heat + 0.07); hurt = 0.28; marks[s > 0 ? 1 : 0] = 1; tilt = -s * Math.min(0.42, 0.08 + n * 0.014)
+    hits++; n += call > 0 ? 2 : 1; idle = 0; hinted = false; heat = Math.min(1, heat + 0.07); hurt = 0.28; if (!nose) marks[s > 0 ? 1 : 0] = 1; tilt = -s * Math.min(0.42, 0.08 + Math.min(n, 30) * 0.014)
+    if (nose) { boop = 0.35; power = 0.25; s *= 0.2 }
     yaw.hit(-s * 13 * power * calm); roll.hit(s * 4.5 * power * calm); puff.hit(-4 * power * calm); specs.hit(-s * 7 * calm); flap.hit(2.5 * calm)
-    thwack(power); note(n % 15, 0.12); if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(18)
+    if (nose) { note(12, 0.1); note(7, 0.3) } else smack(power, Math.min(1, n / 60), call > 0); if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(18)
     fx.burst(new T.Vector3(0.14 + s * 0.8, TOP - 0.1, 1.2), Math.min(26, 8 + Math.floor(n / 4)), tools[tool].spray, 1 + Math.min(0.5, n * 0.01))
-    if (tools[tool + 1]?.from === n) { arm.clear(); arm.add(tools[++tool].make()); fx.burst(new T.Vector3(0.14, TOP + 0.6, 1.4), 44, undefined, 1.6); return score(n, `${n}  ${tools[tool].say}`) }
-    score(n, `${n}  ${lines[Math.floor((n - 1) / 4) % lines.length]}`)
+    if (n >= (tools[tool + 1]?.from ?? Infinity)) { arm.clear(); arm.add(tools[++tool].make()); fx.burst(new T.Vector3(0.14, TOP + 0.6, 1.4), 44, undefined, 1.6); return say(tools[tool].say, 4) }
+    if ((hits === 22 || hits % 50 === 0) && off <= 0) { off = 2.4; fell = -s; return say('My glasses! Who’s there?', 4) }
+    if (nose) return say(any(boops), 2)
+    if (hits > quiet) say(call > 0 ? calls[1 + Math.floor(hits / 3) % (calls.length - 1)] : lines[Math.floor((hits - 1) / 3) % lines.length]); else score(n, undefined, true)
   }
 
   return {
@@ -88,19 +108,28 @@ export const slap = ({ fx, score, end, on }: Ctx): Game => {
       if (p) { was = was ?? new T.Vector3(); was.copy(p) }
 
       // Hiding: he warns you, then the cushion comes up
-      if (hide > 0) { up += dt; hide -= dt; if (hide <= 0) { shield.to = -4; up = 0; next = 2.4 + Math.random() * 3.2; idle = 0; score(n, `${n}  Is it over?`) } }
-      else if (n >= 8 && (next -= dt) < 0) { hide = 1.15 + Math.random() * 0.7; up = 0; shield.to = TOP - 0.05; score(n, `${n}  Wait, wait, wait!`) }
-      else if (n && document.activeElement !== field && (idle += dt) > WAIT) finish(' No slap for three seconds. You seem calmer.')
-      if (idle > WAIT - 1.3 && !hinted && hide <= 0) { hinted = true; score(n, `${n}  Are we done?`) }
+      if (hide > 0) { up += dt; hide -= dt; if (hide <= 0) { shield.to = -4; up = 0; next = 2.4 + Math.random() * 3.2; idle = 0; say(any(peeks), 2) } }
+      else if (n >= 8 && call <= 0 && ring <= 0 && (next -= dt) < 0 && idle < 1) { hide = 1.15 + Math.random() * 0.7; up = 0; shield.to = TOP - 0.05; say(any(alarms)) }
+      else if (n && document.activeElement !== field && (idle += dt) > WAIT) finish(' Three quiet seconds. Look at you, healing.')
+      // The phone rings now and then, once the streak is going
+      call -= dt
+      if (ring > 0) { if ((ring -= dt) <= 0) { pop.to = 0; wait = 14 + Math.random() * 8; say('You ignored my mum. Brave.', 3) } }
+      else if (n >= 14 && hide <= 0 && call <= 0 && (wait -= dt) < 0 && idle < 1) { ring = 4; wait = 16 + Math.random() * 10; pop.to = 1; note(12); setTimeout(() => note(14), 160); say('That’s my mum. Don’t pick up!', 5) }
+      phone.scale.setScalar(Math.max(0.001, pop.step(dt))); phone.rotation.z = ring > 0 ? Math.sin(t * 46) * 0.07 * calm : 0
+      if (idle > WAIT - 1.3 && !hinted && hide <= 0) { hinted = true; say('Are we friends now?') }
 
       face.look(t, dt, { x: p && hide <= 0 ? Math.max(-1, Math.min(1, p.x / 2.5)) : 0, y: 0 }, [0, 0.04])
       skull.rotation.y = Math.max(-1.25, Math.min(1.25, yaw.step(dt))); skull.rotation.z = Math.max(-0.6, Math.min(0.6, roll.step(dt)))
       const q = Math.max(0.75, Math.min(1.2, puff.step(dt))); skull.scale.set(q, 2 - q, 1)
-      const { eyes, brows, smile, specs: glasses } = face.parts, dizzy = n >= 20
+      const { eyes, brows, smile, nose, specs: glasses } = face.parts, dizzy = n >= 20
       mouth.visible = hurt > 0 || hide > 0; smile.visible = !mouth.visible; mouth.scale.setScalar(hide > 0 ? 0.7 : 1)
       eyes.forEach((e, i) => { if (hurt > 0.04) e.scale.y = 0.14; const a = t * 9 * (i ? 1 : -1), r = dizzy ? 0.02 : 0; for (const c of e.children.slice(1)) { c.userData.x ??= c.position.x; c.userData.y ??= c.position.y; c.position.x = c.userData.x + Math.cos(a) * r; c.position.y = c.userData.y + Math.sin(a) * r } })
       brows.forEach((b, i) => { b.position.y += ((hide > 0 ? 0.07 : hurt > 0 ? -0.035 : 0) - b.position.y) * Math.min(1, dt * 18); b.rotation.z = hurt > 0 ? (i ? 0.16 : -0.16) : 0 })
-      specs.to = tilt * (heat > 0.05 ? 1 : 0); glasses.rotation.z = specs.step(dt); glasses.position.y = 0.02 - Math.abs(glasses.rotation.z) * 0.12
+      specs.to = tilt * (heat > 0.05 ? 1 : 0); glasses.rotation.z = specs.step(dt); glasses.position.set(0, 0.02 - Math.abs(glasses.rotation.z) * 0.12, 0.515)
+      if (off > 0) { // off they go, and a moment later he finds them
+        off -= dt; const a = 2.4 - off; if (off > 0) { glasses.position.set(fell * a * 1.5, 0.02 + a * 1.9 - a * a * 2.8, 0.515 + a * 0.4); glasses.rotation.z = -fell * a * 7 } else { specs.hit(4); note(8) }
+      }
+      boop -= dt; nose.scale.set(0.72, 1.05, 1).multiplyScalar(boop > 0 ? 1 + Math.sin(boop * 9) * 0.5 : 1)
       cheeks.forEach((c, i) => { marks[i] = Math.max(heat * 0.75, marks[i] - dt * 0.5); c.scale.setScalar(Math.max(0.001, 0.35 + marks[i] * 0.8) * (marks[i] > 0.02 ? 1 : 0.001)) })
       badge.rotation.z = flap.step(dt)
       stars.rotation.y += dt * 2.6; const big = stars.scale.x + ((dizzy ? 1 : 0.001) - stars.scale.x) * Math.min(1, dt * 5); stars.scale.setScalar(big); stars.children.forEach((s) => (s.rotation.y = t * 3))
@@ -111,7 +140,7 @@ export const slap = ({ fx, score, end, on }: Ctx): Game => {
       if (aim) { if (swing >= 1) side = aim.x > 0.14 ? 1 : -1; arm.position.x += ((swing < 1 ? 0.14 + side * (1.25 - 2.3 * k) : aim.x) - arm.position.x) * ease; arm.position.y += (Math.max(-1, Math.min(2.4, swing < 1 ? TOP - 0.35 : aim.y - 0.3)) - arm.position.y) * ease }
       arm.position.z = 1.55; arm.rotation.set(0, side * (0.75 + k * 0.5), -side * (0.3 - k * 1.1)); arm.scale.set(-side, 1, 1)
     },
-    tap() { field.blur(); const p = on(glass, FRONT); if (!p) return; if (Math.hypot((p.x - 0.14) * 0.8, p.y - TOP) < 1.35) hit(p.x > 0.14 ? 1 : -1, 1); else { swing = 0; note(-4) } },
-    key(k) { if (k === 'ArrowLeft' || k === 'a') hit(-1, 1); if (k === 'ArrowRight' || k === 'd') hit(1, 1); if (k === ' ') hit(-side, 1) },
+    tap() { field.blur(); if (ring > 0 && under([phone]) === 0) return answer(); const p = on(glass, FRONT); if (!p) return; if (Math.hypot(p.x - 0.14, p.y - TOP + 0.1) < 0.17) return hit(p.x > 0.14 ? 1 : -1, 1, true); if (Math.hypot((p.x - 0.14) * 0.8, p.y - TOP) < 1.35) hit(p.x > 0.14 ? 1 : -1, 1); else { swing = 0; note(-4) } },
+    key(k) { if (k === 'ArrowLeft' || k === 'a') hit(-1, 1); if (k === 'ArrowRight' || k === 'd') hit(1, 1); if (k === ' ') hit(-side, 1); if (k === 'ArrowUp' || k === 'w') hit(-side, 1, true); if ((k === 'ArrowDown' || k === 's') && ring > 0) answer() },
   }
 }

@@ -47,12 +47,12 @@ export default function (): Built {
     cheer: () => { face.bob.hit(1.6); squash.hit(-0.8) },
     springs: [squash, lamp, swing, lid, plant, ...books.map((x) => x.s)],
     toys: [
-      { on: bag, poke: () => { squash.hit(-2.6); face.bob.hit(1.2) }, hover: (o) => o && squash.hit(-1) },
-      { on: face.group, poke: () => face.bob.hit(3.4), hover: (o) => o && face.bob.hit(1.5) },
-      { on: hang, poke: () => { lamp.to = lamp.to ? 0 : 1; swing.hit(1.3) }, hover: (o) => o && swing.hit(0.35) },
-      { on: laptop, poke: () => { lid.to = lid.to > 1 ? 0.28 : -1.35 + 2.9 }, hover: (o) => o && lid.hit(2.4) },
-      { on: shelf, poke: () => { plant.hit(3); books.forEach((x, i) => x.s.hit((i % 2 ? 1 : -1) * (1.5 + i * 0.4))) }, hover: (o) => o && plant.hit(1) },
-      { on: you, poke: () => { squash.hit(-1.4); face.bob.hit(-2) }, hover: (o) => o && squash.hit(-0.7) },
+      { on: bag, say: ['Easy. We’re very close, this beanbag and I.', 'It took me ten minutes to get comfortable.', 'Getting up from here is my cardio.'], poke: () => { squash.hit(-2.6); face.bob.hit(1.2) }, hover: (o) => o && squash.hit(-1) },
+      { on: face.group, say: ['Hey! Personal space.', 'Do that properly: press “Slap me”.', 'Careful, there are ideas in there. Two, maybe.'], poke: () => face.bob.hit(3.4), hover: (o) => o && face.bob.hit(1.5) },
+      { on: hang, say: ['I was reading that.', 'Romantic. But I have work to do.', 'You pay the electricity bill, then.'], poke: () => { lamp.to = lamp.to ? 0 : 1; swing.hit(1.3) }, hover: (o) => o && swing.hit(0.35) },
+      { on: laptop, say: ['I hadn’t saved!', 'It’s not what it looks like. It’s a spreadsheet.', 'Close it again and I’ll call it a holiday.'], poke: () => { lid.to = lid.to > 1 ? 0.28 : -1.35 + 2.9 }, hover: (o) => o && lid.hit(2.4) },
+      { on: shelf, say: ['Those were in order.', 'The plant did nothing to you.', 'I’ve read almost one of those.'], poke: () => { plant.hit(3); books.forEach((x, i) => x.s.hit((i % 2 ? 1 : -1) * (1.5 + i * 0.4))) }, hover: (o) => o && plant.hit(1) },
+      { on: you, say: ['That tickles.', 'I’m working. Look how hard I’m sitting.', 'Yes? Hello? I’m on a deadline.'], poke: () => { squash.hit(-1.4); face.bob.hit(-2) }, hover: (o) => o && squash.hit(-0.7) },
     ],
     tick(t, dt, l) {
       const q = squash.step(dt); bag.scale.set(1 + (1 - q) * 0.5, q, 1 + (1 - q) * 0.5); you.position.y = sit * (0.35 + 0.65 * q) + Math.sin(t * 1.6) * 0.008

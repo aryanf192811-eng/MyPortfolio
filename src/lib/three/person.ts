@@ -39,7 +39,7 @@ export function head() {
   const bob = new Spring(0, 0, 200, 9)
   let blink = 2
   return {
-    group: g, bob, parts: { eyes, brows, smile: mouth, specs },
+    group: g, bob, parts: { eyes, brows, smile: mouth, nose, specs },
     look(t: number, dt: number, l: Look, base: [number, number]) {
       const ease = 1 - Math.exp(-dt * 7)
       g.rotation.y += (base[0] + l.x * 0.55 - g.rotation.y) * ease
