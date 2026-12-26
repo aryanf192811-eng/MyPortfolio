@@ -1,12 +1,14 @@
-// The words of each story film: four beats, a headline and a line each. The pictures are in lib/three/scenes/films.ts.
+// The words of each story film: four to six beats, a headline and a line each. The pictures are in lib/three/scenes/films.ts.
 // `sky` is the colour behind the words, `glow` the light behind the scene. Every fact here is also in the story below the film.
 type Film = { sky: string; glow: string; dark?: boolean; beats: [string, string][] }
 export const films: Record<string, Film> = {
   aaraksha: { sky: '#0a2a2c', glow: '#2b6b63', dark: true, beats: [
+    ['Say where you want to go', '“4 days in Meghalaya, under 15000.” The AI reads the sentence. A scoring engine picks the stops, the price and the safety score.'],
+    ['Stay with people who exist', 'Homestays, guides and weavers join the plan, but only after somebody in the control room has checked them.'],
     ['The signal dies first', 'A trekker is hurt above Tawang, more than 3,000 metres up. There is no data. A normal safety app would show a loading spinner.'],
-    ['One button, one text', 'Hold SOS, and the app packs everything a rescuer needs into a single SMS. Even the oldest network can carry that.'],
+    ['One button, one text', 'Hold SOS, and the app packs who, where and what happened into a single SMS. Even the oldest network can carry that.'],
     ['Over the mountain', 'The server checks where the text came from, reads it, and opens a live incident.'],
-    ['Four screens light up', 'The tourist, the family, a rescuer and the control room all see the same incident. Help is moving.'],
+    ['Four screens light up', 'The tourist, the family, a rescuer and the control room all see the same incident. The rescue closes only with the tourist’s six-digit code.'],
   ] },
   bharatpure: { sky: '#fff1e2', glow: '#ffd28f', beats: [
     ['A farmer has to sell today', 'The buyer knows it, and offers ₹120 a kilo for good turmeric.'],
