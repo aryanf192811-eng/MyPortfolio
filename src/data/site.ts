@@ -5,7 +5,9 @@ export const wa = (text: string) => `https://wa.me/916205202811?text=${encodeURI
 export const GITHUB = 'https://github.com/aryanf192811-eng'
 export const LINKEDIN = 'https://www.linkedin.com/in/ganpati-kumar-sde'
 export const AGENCY = 'https://groww-it.com'
-export const UPDATED = '2026-12-25'
+export const ODOO = 'https://www.odoo.com/blog/odoo-news-5/odoo-hackathon-2026-from-coding-skills-to-career-opportunities-2420' // 20,363 registrations, 529 teams and 1,532 people in the final
+export const UPDATED = '2026-12-26'
+export const contributions = '2,300+' // GitHub's public profile showed 2,305 for 2026 on 26 December 2026
 
 export type Project = {
   slug: string; name: string
@@ -13,7 +15,7 @@ export type Project = {
 }
 
 export const projects: Project[] = [
-  { slug: 'peoplepay360', name: 'PeoplePay360', claim: 'payroll that can’t pay anyone twice', line: 'HR and payroll where PostgreSQL itself refuses overlapping contracts.', kind: 'Odoo Hackathon 2026, top 50 of 857 teams', stack: 'Node.js, Express, PostgreSQL, React', repo: 'https://github.com/aryanf192811-eng/pay360' },
+  { slug: 'peoplepay360', name: 'PeoplePay360', claim: 'payroll that can’t pay anyone twice', line: 'HR and payroll where PostgreSQL itself refuses overlapping contracts.', kind: 'Odoo Hackathon 2026, top 50 from 20,000+ registrations', stack: 'Node.js, Express, PostgreSQL, React', repo: 'https://github.com/aryanf192811-eng/pay360' },
   { slug: 'aaraksha', name: 'Aaraksha', claim: 'an SOS that works without internet', line: 'Travel safety for Northeast India that still works on a 2G text message.', kind: 'Smart India Hackathon 2026 entry', stack: 'Node.js, PostgreSQL, Socket.IO, Twilio, React', repo: 'https://github.com/aryanf192811-eng/Aaraksha' },
   { slug: 'bharatpure', name: 'BharatPure', claim: 'the market that stops a farmer selling too low', line: 'A farm-to-market trust network with a Python engine that steps in before a distress sale.', kind: 'Smart India Hackathon 2026 entry, SIH26033', stack: 'FastAPI, scikit-learn, OR-Tools, Node.js, PostgreSQL', repo: 'https://github.com/aryanf192811-eng/Bharatpure' },
   { slug: 'codeverter', name: 'CodeVerter', claim: 'translated code, proven by running it', line: 'A C++17 server that converts code locally, then runs both versions to check.', kind: 'Local AI tool', stack: 'C++17, Ollama, React, TypeScript', repo: 'https://github.com/aryanf192811-eng/codeverter' },
@@ -42,11 +44,13 @@ export const footerNav = [
   ['Software engineer in Vadodara', '/software-engineer-vadodara/'],
   ['Python backend developer', '/python-backend-developer/'],
   ['SDE candidate in Gujarat', '/sde-candidate-gujarat/'],
-  ['Parul University engineer', '/parul-university-software-engineer/'],
+  ['Best developers at Parul University', '/parul-university-software-engineer/'],
   ['AI SEO consultant', '/ai-seo-consultant/'],
   ['SEO expert in Vadodara', '/seo-expert-vadodara/'],
   ['CS fundamentals for GATE', '/cs-fundamentals/'],
   ['Hackathons', '/hackathons/'],
+  ['Hiring? 60-second tour', '/hire/'],
+  ['Play seven small games', '/play/'],
 ] as const
 
 // Soundrich Hearing, Google Search Console, worldwide: average clicks a day as a share of the old site's best month (August 2026 = 100).
@@ -72,10 +76,18 @@ export const aiWins: [string, string, string][] = [
   ['Signia hearing aid price in India', '3rd', 'ChatGPT'],
 ]
 
+// Where else the clinic leads. Google Maps: logged out, 26 Dec 2026, several map centres. Search: Search Console, India, 16 to 25 Dec. Bing: Webmaster Tools, 28 Nov to 26 Dec, few searches.
+export const searchWins: [string, [string, string, string?][]][] = [
+  ['Google Maps', [['1st', 'Hearing aid clinic in Uttam Nagar'], ['1st', 'Hearing test in Uttam Nagar'], ['1st', 'Hearing aid repair in Uttam Nagar'], ['1st', 'कान की मशीन उत्तम नगर', 'hi'], ['2nd', 'Hearing aid repair in Dwarka']]],
+  ['Google Search', [['1st', 'Signia hearing aid price in India'], ['1st', 'Cost of Signia hearing aids'], ['1st', 'How do hearing aids work for the deaf']]],
+  ['Bing', [['3rd', 'Hearing aid centre in Dwarka'], ['4th', 'Hearing aids in Delhi NCR']]],
+]
+export const rating = '4.9'
+
 const PERSON = `${SITE}/#person`
 const ORG = `${AGENCY}/#org`
 export const person = {
-  '@type': 'Person', '@id': PERSON, name: 'Ganpati Kumar', url: `${SITE}/`, email: `mailto:${EMAIL}`,
+  '@type': 'Person', '@id': PERSON, name: 'Ganpati Kumar', alternateName: 'aryanf192811-eng', url: `${SITE}/`, email: `mailto:${EMAIL}`,
   image: `${SITE}/ganpati-kumar.jpg`,
   jobTitle: ['Founder, Groww-It', 'Software engineer', 'Backend engineer', 'Full-stack web developer', 'AI SEO strategist'],
   description: 'Software engineer, full-stack developer and founder of Groww-It, based in Vadodara, Gujarat. Web developer and SEO strategist for Soundrich Hearing. B.Tech computer science student at Parul University.',
@@ -88,6 +100,7 @@ export const person = {
   homeLocation: { '@type': 'City', name: 'Vadodara', containedInPlace: { '@type': 'State', name: 'Gujarat' } },
   knowsAbout: ['Software engineering', 'Backend engineering', 'Full-stack web development', 'React', 'TypeScript', 'PostgreSQL', 'Node.js', 'Python', 'FastAPI', 'REST API design', 'Database design', 'Data structures and algorithms', 'Search engine optimization', 'Generative engine optimization', 'Answer engine optimization'],
   hasCredential: ['Red Hat Certified System Administrator (RHCSA)', 'AWS Academy Graduate, Cloud Foundations', 'JavaScript Specialist, Certiport', 'HTML and CSS Specialist, Certiport'].map((name) => ({ '@type': 'EducationalOccupationalCredential', name })),
+  award: ['Top 50 from 20,000+ registrations, Odoo Hackathon 2026', 'Top 100 of 1,300, Odoo x Parul University Hackathon 2026', 'Top 17 teams, Parul University Environment Hackathon 2026'],
   sameAs: [GITHUB, LINKEDIN, `${AGENCY}/about/ganpati-kumar/`],
 }
 export const org = {
