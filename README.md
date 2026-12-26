@@ -10,13 +10,24 @@ The idea: *I build systems that say no.* Each project refuses one specific bad t
 
 | | |
 |---|---|
-| Pages | 43 static pages and a 404 |
+| Pages | 45 static pages and a 404, plus two small serverless functions |
 | Framework | [Astro](https://astro.build), plain CSS, small TypeScript files. No UI library |
-| 3D scenes | [three.js](https://threejs.org), drawn in code with no model files. Drag them, hover them, click the lamp. Seven small games are in there. They load only when on screen |
+| 3D scenes | [three.js](https://threejs.org), drawn in code with no model files. Drag them, hover them, click the lamp. They load only when on screen |
+| Arcade | `/play/`: seven games, badges, a slap you can send to a friend, a score card, a six-second video and a boss key |
+| Recruiter tour | `/hire/`: six slides, one minute |
 | Live demos | Seven, one per project, in `src/components/demos` |
-| Ask box | Over 130 written answers: my work, free engineering and SEO advice, and jokes. Matched in the browser, no AI model or API |
+| Ask box | Over 130 written answers: my work, free engineering and SEO advice, and jokes. Matched in the browser. Anything they miss can go to an AI model, clearly labelled |
 | Résumés | Five one-page PDFs, one per role, from a single data file |
 | For search and AI | `sitemap.xml`, `robots.txt`, `llms.txt`, structured data, a share image per page |
+
+## Optional extras
+
+Both functions in `api/` stay switched off until their keys exist in Vercel. The site works without them.
+
+| Feature | What to add in Vercel |
+|---|---|
+| AI answers in the Ask box (`api/ask.js`) | `GROQ_API_KEY`, from a free Groq account |
+| Weekly leaderboard (`api/scores.js`) | Storage, then Upstash for Redis, connected to this project. It sets its own variables |
 
 ## Run it
 
@@ -27,6 +38,7 @@ npm install
 npm run dev         # http://localhost:4321
 npm run build       # writes dist/
 npm run check       # builds, then checks links, titles, schema, sitemap, llms.txt and the ask box
+npm run indexnow    # after a deploy: tells Bing about every page
 ```
 
 Run `npm run check` before every push. Vercel deploys whatever reaches `main`.
@@ -41,6 +53,9 @@ Run `npm run check` before every push. Vercel deploys whatever reaches `main`.
 | A page | the matching file in `src/pages` |
 | Colours, type and layout | `src/global.css` |
 | The 3D scenes | `src/lib/three/scenes`; the character is `src/lib/three/person.ts` |
+| The short answer near the top of a page | `src/data/briefs.ts` |
+| Badges, daily villains, score card | `src/data/badges.ts`, `src/lib/dare.ts`, `src/lib/share.ts` |
+| Where Soundrich ranks first | `searchWins` and `aiWins` in `src/data/site.ts`, with the date in the note |
 | The games | `src/lib/three/games.ts` and `slap.ts`; confetti, sound and saved scores are in `src/lib/three/fx.ts` |
 | The layers shown under each project | `src/data/layers.ts` |
 
@@ -60,7 +75,7 @@ Run `npm run check` before every push. Vercel deploys whatever reaches `main`.
 
 ## Sounds
 
-The slaps and yells in `src/assets/slap.mp3` are CC0 recordings from OpenGameArt: [yells by HaelDB](https://opengameart.org/content/male-gruntyelling-sounds), [thwacks by AntumDeluge](https://opengameart.org/content/thwack-sounds) and [punches by qubodup](https://opengameart.org/content/punch).
+The slaps, yells and groans in `src/assets/slap.mp3` are CC0 recordings from OpenGameArt: [yells by HaelDB](https://opengameart.org/content/male-gruntyelling-sounds), [thwacks by AntumDeluge](https://opengameart.org/content/thwack-sounds) and [punches by qubodup](https://opengameart.org/content/punch).
 
 ## Contact
 
