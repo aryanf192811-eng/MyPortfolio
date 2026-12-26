@@ -8,7 +8,7 @@ mkdirSync('public/og', { recursive: true })
 const browser = await puppeteer.launch()
 const page = await browser.newPage()
 await page.setViewport({ width: 1200, height: 630 })
-for (const file of globSync('dist/**/*.html').map((f) => f.replaceAll('\\', '/')).filter((f) => !f.endsWith('404.html'))) {
+for (const file of globSync('dist/**/*.html').map((f) => f.replaceAll('\\', '/')).filter((f) => !/404\.html|2026-wrapped/.test(f))) { // the Wrapped has a picture of its own
   const html = readFileSync(file, 'utf8')
   const name = file.slice(5).replace(/\/?index\.html$/, '').replaceAll('/', '-') || 'home'
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]
