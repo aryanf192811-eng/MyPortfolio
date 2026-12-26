@@ -49,13 +49,13 @@ Facts, last checked 26 December 2026:
 
 - [All work](https://ganpatikumar.me/work/): every project
 - [Soundrich Hearing case study](https://ganpatikumar.me/work/soundrich-hearing/): SEO, AEO, GEO, SXO and local search, with growth measured in Search Console
-- [PeoplePay360](https://ganpatikumar.me/work/peoplepay360/): payroll with a PostgreSQL exclusion constraint against overlapping contracts
-- [BharatPure](https://ganpatikumar.me/work/bharatpure/): FastAPI decision engine that warns farmers before a distress sale
-- [Aaraksha](https://ganpatikumar.me/work/aaraksha/): travel-safety platform whose SOS works by SMS without internet
-- [B-Cart](https://ganpatikumar.me/work/b-cart/): manufacturing ERP with an append-only stock ledger
-- [LEVO](https://ganpatikumar.me/work/levo/): fleet dispatch behind nine rules
-- [Latent](https://ganpatikumar.me/work/latent/): campus network with server-verified payments
-- [CodeVerter](https://ganpatikumar.me/work/codeverter/): local AI code converter that runs and compares output
+- [PeoplePay360](https://ganpatikumar.me/work/peoplepay360/): HR and payroll software: contracts, attendance, leave, pay runs, payslip comparison and a simulator that undoes itself. A PostgreSQL exclusion constraint refuses overlapping contracts
+- [BharatPure](https://ganpatikumar.me/work/bharatpure/): farm-to-market platform: listing by WhatsApp, fair price and demand forecasts in FastAPI, tested batches with a QR history, held payments, OR-Tools routes. Warns farmers before a distress sale
+- [Aaraksha](https://ganpatikumar.me/work/aaraksha/): AI trip planner and safety platform for Northeast India: a costed, safety-scored plan from one sentence, checked homestays and guides, group costs, an SOS by SMS without internet, a Dead Man’s Switch, rescuer tracking and a control room
+- [B-Cart](https://ganpatikumar.me/work/b-cart/): manufacturing ERP: sales, purchasing, bills of materials, work orders, batch passports and vendor scores on an append-only stock ledger. A short order writes its own purchase or manufacturing order
+- [LEVO](https://ganpatikumar.me/work/levo/): fleet management software: vehicles, drivers, trips, weather risk, automatic maintenance and costs, with nine rules before any dispatch
+- [Latent](https://ganpatikumar.me/work/latent/): campus network: feed, directory, mentors, events, study groups, marketplace, lost and found, mess bookings and a live map, with server-verified Razorpay payments
+- [CodeVerter](https://ganpatikumar.me/work/codeverter/): local AI code converter for 26 languages that rates complexity, then runs both versions and compares the output
 
 ## Guides
 
