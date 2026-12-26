@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Tour from '../components/Tour.astro'
+const crumbs: [string, string][] = [['60-second tour', '/hire/']]
+---
+<Layout title="Hiring? Meet Ganpati Kumar in 60 Seconds" description="Hiring a backend or full-stack engineer? Six slides, ten seconds each: who Ganpati Kumar is, three systems, one client result, and how to get in touch." crumbs={crumbs}>
+  <section class="hero"><div class="hero-in"><div><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a></nav><h1>Hiring? Give me 60 seconds.</h1></div><Tour /></div></section>
+  <section class="band tint"><div class="in chapter"><h2>Got five more minutes?</h2><div class="body"><p class="answer">Take <a href="/resume/">the résumé written for your role</a>, see <a href="/backend-engineer-gujarat/">seven tests for a backend engineer</a>, or read <a href="/sde-candidate-gujarat/">the answers to your screening call</a>. And if the last interview went badly, <a href="/play/">you may slap me</a>.</p></div></div></section>
+</Layout>
+<style>h1 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); color: var(--txt); }</style>
