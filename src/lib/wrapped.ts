@@ -36,8 +36,8 @@ const sync = () => {
 }
 const how: ScrollBehavior = still ? 'instant' : 'smooth'
 const stops = () => [...new Set([...list.map((s) => s.offsetTop), ...pins.flatMap((p) => p.names.map((_, i) => p.el.offsetTop + (i * (p.el.offsetHeight - innerHeight)) / (p.names.length - 1)))].map((y, i) => (i ? Math.round(y) : 0)))].sort((a, b) => a - b)
-let bound = -1, until = 0 // where the last key press is still scrolling to, so quick presses add up
-const move = (d: number) => { const all = stops(), at = bound >= 0 && performance.now() < until ? bound : scrollY, y = d > 0 ? all.find((t) => t > at + 8) : all.findLast((t) => t < at - 8); if (y !== undefined) { bound = y; until = performance.now() + 900; scrollTo({ top: y, behavior: how }) } }
+let bound = -1 // where the last key press is still scrolling to, so quick presses add up even while the page is busy
+const move = (d: number) => { const all = stops(), at = bound >= 0 ? bound : scrollY, y = d > 0 ? all.find((t) => t > at + 8) : all.findLast((t) => t < at - 8); if (y !== undefined) { bound = y; scrollTo({ top: y, behavior: how }) } }
 
 // The scroll tutorial: six quiet seconds on a page, and the next one peeks up from below to show the way.
 const peek = $<HTMLButtonElement>('.peek'); let idle = 0, taught = 0, up = false
@@ -51,7 +51,7 @@ const coach = () => {
   }, 6000)
 }
 peek.addEventListener('click', () => move(1))
-addEventListener('scroll', () => { until = Math.max(until, performance.now() + 250); sync() }, { passive: true }); for (const e of ['wheel', 'touchmove'] as const) addEventListener(e, () => { bound = -1 }, { passive: true })
+addEventListener('scroll', () => { if (Math.abs(scrollY - bound) < 3) bound = -1; sync() }, { passive: true }); for (const e of ['wheel', 'touchmove', 'pointerdown'] as const) addEventListener(e, () => { bound = -1 }, { passive: true })
 addEventListener('resize', sync)
 
 const count = (el: HTMLElement) => { const n = Number(el.dataset.n), t0 = performance.now(), step = (t: number) => { const k = Math.min(1, Math.max(0, (t - t0) / 1100)); el.textContent = String(Math.round(n * (1 - (1 - k) ** 4))); if (k < 1) requestAnimationFrame(step) }; requestAnimationFrame(step) }
