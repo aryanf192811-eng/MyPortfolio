@@ -63,25 +63,34 @@ export const thwack = (power: number) => { // a crack of noise that falls in pit
   s.connect(f).connect(g).connect(audio.destination); s.start(t)
 }
 
-// Real recordings (CC0), all in one small file: three slaps, then ten yells by one man, mild to loud. [start, length] in seconds.
-const cuts = [[0.1, 0.34], [0.54, 0.314], [0.954, 0.314], [1.368, 0.276], [1.744, 0.308], [2.152, 0.367], [2.619, 0.441], [3.16, 0.452], [3.711, 0.58], [4.391, 0.505], [4.996, 0.568], [5.665, 0.572], [6.336, 0.659]]
-let tape: AudioBuffer | undefined, getting = false, lastCut = -1, spoke = 0, mouthful: GainNode | undefined
+// Real recordings (CC0), all in one small file: three slaps, ten yells by one man, mild to loud, then three long groans. [start, length] in seconds.
+const cuts = [[0.1, 0.34], [0.54, 0.314], [0.954, 0.314], [1.368, 0.276], [1.744, 0.308], [2.152, 0.367], [2.619, 0.441], [3.16, 0.452], [3.711, 0.58], [4.391, 0.505], [4.996, 0.568], [5.665, 0.572], [6.336, 0.659], [7.096, 0.862], [8.057, 1.014], [9.171, 0.999]]
+let reel: AudioBuffer | undefined, film: MediaStreamAudioDestinationNode | undefined, getting = false, lastCut = -1, spoke = 0, hits = 0, busy = 0, mouthful: GainNode | undefined
 export const warm = async () => { // fetched only once somebody is about to hear it
-  if (!sound.on || tape || getting) return
+  if ((!sound.on && !film) || reel || getting) return
   getting = true; audio ??= new AudioContext(); audio.resume()
-  try { tape = await audio.decodeAudioData(await (await fetch(slaps)).arrayBuffer()) } catch { getting = false }
+  try { reel = await audio.decodeAudioData(await (await fetch(slaps)).arrayBuffer()) } catch { getting = false }
 }
 const cut = (i: number, loud: number, speed: number, wait = 0) => {
-  const s = audio!.createBufferSource(), g = audio!.createGain(); s.buffer = tape!; s.playbackRate.value = speed; g.gain.value = loud
-  s.connect(g).connect(audio!.destination); s.start(audio!.currentTime + wait, cuts[i][0], cuts[i][1]); return g
+  const s = audio!.createBufferSource(), g = audio!.createGain(); s.buffer = reel!; s.playbackRate.value = speed; g.gain.value = loud
+  s.connect(g); if (sound.on) g.connect(audio!.destination); if (film) g.connect(film); s.start(audio!.currentTime + wait, cuts[i][0], cuts[i][1]); return g
 }
 export const smack = (power: number, anger: number, hushed = false) => { // anger: 0 to 1, how far the streak has gone
-  if (!sound.on) return
-  if (!tape) { warm(); return thwack(power) }
+  if (!sound.on && !film) return
+  if (!reel) { warm(); return thwack(power) }
   cut(Math.floor(Math.random() * 3), 0.45 + Math.min(1, power) * 0.35, 0.92 + Math.random() * 0.2)
   const now = audio!.currentTime
-  if (now - spoke < 0.24) return // one mouth: very fast slaps don't stack up voices
+  if (now - spoke < 0.24 || now < busy) return // one mouth: very fast slaps don't stack up voices, and a groan is never interrupted
+  if (++hits % 6 === 0) return groan(hushed ? 0.25 : 0.7)
   mouthful?.gain.setTargetAtTime(0, now, 0.015)
   let i; do i = 3 + Math.min(9, Math.floor(anger * 6 + Math.random() * 4)); while (i === lastCut)
   lastCut = i; spoke = now; mouthful = cut(i, hushed ? 0.22 : 0.6, (hushed ? 0.9 : 0.95) + Math.random() * 0.1, 0.045)
 }
+// The slaps, on a track for the video. Nothing is played aloud if the visitor has the sound off.
+export const tape = () => { audio ??= new AudioContext(); audio.resume(); film = audio.createMediaStreamDestination(); warm(); const { stream } = film; return { stream, stop: () => { film = undefined } } }
+
+// Badges, kept in this browser. `fresh` holds the ones won since the last game ended.
+export const fresh: string[] = []
+export const award = (id: string) => { const have = (memory.get('badges') ?? '').split(' ').filter(Boolean); if (have.includes(id)) return; memory.set('badges', [...have, id].join(' ')); fresh.push(id); dispatchEvent(new Event('badges')) }
+// The long “ooohhh”. Every sixth voice, and once more when it is all over.
+export const groan = (loud = 0.7) => { if (!reel || (!sound.on && !film)) return; const i = 13 + Math.floor(Math.random() * 3), now = audio!.currentTime; mouthful?.gain.setTargetAtTime(0, now, 0.015); mouthful = cut(i, loud, 0.94 + Math.random() * 0.12, 0.05); spoke = now; busy = now + cuts[i][1] * 0.8 }
