@@ -15,26 +15,26 @@ const certs = [
   { alt: 'Parul University Environment Hackathon 2026 certificate of participation for Ganpati Kumar' },
 ]
 ---
-<Layout title="Odoo Hackathon 2026 & More: Results | Ganpati Kumar" description="Ganpati Kumar’s 2026 hackathons: Odoo top 50 from 20,000+ registrations, Odoo x Parul University top 100 of 1,300, and Parul Environment top 17." crumbs={crumbs}>
+<Layout title="Odoo Hackathon 2026 & More: Results | Ganpati Kumar" description="Ganpati Kumar’s 2026 hackathons: Odoo top 50 zone-wise (20,000+ registrations), Odoo x Parul University top 100 of 1,300, and Parul Environment top 17." crumbs={crumbs}>
   <Hero crumbs={crumbs} h1="Odoo Hackathon 2026 and four more builds in one year">
-    <p class="lede">A hackathon is the honest version of a job interview. There is a clock, a stranger’s problem and nowhere to hide. These are mine from 2026: top 50 from 20,000+ registrations at Odoo, top 100 of 1,300, top 17, and two entries for Smart India Hackathon.</p>
+    <p class="lede">A hackathon is the honest version of a job interview. There is a clock, a stranger’s problem and nowhere to hide. These are mine from 2026: top 50 zone-wise at Odoo, which drew 20,000+ registrations, top 100 of 1,300, top 17, and two entries for Smart India Hackathon.</p>
     <div class="row"><a class="btn" href="/work/peoplepay360/">See the Odoo build</a><a class="btn line" href="/resume/">Get my résumé</a></div>
     <Scene slot="object" name="trophy" alt="A trophy" eager />
   </Hero>
 
   <section class="band deep"><div class="in odoo">
-    <div><h2>Top 50, from 20,363 registrations</h2>
+    <div><h2>Top 50 zone-wise, with 20,363 registrations overall</h2>
       <p class="answer">Odoo Hackathon 2026, 5 and 6 September, Gandhinagar, just after my first year of college. 529 teams and 1,532 people coded for 24 hours straight, and the World Book of Records lists it for the most people in an offline 24-hour recruitment hackathon. <a href={ODOO}>Odoo’s own report</a> has the numbers.</p>
       <p>The brief was HR and payroll. Naresh, Parth and I built <a href="/work/peoplepay360/">PeoplePay360</a>. Two things set it apart: a database that refuses a double contract, and a simulator that runs the real payroll and throws the result away.</p>
       <div class="row"><a class="btn" href="/work/peoplepay360/">Try to break it</a></div></div>
-    <figure class="stage"><div class="room" role="img" aria-label="529 tiles, one for each team in the final. The 50 raised tiles are the top 50."><div class="floor"><i class="rest"></i><i class="last"></i><i class="won"></i></div></div><figcaption>Every tile is a team in the final. The 50 raised ones are the top 50.</figcaption></figure>
+    <figure class="stage"><div class="room" role="img" aria-label="529 tiles, one for each team in the final. Fifty are raised, the size of our zone’s top 50."><div class="floor"><i class="rest"></i><i class="last"></i><i class="won"></i></div></div><figcaption>Every tile is a team in the final. The 50 raised ones show the size of our zone’s top 50.</figcaption></figure>
   </div></section>
 
   <section class="band"><div class="in stack-y">
     <h2>Three certificates, three results</h2>
     <div class="walls">
       <figure><div class="tilt"><Image src={odoo} alt={certs[0].alt} width={620} widths={[380, 620, 1200]} sizes="(max-width: 960px) 90vw, 44vw" quality={70} /></div><figcaption>Odoo Hackathon 2026, participation certificate</figcaption>
-        <h3>Top 50, from 20,363 registrations</h3><p>An online round, a night in Gandhinagar, and a payroll system that explains every payslip.</p></figure>
+        <h3>Top 50 zone-wise</h3><p>An online round, a night in Gandhinagar, and a payroll system that explains every payslip.</p></figure>
       <figure><div class="tilt"><Image src={parul} alt={certs[1].alt} width={620} widths={[380, 620, 1200]} sizes="(max-width: 960px) 90vw, 32vw" quality={70} /></div><figcaption>Odoo x Parul University Hackathon 2026, participation certificate</figcaption>
         <h3>Top 100 of 1,300</h3><p>13 and 14 June, Parul University. We built Traveloop, a trip planner with budgets, packing lists and PDF invoices on 11 PostgreSQL tables. <a href="https://github.com/aryanf192811-eng/Pizza-Traveloop">The code is public.</a></p></figure>
       <figure><div class="tilt"><Image src={env} alt={certs[2].alt} width={420} widths={[320, 420, 840]} sizes="(max-width: 960px) 70vw, 24vw" quality={70} /></div><figcaption>Parul University Environment Hackathon 2026, participation certificate</figcaption>
@@ -60,7 +60,7 @@ const certs = [
 <style>
   .odoo { display: grid; gap: 3rem 4rem; align-items: center; } .odoo .answer { margin-top: 1.75rem; }
   .odoo figcaption { text-align: center; }
-  /* 529 tiles: 25 in a row, 21 rows and 4 more. The first two rows are the 50. */
+  /* 529 tiles: 25 in a row, 21 rows and 4 more. The first two rows are the raised 50. */
   .room { height: 56cqw; perspective: 170cqw; perspective-origin: 50% 20%; }
   .floor { --u: 2.6cqw; position: absolute; left: 48%; top: 50%; width: calc(var(--u) * 25); height: calc(var(--u) * 22); margin: calc(var(--u) * -12.5) 0 0 calc(var(--u) * -12.5); transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); transform: rotateX(calc(60deg - var(--my) * 7deg)) rotateZ(calc(-32deg + var(--mx) * 9deg)); }
   .floor i { --c: color-mix(in srgb, var(--soft) 45%, var(--deep)); position: absolute; left: 0; bottom: calc(var(--u) * 2); width: 100%; height: calc(var(--u) * 19); background: conic-gradient(from 90deg at 16% 16%, var(--c) 25%, transparent 0) 0 0 / var(--u) var(--u); transform-style: preserve-3d; }
