@@ -1,0 +1,30 @@
+---
+// The seven systems: the hard part, how the backend deals with it, and the size. Every fact is also on the project's own page.
+import { projects } from '../data/site'
+// slug, the hard part, how it is solved, big number, what it counts
+const hard: [string, string, string, string, string][] = [
+  ['aaraksha', 'Send an SOS from a mountain with no internet', 'The phone packs it into one text message. The server decodes it and shows the incident live to family, rescuers and the control room.', '173', 'API endpoints, on 45 tables, with 37 real-time events'],
+  ['bharatpure', 'Know the fair price before a farmer sells too low', 'A FastAPI engine forecasts demand with trained models, sets a fair price range and plans delivery routes with OR-Tools.', '189', 'backend checks, all passing, on 83 endpoints and 36 tables'],
+  ['codeverter', 'Prove that AI-translated code is right', 'A C++17 server streams from a local model, runs both versions, compares the output, and stops runaway code after ten seconds.', '26', 'languages converted, 13 of them run and compared'],
+  ['peoplepay360', 'Never pay one person twice', 'PostgreSQL itself refuses overlapping contracts. The simulator runs the real payroll inside a transaction, then rolls it back.', '70', 'API endpoints, on 19 tables of hand-written SQL'],
+  ['latent', 'Spot a forged payment', 'The server works out the Razorpay signature again with a secret that never leaves it. “Payment successful” from a browser counts for nothing.', '74', 'API endpoints, on 32 tables'],
+  ['b-cart', 'Stop two people selling the last box', 'Stock is a ledger that only grows. The product row is locked before every move, and four state machines guard the orders.', '104', 'API endpoints, on 29 tables'],
+  ['levo', 'Keep an unsafe truck in the yard', 'Nine rules run before any dispatch. Pass them all and four records are saved together. Fail one and nothing is saved.', '53', 'API endpoints, in TypeScript from end to end'],
+]
+---
+<ol class="flag">{hard.map(([slug, problem, how, big, label]) => { const p = projects.find((x) => x.slug === slug)!; return (
+  <li>
+    <div class="size"><b>{big}</b><span>{label}</span></div>
+    <div><p class="name">{p.name}</p><h3>{problem}</h3><p>{how}</p></div>
+    <p class="go"><a href={`/work/${slug}/`}>Try {p.name}</a><a href={p.repo}>Read the code</a></p>
+  </li>
+) })}</ol>
+<style>
+  .flag { list-style: none; padding: 0; margin-bottom: 0; border-top: 2px solid; }
+  .flag li { margin: 0; padding: clamp(1.4rem, 2.4vw, 2.1rem) 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.9rem 2.5rem; }
+  .size b { display: block; font: 800 clamp(2.75rem, 5vw, 4.5rem)/0.95 var(--display); letter-spacing: -0.035em; color: var(--txt); } .size span { display: block; margin-top: 0.5rem; color: var(--soft); max-width: 15rem; }
+  .name { font-weight: 700; margin: 0; } h3 { font-size: clamp(1.35rem, 2vw, 1.8rem); margin: 0.2rem 0 0.5rem; } h3 + p { margin: 0; color: var(--soft); max-width: 40rem; }
+  .go { margin: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; } .go a { font-weight: 700; padding-block: 0.5rem; }
+  @media (max-width: 899px) { .size { order: 1; } .go { order: 2; } }
+  @media (min-width: 900px) { .flag li { grid-template-columns: 15rem 1fr 9rem; } .go { flex-direction: column; } }
+</style>
