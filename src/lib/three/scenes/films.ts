@@ -1,4 +1,4 @@
-// Seven short films, one for each story page. Scrolling moves `u` from 0 to 4: one unit for each caption in data/films.ts.
+// Seven short films, one for each story page. Scrolling moves `u` from 0 to the number of captions: one unit for each caption in data/films.ts.
 // Everything is worked out from `u`, so a film runs backwards as well as forwards.
 import { ball, box, drum, group, paint, ring, slab, solid, spin, tube, C, T, Spring, type Built, type Opt } from '../kit'
 
@@ -66,7 +66,7 @@ const truck = (o?: Opt) => {
 const crate = (c: string, s: number, o?: Opt) => group(o, box(s, s, s, c, {}, 0.04), box(s * 1.02, s * 0.14, s * 1.02, C.deep, { ink: false }, 0.02))
 const path = (pts: V[], closed = false) => new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)), closed)
 
-// 1. Aaraksha: a text message crosses the mountains.
+// 1. Aaraksha: a trip is planned and checked, then a text message crosses the mountains.
 const aaraksha = film(() => {
   const peak = (x: number, z: number, r: number, h: number, c: string) => group({ at: [x, -0.1, z] }, solid(new T.ConeGeometry(r, h, 7), c, { at: [0, h / 2, 0] }), solid(new T.ConeGeometry(r * 0.38, h * 0.38, 7), C.white, { at: [0, h * 0.82, 0], ink: false }))
   const hiker = group({ at: [-3, 0.78, 0.4] }, pawn(C.orange), box(0.36, 0.5, 0.26, C.leaf, { at: [0, 0.48, -0.3] }))
@@ -80,18 +80,29 @@ const aaraksha = film(() => {
   const screens = ['You', 'Family', 'Rescuer', 'Control\nroom'].map((n, i) => sign(n, 1.12, 0.72, { turn: [0, 0.18 - i * 0.12, 0] }, i === 2 ? C.orange : C.white))
   const help = group({}, pawn(C.mint), tube([[0.32, 0.2, 0], [0.32, 1.6, 0]], 0.025, C.black), slab([[0, 0], [0.5, -0.16], [0, -0.34]], 0.03, C.orange, { at: [0.33, 1.6, 0] }))
   const snow = Array.from({ length: 40 }, (_, i) => ball(0.022, C.white, { at: [((i * 2.39) % 11) - 5.5, (i * 0.77) % 5, ((i * 1.7) % 4) - 1.5], ink: false }))
-  const root = group({ at: [0, -0.6, 0] }, land('#1d5049', 6.6, 3), peak(-4.9, -2.5, 2, 3.2, '#2f6963'), peak(-2.4, -3.3, 2.4, 4.5, '#3b7a71'), peak(0.2, -2.7, 2, 3.7, '#2f6963'), peak(2.6, -3.5, 2.3, 4.2, '#3b7a71'), peak(5, -2.6, 1.8, 3, '#2f6963'),
+  // The first two beats: a route from one sentence, and the people on it
+  const spots: V[] = [[-1.7, 0, 1.25], [0.45, 0, 0.35], [2.55, 0, 1.2]], trip = path([spots[0], [-0.7, 0, 0.45], spots[1], [1.5, 0, 0.95], spots[2]])
+  const wish = sign('', 3.7, 0.86, { at: [0.35, 3.55, -0.4] }, C.white), bill = sign('₹14,458  |  Safety 86', 3.1, 0.5, { at: [0.35, 2.78, -0.3] }, C.orange), typed = '“4 days in Meghalaya,\nunder 15000”'
+  const pins = spots.map((p) => group({ at: p }, solid(new T.ConeGeometry(0.17, 0.5, 20), C.orange, { at: [0, 0.27, 0], turn: [Math.PI, 0, 0] }), ball(0.23, C.orange, { at: [0, 0.62, 0] }), ball(0.09, C.white, { at: [0, 0.65, 0.19], ink: false })))
+  const steps = Array.from({ length: 22 }, (_, i) => { const p = trip.getPoint((i + 0.5) / 22); return ball(0.055, C.glow, { at: [p.x, 0.05, p.z], ink: false }) }), towns = ['Guwahati', 'Shillong', 'Cherrapunji'].map((n, i) => sign(n, 1.25, 0.32, { at: [spots[i][0], 1.22, spots[i][2]] }))
+  const cabin = (c: string) => [box(1.05, 0.75, 0.8, C.paper, { at: [0, 0.38, 0] }), slab([[-0.72, 0], [0.72, 0], [0, 0.5]], 0.95, c, { at: [0, 0.76, 0] }), box(0.24, 0.42, 0.05, C.black, { at: [0, 0.21, 0.41], ink: false })]
+  const folk = [group({ at: spots[0] }, pawn(C.leaf), box(0.05, 1.25, 0.05, C.deep, { at: [0.42, 0.62, 0.1] })), group({ at: spots[1] }, ...cabin(C.orange)), group({ at: spots[2] }, ...cabin(C.string))], tags = [['Guide ✓', 1.5], ['Homestay ✓', 1.72], ['Not checked', 1.72]].map(([n, y], i) => sign(n as string, 1.35, 0.36, { at: [spots[i][0], y as number, spots[i][2]] }, i < 2 ? C.mint : C.white))
+  const root = group({ at: [0, -0.6, 0] }, land('#1d5049', 6.6, 3), wish, bill, ...pins, ...steps, ...towns, ...folk, ...tags, peak(-4.9, -2.5, 2, 3.2, '#2f6963'), peak(-2.4, -3.3, 2.4, 4.5, '#3b7a71'), peak(0.2, -2.7, 2, 3.7, '#2f6963'), peak(2.6, -3.5, 2.3, 4.2, '#3b7a71'), peak(5, -2.6, 1.8, 3, '#2f6963'),
     solid(new T.DodecahedronGeometry(0.9), '#3b7a71', { at: [-3, 0.12, 0.4], size: [1.35, 0.8, 1] }), hiker, ...bars, none, phone, ...waves, mail, ...dots, tower, ...halo, ...screens, help, ...snow)
-  return { root, cuts: [[[-1.9, 2.3, 7.2], [-3, 1.2, 0]], [[-1.5, 1.4, 6.8], [-2, 0.95, 0.5]], [[0.7, 2.6, 11.4], [0.1, 1.45, 0]], [[0.5, 3.1, 12.2], [0.1, 1.45, 0]]], act: (u, t) => {
-    bars.forEach((b, i) => (b.scale.y = mix(1, 0.06, at(u, 0.12 + i * 0.13, 0.3 + i * 0.13)))); pop(none, at(u, 0.6, 0.78) * (1 - at(u, 1.85, 2)))
-    hiker.rotation.z = Math.sin(t * 9) * 0.02 * (1 - at(u, 3.4, 3.7)); bars.forEach((b) => (b.visible = u < 2))
+  return { root, cuts: [[[1.1, 3, 10.9], [0.6, 1.65, 0]], [[1.1, 2.6, 9.6], [0.1, 1.15, 0.5]], [[-1.9, 2.3, 7.2], [-3, 1.2, 0]], [[-1.5, 1.4, 6.8], [-2, 0.95, 0.5]], [[0.7, 2.6, 11.4], [0.1, 1.45, 0]], [[0.5, 3.1, 12.2], [0.1, 1.45, 0]]], act: (all, t) => {
+    const gone = 1 - at(all, 1.92, 2.08), bad = at(all, 1.62, 1.8), k1 = at(all, 0.45, 0.82), u = Math.max(0, all - 2)
+    wish.set(typed.slice(0, Math.max(1, Math.round(typed.length * clamp((all - 0.06) / 0.36)))), undefined, undefined, typed); pop(wish, (all > 0.02 ? 1 : 0) * (1 - at(all, 0.95, 1.1))); pop(bill, at(all, 0.76, 0.88) * (1 - at(all, 0.95, 1.1)))
+    pins.forEach((p, i) => { pop(p, at(all, 0.42 + i * 0.13, 0.54 + i * 0.13) * (1 - at(all, 1.0, 1.12))); pop(towns[i], at(all, 0.48 + i * 0.13, 0.6 + i * 0.13) * (1 - at(all, 1.0, 1.12))) }); steps.forEach((s, i) => (s.visible = (i + 0.5) / 22 < k1 && all < 2))
+    folk.forEach((f, i) => { const k = clamp((all - 1.1 - i * 0.12) / 0.3); f.visible = k > 0 && gone > 0.01; f.scale.setScalar(Math.max(0.01, gone)); f.position.y = 3.6 * drop(k) - (i === 2 ? bad * 1.8 : 0); pop(tags[i], at(all, 1.36 + i * 0.07, 1.46 + i * 0.07) * gone * (i === 2 ? 1 - at(all, 1.72, 1.82) : 1)) }); tags[2].set('Not checked', bad > 0.05 ? RED : C.white, bad > 0.05 ? C.white : C.ink)
+    pop(tower, at(all, 2.1, 2.3)); hiker.visible = all > 1.5; bars.forEach((b, i) => (b.scale.y = mix(1, 0.06, at(u, 0.12 + i * 0.13, 0.3 + i * 0.13)))); pop(none, at(u, 0.6, 0.78) * (1 - at(u, 1.85, 2)))
+    hiker.rotation.z = Math.sin(t * 9) * 0.02 * (1 - at(u, 3.4, 3.7)); bars.forEach((b) => (b.visible = u < 2 && all > 1.5))
     const up = at(u, 0.85, 1.2) * (1 - at(u, 2.2, 2.5)); phone.visible = up > 0.01; phone.position.y = mix(-1.6, 1.45, up); sos.scale.setScalar(1 - 0.16 * at(u, 1.4, 1.5) * (1 - at(u, 1.62, 1.72)))
     waves.forEach((w, i) => { const k = clamp((u - 1.45 - i * 0.12) / 0.45); w.visible = k > 0 && k < 1; w.position.copy(phone.position); w.position.z += 0.15; w.scale.setScalar(0.4 + k * 1.05) })
     const go = at(u, 1.9, 2.85); way.getPoint(go, mail.position); pop(mail, at(u, 1.62, 1.85) * (1 - at(u, 2.86, 2.98))); mail.rotation.set(0, Math.sin(go * 6) * 0.5, Math.sin(go * Math.PI * 2) * 0.35)
     dots.forEach((d, i) => (d.visible = (i + 0.5) / 16 < go && u < 3.5)); tower.blink(t, at(u, 2.8, 2.95))
     screens.forEach((s, i) => { const k = at(u, 2.95 + i * 0.09, 3.2 + i * 0.09); pop(s, k); s.position.set(mix(2.7, -1 + i * 1.3, k), mix(1.6, [3.3, 3.55, 3.55, 3.3][i], k), mix(0.4, 0.5, k)) })
     const w = at(u, 3.2, 3.85); help.visible = u > 3.05; help.position.set(mix(2.2, -1.75, w), Math.abs(Math.sin(w * 22)) * 0.12, 1.35)
-    halo.forEach((h, i) => { const k = (t * 0.5 + i * 0.5) % 1; h.visible = u > 3; h.scale.setScalar(0.6 + k * 1.3) }); snow.forEach((s, i) => (s.position.y = (((i * 0.77 - t * 0.35) % 5) + 5) % 5))
+    halo.forEach((h, i) => { const k = (t * 0.5 + i * 0.5) % 1; h.visible = u > 3; h.scale.setScalar(0.6 + k * 1.3) }); snow.forEach((s, i) => { s.visible = all > 1.95; s.position.y = (((i * 0.77 - t * 0.35) % 5) + 5) % 5 })
   } }
 })
 
