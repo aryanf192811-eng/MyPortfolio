@@ -3,6 +3,7 @@ import '../global.css'
 import figtree from '../fonts/figtree.woff2?url'
 import gabarito from '../fonts/gabarito.woff2?url'
 import Ask from '../components/Ask.astro'
+import { briefs } from '../data/briefs'
 import { SITE, EMAIL, wa, GITHUB, LINKEDIN, AGENCY, UPDATED, nav, footerNav, person, org, personRef, website } from '../data/site'
 
 interface Props {
@@ -14,18 +15,19 @@ const path = Astro.url.pathname
 const url = SITE + path
 const og = `${SITE}/og/${path === '/' ? 'home' : path.slice(1, -1).replaceAll('/', '-')}.jpg`
 const trail: [string, string][] = [['Home', '/'], ...crumbs]
-const isArticle = type === 'Article'
+const isArticle = type === 'Article', brief = briefs[path]
 const graph = {
   '@context': 'https://schema.org',
   '@graph': [
     person, org, website,
     {
       '@type': isArticle ? 'WebPage' : type, '@id': url, url, name: title, description, inLanguage: 'en-IN',
-      isPartOf: { '@id': website['@id'] }, dateModified: UPDATED, primaryImageOfPage: og,
+      isPartOf: { '@id': website['@id'] }, dateModified: UPDATED, primaryImageOfPage: og, ...(brief ? { abstract: brief.a, hasPart: { '@type': 'Question', '@id': `${url}#question`, name: brief.q, answerCount: 1, acceptedAnswer: { '@type': 'Answer', text: brief.a, url, author: personRef, dateModified: UPDATED } } } : {}),
       ...(type === 'ProfilePage' ? { mainEntity: personRef } : { author: personRef }),
     },
     ...(isArticle ? [{ '@type': 'Article', '@id': `${url}#article`, headline: title, description, image: og, datePublished: published ?? UPDATED, dateModified: UPDATED, author: personRef, publisher: personRef, mainEntityOfPage: { '@id': url } }] : []),
     ...(crumbs.length ? [{ '@type': 'BreadcrumbList', itemListElement: trail.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) }] : []),
+    ...(brief?.service ? [{ '@type': 'Service', '@id': `${url}#service`, name: brief.service, serviceType: brief.service, description: brief.a, provider: personRef, areaServed: { '@type': 'Country', name: 'India' }, url }] : []),
     ...schema,
   ],
 }
@@ -56,6 +58,7 @@ const speculation = { prefetch: [{ where: { href_matches: '/*' }, eagerness: 'mo
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for AI assistants" />
+    <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Every answer on this site" />
     <link rel="preload" href={gabarito} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={figtree} as="font" type="font/woff2" crossorigin />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(graph).replaceAll('<', '\\u003c')} />
