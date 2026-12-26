@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets'
+import { EMAIL, wa } from '../data/site'
+import face from '../assets/still/lounge.webp'
+import clinic from '../assets/soundrich/desk-home.jpg'
+import pay from '../assets/screens/peoplepay360-1.jpg'
+import market from '../assets/screens/bharatpure-3.jpg'
+import sos from '../assets/screens/aaraksha-3.jpg'
+import mail from '../assets/still/mail.webp'
+type Slide = { h: string; p: string; link?: [string, string]; pic: ImageMetadata; alt: string; tall?: boolean }
+const slides: Slide[] = [
+  { h: 'I’m Ganpati. I build backends that refuse bad data.', p: 'PostgreSQL, Node.js, TypeScript, Python with FastAPI, and C++. Computer science student at Parul University, founder of Groww-It, based in Vadodara.', pic: face, alt: 'Ganpati drawn in 3D, on a beanbag with a laptop' },
+  { h: 'PeoplePay360: payroll that can’t pay anyone twice.', p: 'The database itself rejects an overlapping contract, so no bug above it can. Top 50 at Odoo Hackathon 2026, from 20,000+ registrations.', link: ['Try to break it', '/work/peoplepay360/#try'], pic: pay, alt: 'The PeoplePay360 payroll overview' },
+  { h: 'BharatPure: a market that warns the farmer.', p: 'A FastAPI engine with trained demand models and route planning steps in before a crop is sold too cheaply. 189 backend checks.', link: ['See the engine', '/work/bharatpure/'], pic: market, alt: 'BharatPure listing verified crops with prices', tall: true },
+  { h: 'Aaraksha: an SOS that works without internet.', p: 'No data in the mountains? The call for help still leaves, as a text message. 173 endpoints and four portals.', link: ['How it gets out', '/work/aaraksha/'], pic: sos, alt: 'Aaraksha on a phone after an SOS, with a rescue team on the way', tall: true },
+  { h: 'Soundrich Hearing: +571% clicks from Google.', p: 'A real client. I rebuilt the site, the structured data and the local search. It’s first on Google Maps, ChatGPT, Gemini and Claude for hearing aids in Uttam Nagar.', link: ['Read the case study', '/work/soundrich-hearing/'], pic: clinic, alt: 'The Soundrich Hearing home page' },
+  { h: 'That’s the minute. Shall we talk?', p: 'I’m open to internships, backend and full-stack roles, and client projects. Remote or in Vadodara.', pic: mail, alt: 'A letter coming out of an envelope' },
+]
+---
+<div class="tour" id="tour">
+  <div class="bars" aria-hidden="true">{slides.map(() => <i><b></b></i>)}</div>
+  <ol>{slides.map((s, i) => (
+    <li>
+      <div class="words"><h2>{s.h}</h2><p class="answer">{s.p}</p>
+        {s.link && <a href={s.link[1]}>{s.link[0]}</a>}
+        {i === slides.length - 1 && <div class="row"><a class="btn" href="/resume/">Pick a résumé</a><a class="btn line" href={wa('Hi Ganpati, I just took the 60-second tour. ')}>WhatsApp me</a><a class="btn line" href={`mailto:${EMAIL}`}>Email me</a></div>}
+      </div>
+      <Image class:list={{ tall: s.tall, shot: s.link }} src={s.pic} alt={s.alt} width={s.tall ? 260 : 560} widths={s.tall ? [260, 520] : [360, 720]} sizes={s.tall ? '240px' : '(max-width: 820px) 86vw, 34rem'} quality={72} loading={i ? 'lazy' : 'eager'} />
+    </li>))}</ol>
+  <div class="row keys" hidden><button type="button" class="btn go">Start the minute</button><button type="button" class="btn line back">Back</button><button type="button" class="btn line next">Next</button><span role="status"></span></div>
+</div>
+<script>
+  // Six slides, ten seconds each. Without this script they are simply six sections.
+  const box = document.querySelector<HTMLElement>('#tour')!, slides = [...box.querySelectorAll<HTMLElement>('ol > li')], bars = [...box.querySelectorAll<HTMLElement>('.bars b')], keys = box.querySelector<HTMLElement>('.keys')!, go = box.querySelector<HTMLButtonElement>('.go')!, count = box.querySelector('[role=status]')!
+  let at = 0, spent = 0, running = false, last = 0
+  const paint = () => bars.forEach((b, i) => { b.style.scale = `${i < at ? 1 : i > at ? 0 : Math.min(1, spent / 1e4)} 1` })
+  const label = () => { go.textContent = running ? 'Pause' : at === slides.length - 1 && spent >= 1e4 ? 'Again' : at || spent ? 'Carry on' : 'Start the minute' }
+  const show = (i: number) => { at = Math.max(0, Math.min(slides.length - 1, i)); spent = 0; slides.forEach((s, k) => { s.hidden = k !== at }); count.textContent = `${at + 1} of ${slides.length}`; paint(); label() }
+  const step = (now: number) => {
+    if (!running) return
+    spent += Math.min(100, now - last); last = now
+    if (spent >= 1e4) { if (at < slides.length - 1) show(at + 1); else { running = false; label() } }
+    paint(); requestAnimationFrame(step)
+  }
+  const run = (on: boolean) => { running = on; if (on) { if (at === slides.length - 1 && spent >= 1e4) show(0); last = performance.now(); requestAnimationFrame(step) } label() }
+  box.classList.add('on'); keys.hidden = false; show(0)
+  go.addEventListener('click', () => run(!running))
+  box.querySelector('.back')!.addEventListener('click', () => show(at - 1)); box.querySelector('.next')!.addEventListener('click', () => show(at + 1))
+  addEventListener('keydown', (e) => { if ((e.target as Element).closest?.('input, dialog') || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1) })
+  document.addEventListener('visibilitychange', () => document.hidden && run(false))
+</script>
+<style>
+  ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 3rem; } ol > li { margin: 0; display: grid; gap: 1.5rem clamp(1.5rem, 5vw, 5rem); align-items: center; } ol > li[hidden] { display: none; }
+  h2 { font-size: clamp(2rem, 4vw, 3.6rem); } .words a:not(.btn) { font-weight: 700; } li img { justify-self: center; max-height: 25rem; width: auto; object-fit: contain; } img.shot { border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 10px 0 var(--hot); }
+  .bars, .keys[hidden] { display: none; } .on .bars { display: flex; gap: 0.4rem; margin-bottom: 1.75rem; } .bars i { flex: 1; height: 7px; border-radius: 9px; background: var(--line); overflow: hidden; } .bars b { display: block; height: 100%; background: var(--hot); transform-origin: left; scale: 0 1; }
+  .keys { margin-top: 2rem; } .keys span { font-weight: 700; } .go { min-width: 11rem; }
+  @media (min-width: 820px) { ol > li { grid-template-columns: 1fr 1fr; } .on ol > li { min-height: 27rem; } }
+  @media (max-width: 819px) { .on ol > li { min-height: 36rem; align-content: start; } li img { max-height: 17rem; } }
+</style>
