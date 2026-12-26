@@ -1,0 +1,16 @@
+---
+import { briefs } from '../data/briefs'
+import { UPDATED } from '../data/site'
+const path = Astro.url.pathname, b = briefs[path], dated = path.startsWith('/notes/') // notes already show their date
+const day = new Date(UPDATED).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+---
+{b && <section class="brief"><div>
+  <h2>{b.q}</h2><p>{b.a}</p>
+  <p class="see">{b.links.map(([name, href]) => <a href={href}>{name}</a>)}{!dated && <span>Updated <time datetime={UPDATED}>{day}</time></span>}</p>
+</div></section>}
+<style>
+  .brief { padding: 0 var(--gut) clamp(2.5rem, 4.8vw, 4.5rem); } .brief > div { max-width: 80rem; margin: auto; padding: clamp(1.25rem, 2.6vw, 2.25rem); border: 2px solid var(--ink); border-radius: 24px; background: var(--lift); display: grid; gap: 0.9rem clamp(1.5rem, 4vw, 4rem); }
+  h2 { font-size: clamp(1.45rem, 2.3vw, 2.1rem); } p { font-size: 1.1rem; max-width: 46rem; margin: 0; }
+  .see { display: flex; flex-wrap: wrap; gap: 0.1rem 1.4rem; font-size: 1rem; color: var(--soft); } .see a { font-weight: 700; color: var(--ink); padding-block: 0.4rem; } .see span { padding-block: 0.4rem; }
+  @media (min-width: 900px) { .brief > div { grid-template-columns: 5fr 7fr; } h2 { grid-row: 1 / 3; } }
+</style>
