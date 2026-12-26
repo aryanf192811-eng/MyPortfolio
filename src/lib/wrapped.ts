@@ -105,9 +105,10 @@ const draw = () => {
   c.textAlign = 'center'; c.letterSpacing = '-26px'; text('2026', 527, 640, 470, '#fff6ea'); c.letterSpacing = '0px'; c.textAlign = 'left'
   const y = 905; c.fillStyle = '#12403d'; c.fillRect(0, y, 1080, 445); weeks.forEach((w, i) => { const h = 8 + (Math.sqrt(w) / top) * 330, x = i * 20.9 - 2; c.fillStyle = '#12403d'; c.fillRect(x, y - h, 17, h + 2); c.fillStyle = '#ffd15c'; for (let k = 14; k < h - 10; k += 17) if ((i * 7 + k) % 5 > 1) c.fillRect(x + 5, y - k, 7, 8) })
   text('A year of building.', 64, 1010, 92, '#fff6ea'); const row: [string, string][] = [['Top 50', 'zone-wise, Odoo Hackathon 2026'], ['Selected', 'Smart India Hackathon 2026, Phase 1'], ['8 projects', 'one obsession: building']]
-  row.forEach(([a, b], i) => { text(a, 64, 1092 + i * 58, 42, '#ffd15c'); text(b, 300, 1092 + i * 58, 35, '#fff6ea', '500 35px Figtree, Arial, sans-serif') }); text('Ganpati Kumar', 64, 1300, 40, '#fff6ea'); c.textAlign = 'right'; text('ganpatikumar.me/2026-wrapped', 1016, 1300, 36, '#a5dccb'); c.textAlign = 'left'
+  row.forEach(([a, b], i) => { text(a, 64, 1092 + i * 58, 42, '#ffd15c'); text(b, 300, 1092 + i * 58, 35, '#fff6ea', '500 35px Figtree, Arial, sans-serif') }); text('Ganpati Kumar', 64, 1300, 40, '#fff6ea'); if (face.complete && face.naturalWidth) { c.save(); c.beginPath(); c.arc(946, 1000, 86, 0, 7); c.fillStyle = '#ffd15c'; c.fill(); c.beginPath(); c.arc(946, 1000, 78, 0, 7); c.clip(); c.drawImage(face, 868, 922, 156, 156); c.restore() }
+  c.textAlign = 'right'; text('ganpatikumar.me/2026-wrapped', 1016, 1300, 36, '#a5dccb'); c.textAlign = 'left'
 }
-document.fonts.ready.then(draw)
+const face = new Image(); face.onload = () => draw(); document.fonts.ready.then(() => { draw(); face.src = document.querySelector<HTMLImageElement>('.halo img')!.src })
 $('[data-share]').addEventListener('click', () => card.toBlob(async (b) => {
   if (!b) return
   const url = `${location.origin}/2026-wrapped/`, files = [new File([b], 'ganpati-kumar-2026.png', { type: b.type })], said = $('.said')
