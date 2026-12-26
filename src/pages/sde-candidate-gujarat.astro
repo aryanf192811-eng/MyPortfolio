@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets'
 import { contributions } from '../data/site'
+import Flagships from '../components/Flagships.astro'
 import Layout from '../layouts/Layout.astro'
 import Hero from '../components/Hero.astro'
 import Scene from '../components/Scene.astro'
@@ -45,6 +46,11 @@ const qs: { q: string; a: string; src: ImageMetadata; alt: string }[] = [
         <div class="reply"><h3>{q}</h3><p set:html={a} /></div>
       </article>
     ))}</div>
+  </div></section>
+
+  <section class="band deep"><div class="in stack-y">
+    <div><h2>What I’ve built, and what was hard</h2><p class="intro">Seven backends, 560+ API endpoints and 170+ tables. PeoplePay360 and BharatPure were team builds.</p></div>
+    <Flagships />
   </div></section>
 
   <section class="band tint"><div class="in stack-y">
