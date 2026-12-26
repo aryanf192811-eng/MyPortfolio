@@ -15,7 +15,7 @@ export type Project = {
 }
 
 export const projects: Project[] = [
-  { slug: 'peoplepay360', name: 'PeoplePay360', claim: 'payroll that can’t pay anyone twice', line: 'HR and payroll where PostgreSQL itself refuses overlapping contracts.', kind: 'Odoo Hackathon 2026, top 50 from 20,000+ registrations', stack: 'Node.js, Express, PostgreSQL, React', repo: 'https://github.com/aryanf192811-eng/pay360' },
+  { slug: 'peoplepay360', name: 'PeoplePay360', claim: 'payroll that can’t pay anyone twice', line: 'HR and payroll where PostgreSQL itself refuses overlapping contracts.', kind: 'Odoo Hackathon 2026, top 50 zone-wise', stack: 'Node.js, Express, PostgreSQL, React', repo: 'https://github.com/aryanf192811-eng/pay360' },
   { slug: 'aaraksha', name: 'Aaraksha', claim: 'an SOS that works without internet', line: 'Travel safety for Northeast India that still works on a 2G text message.', kind: 'Smart India Hackathon 2026 entry', stack: 'Node.js, PostgreSQL, Socket.IO, Twilio, React', repo: 'https://github.com/aryanf192811-eng/Aaraksha' },
   { slug: 'bharatpure', name: 'BharatPure', claim: 'the market that stops a farmer selling too low', line: 'A farm-to-market trust network with a Python engine that steps in before a distress sale.', kind: 'Smart India Hackathon 2026 entry, SIH26033', stack: 'FastAPI, scikit-learn, OR-Tools, Node.js, PostgreSQL', repo: 'https://github.com/aryanf192811-eng/Bharatpure' },
   { slug: 'codeverter', name: 'CodeVerter', claim: 'translated code, proven by running it', line: 'A C++17 server that converts code locally, then runs both versions to check.', kind: 'Local AI tool', stack: 'C++17, Ollama, React, TypeScript', repo: 'https://github.com/aryanf192811-eng/codeverter' },
@@ -101,7 +101,7 @@ export const person = {
   homeLocation: { '@type': 'City', name: 'Vadodara', containedInPlace: { '@type': 'State', name: 'Gujarat' } },
   knowsAbout: ['Software engineering', 'Backend engineering', 'Full-stack web development', 'React', 'TypeScript', 'PostgreSQL', 'Node.js', 'Python', 'FastAPI', 'REST API design', 'Database design', 'Data structures and algorithms', 'Search engine optimization', 'Generative engine optimization', 'Answer engine optimization'],
   hasCredential: ['Red Hat Certified System Administrator (RHCSA)', 'AWS Academy Graduate, Cloud Foundations', 'JavaScript Specialist, Certiport', 'HTML and CSS Specialist, Certiport'].map((name) => ({ '@type': 'EducationalOccupationalCredential', name })),
-  award: ['Top 50 from 20,000+ registrations, Odoo Hackathon 2026', 'Top 100 of 1,300, Odoo x Parul University Hackathon 2026', 'Top 17 teams, Parul University Environment Hackathon 2026'],
+  award: ['Top 50 zone-wise, Odoo Hackathon 2026 (20,000+ registrations)', 'Top 100 of 1,300, Odoo x Parul University Hackathon 2026', 'Top 17 teams, Parul University Environment Hackathon 2026'],
   sameAs: [GITHUB, LINKEDIN, `${AGENCY}/about/ganpati-kumar/`],
 }
 export const org = {
