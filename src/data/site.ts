@@ -51,6 +51,7 @@ export const footerNav = [
   ['Hackathons', '/hackathons/'],
   ['Hiring? 60-second tour', '/hire/'],
   ['Play seven small games', '/play/'],
+  ['My 2026, wrapped', '/2026-wrapped/'],
 ] as const
 
 // Soundrich Hearing, Google Search Console, worldwide: average clicks a day as a share of the old site's best month (August 2026 = 100).
