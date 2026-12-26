@@ -52,3 +52,12 @@ export const note = (step: number, long = 0.22) => { // a pentatonic scale, so n
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + long)
   o.connect(g).connect(audio.destination); o.start(t); o.stop(t + long + 0.02)
 }
+export const thwack = (power: number) => { // a crack of noise that falls in pitch
+  if (!sound.on) return
+  audio ??= new AudioContext(); audio.resume()
+  const long = 0.13, buf = audio.createBuffer(1, audio.sampleRate * long, audio.sampleRate), d = buf.getChannelData(0), t = audio.currentTime
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain()
+  s.buffer = buf; f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(1500 + power * 900, t); f.frequency.exponentialRampToValueAtTime(320, t + long); g.gain.value = 0.25 + Math.min(1, power) * 0.25
+  s.connect(f).connect(g).connect(audio.destination); s.start(t)
+}

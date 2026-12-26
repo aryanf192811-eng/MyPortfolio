@@ -275,3 +275,5 @@ main:has(> .deep:last-child) + footer { border-top: 1.5px solid #2f6963; }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } @view-transition { navigation: none; } }
 @media print { .top, footer, .ask, .demo, .stage, .s3d { display: none; } }
+.playing .hud:has(input) { inset: -1rem 0 -0.75rem; grid-auto-flow: row; align-content: space-between; justify-content: stretch; } .hud:has(input) div { flex-wrap: nowrap; }
+.hud input { width: 11.5rem; min-width: 0; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: 600 1rem/1.2 Figtree, sans-serif; user-select: text; -webkit-user-select: text; }

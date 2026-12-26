@@ -9,7 +9,8 @@ type Hud = { box: HTMLElement; say: (text: string) => void; idle: () => void }
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // The games, in the order they pass you on to each other.
-const list: Record<string, { name: string; how: string; unit: string; page: string }> = {
+const list: Record<string, { name: string; how: string; unit: string; page: string; scene?: string }> = {
+  slap: { name: 'Slap me', how: 'Bad day? Click my face. Avoid the cushion.', unit: 'slaps', page: '/', scene: 'lounge' },
   lounge: { name: 'Squash the bugs', how: 'Click the bugs. 25 seconds.', unit: 'bugs', page: '/' },
   rocket: { name: 'Fly the rocket', how: 'Move to steer. Catch stars, miss rocks.', unit: 'stars', page: '/work/' },
   server: { name: 'Keep the server up', how: 'Push the drawers back in. Four open is an outage.', unit: 'saves', page: '/backend-engineer-gujarat/' },
@@ -45,16 +46,16 @@ export function start(els: HTMLElement[]) {
 
   // Buttons and score, laid over the scene so nothing on the page moves.
   const hud = (v: View): Hud => {
-    const key = v.el.dataset.scene!, g = list[key], box = document.createElement('div'), out = document.createElement('p'), row = document.createElement('div')
-    box.className = g ? 'hud' : 'hud hint'; out.setAttribute('role', 'status'); box.append(out, row); v.el.append(box)
+    const mine = Object.keys(list).filter((k) => (list[k].scene ?? k) === v.el.dataset.scene), box = document.createElement('div'), out = document.createElement('p'), row = document.createElement('div')
+    box.className = mine.length ? 'hud' : 'hud hint'; out.setAttribute('role', 'status'); box.append(out, row); v.el.append(box)
     box.addEventListener('pointerdown', (e) => e.stopPropagation())
     const button = (text: string, act: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', act); return b }
     const noise = button('', () => { sound.on = !sound.on; memory.set('sound', sound.on ? '1' : '0'); views.forEach((x) => x.el.querySelector('.noise')?.replaceChildren(sound.on ? 'Sound on' : 'Sound off')); note(5) })
     noise.className = 'noise'; noise.textContent = sound.on ? 'Sound on' : 'Sound off'
     const say = (text: string) => { out.textContent = text }
-    const idle = () => { say(g ? '' : v.built!.hint!); row.replaceChildren(...(g ? [button(g.name, play)] : []), noise) }
-    const play = async () => {
-      const { games } = await import('./games')
+    const idle = () => { say(mine.length ? '' : v.built!.hint!); row.replaceChildren(...mine.map((k) => button(list[k].name, () => play(k))), noise) }
+    const play = async (key: string) => {
+      const g = list[key], { games } = await import('./games')
       if (v.game) return
       let score = 0
       const quit = (text: string, over = true) => {
@@ -64,15 +65,19 @@ export function start(els: HTMLElement[]) {
         if (score > was && score > 2) { v.fx.burst(new T.Vector3(0, 0.6, 1), 50, undefined, 1.6); [5, 7, 9, 10].forEach((n, i) => setTimeout(() => note(n, 0.35), i * 110)) }
         say(`${score} ${score === 1 ? g.unit.slice(0, -1) : g.unit}. ${score > was ? 'A new best! ' : was ? `Your best is ${was}. ` : ''}${text}`)
         const keys = Object.keys(list), next = keys.slice(keys.indexOf(key) + 1).concat(keys).find((k) => list[k].page !== location.pathname && !best(k)), a = document.createElement('a')
-        a.href = next ? list[next].page : '/contact/'; a.textContent = next ? `Next: ${list[next].name}` : 'All six played. Hire me?'
-        row.replaceChildren(button('Again', play), a)
+        const share = button('Share', async () => {
+          const text = `${score} ${g.unit} in “${g.name}”. Your turn:`, url = location.origin + g.page
+          try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); share.textContent = 'Link copied' } } catch {}
+        })
+        a.href = next ? list[next].page : '/contact/'; a.textContent = next ? `Next: ${list[next].name}` : 'All seven played. Hire me?'
+        row.replaceChildren(button('Again', () => play(key)), ...(score ? [share] : []), a)
       }
       v.built!.toys?.[v.over]?.hover?.(false); v.over = -1
       v.game = games[key]({
-        built: v.built!, fx: v.fx, end: (text) => queueMicrotask(() => v.game && quit(text)), score: (n) => { score = n; say(String(n)) },
+        built: v.built!, fx: v.fx, end: (text) => queueMicrotask(() => v.game && quit(text)), score: (n, text) => { score = n; say(text ?? String(n)) },
         on: (o, normal) => touch(v, o, normal), hit: (os) => { aim(v); const h = ray.intersectObjects(os, true)[0]?.object; return os.findIndex((o) => { for (let x: T.Object3D | null = h ?? null; x; x = x.parent) if (x === o) return true; return false }) },
       })
-      v.scene.add(v.game.root); v.built!.root.visible = !v.game.solo; v.el.classList.add('playing'); say(matchMedia('(pointer: coarse)').matches ? g.how.replace('Click', 'Tap').replace('pointer', 'finger') : g.how); row.replaceChildren(button('Stop', () => v.game && quit('', false)))
+      v.scene.add(v.game.root); v.built!.root.visible = !v.game.solo; v.el.classList.add('playing'); say(matchMedia('(pointer: coarse)').matches ? g.how.replace('Click', 'Tap').replace('pointer', 'finger') : g.how); row.replaceChildren(button('Stop', () => v.game && (v.game.stop && score ? v.game.stop() : quit('', false))), noise, ...(v.game.tools ?? []))
       ;(document.activeElement as HTMLElement | null)?.blur(); wake()
     }
     const h = { box, say, idle }; idle(); return h

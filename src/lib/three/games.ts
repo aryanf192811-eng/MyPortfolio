@@ -1,16 +1,17 @@
-// Six small games. Each one lives inside a scene, is loaded only when somebody presses Play, and runs on frame time, so it pauses off screen.
+// Small games. Each one lives inside a scene, is loaded only when somebody presses Play, and runs on frame time, so it pauses off screen.
 import { ball, box, group, solid, tube, C, T, type Built } from './kit'
 import { craft, mortar } from './person'
 import { note, type Fx } from './fx'
+import { slap } from './slap'
 
 export type Ctx = {
   built: Built; fx: Fx
-  score: (n: number) => void
+  score: (n: number, text?: string) => void
   end: (quip: string) => void
   on: (o: T.Object3D, normal?: T.Vector3) => T.Vector3 | null // where the pointer touches a flat surface of o
   hit: (objects: T.Object3D[]) => number // which object is under the pointer
 }
-export type Game = { root: T.Object3D; solo?: boolean; tick: (dt: number) => void; tap?: () => void; key?: (k: string) => void }
+export type Game = { root: T.Object3D; solo?: boolean; tick: (dt: number) => void; tap?: () => void; key?: (k: string) => void; tools?: HTMLElement[]; stop?: () => void } // stop: a game where stopping still counts
 const FRONT = new T.Vector3(0, 0, 1)
 const rank = (n: number, steps: [number, string][]) => steps.filter(([min]) => n >= min).at(-1)![1]
 const star5 = new T.ExtrudeGeometry(new T.Shape(Array.from({ length: 10 }, (_, i) => new T.Vector2(Math.sin(i * Math.PI / 5), Math.cos(i * Math.PI / 5)).multiplyScalar(i % 2 ? 0.11 : 0.23))), { depth: 0.08, bevelEnabled: false }).center()
@@ -186,4 +187,4 @@ const fly = ({ fx, score, end, on }: Ctx): Game => {
   }
 }
 
-export const games: Record<string, (c: Ctx) => Game> = { lounge: bugs, server: uptime, snake: slither, chip: stack, cap: juggle, rocket: fly }
+export const games: Record<string, (c: Ctx) => Game> = { lounge: bugs, server: uptime, snake: slither, chip: stack, cap: juggle, rocket: fly, slap }
