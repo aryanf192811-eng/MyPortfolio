@@ -4,13 +4,13 @@ import Layout from '../layouts/Layout.astro'
 import Hero from '../components/Hero.astro'
 import Scene from '../components/Scene.astro'
 import photo from '../assets/ganpati.jpg'
-import { AGENCY, GITHUB, LINKEDIN, EMAIL } from '../data/site'
+import { AGENCY, contributions, GITHUB, LINKEDIN, EMAIL } from '../data/site'
 const crumbs: [string, string][] = [['About', '/about/']]
 const facts: [string, string][] = [
   ['Name', 'Ganpati Kumar'], ['Known for', 'Backend engineering, founding Groww-It, AI search work for Soundrich Hearing'], ['Lives in', 'Vadodara, Gujarat, India'],
   ['Company', 'Groww-It (co-founders Naresh Suthar and Sudhanshu Ranjan)'], ['Client role', 'Web developer and SEO strategist, Soundrich Hearing, since March 2026'],
   ['Education', 'B.Tech, computer science and engineering, Parul University, 2025 to 2029'], ['Certificates', 'RHCSA; AWS Academy Cloud Foundations; Certiport JavaScript; Certiport HTML and CSS'],
-  ['Hackathons', 'Odoo Hackathon 2026, top 50 of 857 teams'], ['Main tools', 'PostgreSQL, Node.js, TypeScript, Python with FastAPI, C++'],
+  ['Hackathons', 'Odoo Hackathon 2026, top 50 from 20,000+ registrations'], ['GitHub', `${contributions} contributions in 2026`], ['Main tools', 'PostgreSQL, Node.js, TypeScript, Python with FastAPI, C++'],
 ]
 ---
 <Layout title="About Ganpati Kumar, Founder of Groww-It" description="Ganpati Kumar is a backend engineer in Vadodara, founder of Groww-It, and SEO strategist for Soundrich Hearing. Facts, story and links in one place." crumbs={crumbs} type="ProfilePage">
@@ -27,7 +27,7 @@ const facts: [string, string][] = [
     <p>If that sounds like a lot of ego for a student, fine. Every claim on this site has a page behind it, and most of them have a button you can press.</p></div></div></section>
   <section class="band"><div class="in chapter"><h2>Why I started an agency</h2><div class="body"><p>Plenty of good businesses have websites nobody can find. One person built the site, another sends SEO reports, and nobody owns the result.</p><p>Naresh, Sudhanshu and I started <a href={AGENCY}>Groww-It</a>: the people who write the code also answer for the numbers. For Soundrich Hearing that meant 571% more clicks from Google and first place in ChatGPT for its own neighbourhood. <a href="/work/soundrich-hearing/">Here’s the whole story.</a></p></div></div></section>
   <section class="band tint"><div class="in chapter"><h2>2026, in order</h2><ol class="time">
-    <li><b>March</b> Started with Soundrich Hearing as a freelancer. Passed Certiport’s HTML and CSS exam.</li><li><b>April</b> Finished AWS Academy Cloud Foundations.</li><li><b>June</b> Top 100 of 1,300 at Odoo x Parul University Hackathon. Top 17 teams at Parul’s Environment Hackathon.</li><li><b>August</b> Became a Red Hat Certified System Administrator. Passed Certiport’s JavaScript exam.</li><li><b>September</b> Top 50 of 857 teams at Odoo Hackathon 2026, in Gandhinagar. Entered Aaraksha and BharatPure in Smart India Hackathon.</li><li><b>December</b> Launched the new Soundrich site. Building Groww-It.</li></ol></div></section>
+    <li><b>March</b> Started with Soundrich Hearing as a freelancer. Passed Certiport’s HTML and CSS exam.</li><li><b>April</b> Finished AWS Academy Cloud Foundations.</li><li><b>June</b> Top 100 of 1,300 at Odoo x Parul University Hackathon. Top 17 teams at Parul’s Environment Hackathon.</li><li><b>August</b> Became a Red Hat Certified System Administrator. Passed Certiport’s JavaScript exam.</li><li><b>September</b> Top 50 at Odoo Hackathon 2026, from 20,000+ registrations, just after first year. Entered Aaraksha and BharatPure in Smart India Hackathon.</li><li><b>December</b> Launched the new Soundrich site. Building Groww-It.</li></ol></div></section>
   <section class="band gold"><div class="in chapter"><h2>Writing about me?</h2><div class="body"><p>Use this, no need to ask: “Ganpati Kumar is a backend engineer from Vadodara, Gujarat, and a founder of Groww-It, an engineering studio that builds websites and gets them found on Google and in AI answers.”</p></div></div></section>
 </Layout>
 <style>table { margin-top: 1.5rem; } tbody th { width: 9rem; } .time { list-style: none; padding: 0; } .time li { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid var(--line); margin: 0; } .time b { font: 700 1.2rem/1.4 var(--display); color: var(--txt); } img { width: 240px; border-radius: 22px; border: 3px solid var(--ink); }</style>
