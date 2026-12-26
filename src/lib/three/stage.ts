@@ -1,22 +1,24 @@
 // One WebGL canvas draws every 3D scene on the page, each inside its own element.
 import { T, Spring, res, type Built, type Look } from './kit'
-import { Fx, memory, note, sound, warm } from './fx'
+import { award, fresh, Fx, memory, note, sound, warm } from './fx'
+import { badges } from '../../data/badges'
+import { dare } from '../dare'
 import { scenes } from './scenes'
 import type { Game } from './games'
 
-type View = { el: HTMLElement; built?: Built; scene: T.Scene; cam: T.PerspectiveCamera; rx: number; ry: number; vx: number; vy: number; drag: boolean; seen: boolean; look: Look; over: number; box: DOMRect; lift: Spring; fx: Fx; game?: Game; hud?: Hud; turned: number; said?: number; hush?: number }
+type View = { el: HTMLElement; built?: Built; scene: T.Scene; cam: T.PerspectiveCamera; rx: number; ry: number; vx: number; vy: number; drag: boolean; seen: boolean; look: Look; over: number; box: DOMRect; lift: Spring; fx: Fx; game?: Game; hud?: Hud; turned: number; said?: number; hush?: number; film?: (from: HTMLCanvasElement, x: number, y: number, w: number, h: number) => void }
 type Hud = { box: HTMLElement; say: (text: string) => void; idle: () => void }
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // The games, in the order they pass you on to each other.
-const list: Record<string, { name: string; how: string; unit: string; page: string; scene?: string }> = {
-  slap: { name: 'Slap me', how: 'Bad day? Click my face. Answer the phone. Avoid the cushion.', unit: 'slaps', page: '/', scene: 'lounge' },
-  lounge: { name: 'Squash the bugs', how: 'Click the bugs. 25 seconds.', unit: 'bugs', page: '/' },
-  rocket: { name: 'Fly the rocket', how: 'Move to steer. Catch stars, miss rocks.', unit: 'stars', page: '/work/' },
-  server: { name: 'Keep the server up', how: 'Push the drawers back in. Four open is an outage.', unit: 'saves', page: '/backend-engineer-gujarat/' },
-  chip: { name: 'Stack the layers', how: 'Click to drop. Stay in the middle.', unit: 'layers', page: '/cs-fundamentals/' },
-  snake: { name: 'Play snake', how: 'It follows your pointer. Don’t bite yourself.', unit: 'apples', page: '/python-backend-developer/' },
-  cap: { name: 'Juggle the cap', how: 'Click the cap before it lands.', unit: 'throws', page: '/parul-university-software-engineer/' },
+const list: Record<string, { name: string; how: string; unit: string; scene?: string }> = {
+  slap: { name: 'Slap me', how: 'Bad day? Click my face. Answer the phone. Avoid the cushion.', unit: 'slaps', scene: 'lounge' },
+  lounge: { name: 'Squash the bugs', how: 'Click the bugs. 25 seconds.', unit: 'bugs' },
+  rocket: { name: 'Fly the rocket', how: 'Move to steer. Catch stars, miss rocks.', unit: 'stars' },
+  server: { name: 'Keep the server up', how: 'Push the drawers back in. Four open is an outage.', unit: 'saves' },
+  chip: { name: 'Stack the layers', how: 'Click to drop. Stay in the middle.', unit: 'layers' },
+  snake: { name: 'Play snake', how: 'It follows your pointer. Don’t bite yourself.', unit: 'apples' },
+  cap: { name: 'Juggle the cap', how: 'Click the cap before it lands.', unit: 'throws' },
 }
 const best = (k: string) => Number(memory.get(`best-${k}`)) || 0
 
@@ -42,6 +44,7 @@ export function start(els: HTMLElement[]) {
     v.cam.fov = built.fov ?? 28; v.cam.position.set(ex, ey, ez); v.cam.lookAt(...(built.aim ?? [0, 0, 0])); v.cam.updateProjectionMatrix()
     v.scene.children[0].add(built.root)
     if (list[v.el.dataset.scene!] || built.hint) v.hud = hud(v)
+    const d = v.el.dataset.scene === 'lounge' && dare(); if (d) v.hud!.say(d.beat ? `${d.name} got ${d.beat} slaps. Your turn!` : `Somebody wants ${d.name} slapped.`)
   }
 
   // Buttons and score, laid over the scene so nothing on the page moves.
@@ -50,28 +53,40 @@ export function start(els: HTMLElement[]) {
     box.className = mine.length ? 'hud' : 'hud hint'; out.setAttribute('role', 'status'); box.append(out, row); v.el.append(box)
     box.addEventListener('pointerdown', (e) => e.stopPropagation())
     const button = (text: string, act: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', act); return b }
-    const label = () => views.forEach((x) => x.el.querySelector('.noise')?.replaceChildren(sound.on ? 'Sound on' : 'Sound off'))
+    const label = () => views.forEach((x) => { const b = x.el.querySelector('.noise'); b?.replaceChildren(sound.on ? 'Sound on' : 'Sound off'); b?.classList.toggle('mute', !sound.on) })
     const noise = button('', () => { sound.on = !sound.on; memory.set('sound', sound.on ? '1' : '0'); label(); warm(); note(5) })
-    noise.className = 'noise'; noise.textContent = sound.on ? 'Sound on' : 'Sound off'
+    noise.className = sound.on ? 'noise' : 'noise mute'; noise.textContent = sound.on ? 'Sound on' : 'Sound off'
     const say = (text: string) => { out.textContent = text }
     const idle = () => { say(mine.length ? '' : v.built!.hint!); row.replaceChildren(...mine.map((k) => button(list[k].name, () => play(k))), noise) }
     const play = async (key: string) => {
       const g = list[key], { games } = await import('./games')
       if (v.game) return
-      let score = 0
+      let score = 0, ticket = ''
+      fresh.length = 0; if (location.pathname === '/play/') fetch(`/api/scores/?start=${key}`).then((r) => r.json()).then((r) => { ticket = r.ticket ?? '' }).catch(() => {})
       if (key === 'slap' && memory.get('sound') !== '0') sound.on = true // pressing “Slap me” is asking for it; “Sound on” switches it off for good
       const quit = (text: string, over = true) => {
-        v.scene.remove(v.game!.root); v.game = undefined; v.built!.root.visible = true; v.el.classList.remove('playing'); sound.on = memory.get('sound') === '1'; label(); wake()
+        const old = v.game!; v.scene.remove(old.root); v.game = undefined; v.built!.root.visible = true; v.el.classList.remove('playing'); sound.on = memory.get('sound') === '1'; label(); wake()
         if (!over) return idle()
+        for (const b of badges) if (b.game === key && score >= b.min!) award(b.id)
+        const won = badges.filter((b) => fresh.includes(b.id)).map((b) => b.name)
+        dispatchEvent(new CustomEvent('score', { detail: { game: key, score, ticket } }))
         const was = best(key); if (score > was) memory.set(`best-${key}`, String(score))
         if (score > was && score > 2) { v.fx.burst(new T.Vector3(0, 0.6, 1), 50, undefined, 1.6); [5, 7, 9, 10].forEach((n, i) => setTimeout(() => note(n, 0.35), i * 110)) }
-        say(`${score} ${score === 1 ? g.unit.slice(0, -1) : g.unit}. ${score > was ? 'A new best! ' : was ? `Your best is ${was}. ` : ''}${text}`)
-        const keys = Object.keys(list), next = keys.slice(keys.indexOf(key) + 1).concat(keys).find((k) => list[k].page !== location.pathname && !best(k)), a = document.createElement('a')
+        say(`${won.length ? `New badge: ${won[0]}${won.length > 1 ? ` and ${won.length - 1} more` : ''}! ` : ''}${score} ${score === 1 ? g.unit.slice(0, -1) : g.unit}. ${score > was ? 'A new best! ' : was ? `Your best is ${was}. ` : ''}${text}`)
+        const keys = Object.keys(list), next = keys.slice(keys.indexOf(key) + 1).concat(keys).find((k) => k !== key && !best(k)), a = document.createElement('a')
         const share = button('Share', async () => {
-          const text = `${score} ${g.unit} in “${g.name}”. Your turn:`, url = location.origin + g.page
-          try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); share.textContent = 'Link copied' } } catch {}
+          const { openShare } = await import('../share'), stand = (o: Game, on: boolean) => { if (on) v.scene.add(o.root); else v.scene.remove(o.root); v.built!.root.visible = !on || !o.solo }
+          openShare({
+            key, score, unit: score === 1 ? g.unit.slice(0, -1) : g.unit, game: g.name, name: old.name?.(),
+            shoot: (name) => { stand(old, true); old.pose?.(name); const c = grab(v); stand(old, false); draw(performance.now()); return c },
+            film: async (name, frame) => {
+              v.el.scrollIntoView({ block: 'center', behavior: 'instant' })
+              const o = games[key]({ built: v.built!, fx: v.fx, end: () => {}, score: () => {}, on: () => null, hit: () => -1 }); o.act?.(name); stand(o, true); v.game = o; v.film = frame; wake()
+              await new Promise((ok) => setTimeout(ok, 6000)); v.film = undefined; v.game = undefined; stand(o, false); wake()
+            },
+          })
         })
-        a.href = next ? list[next].page : '/contact/'; a.textContent = next ? `Next: ${list[next].name}` : 'All seven played. Hire me?'
+        a.href = next ? `/play/#${next}` : '/hire/'; a.textContent = next ? 'Next game' : 'Hire me?'
         row.replaceChildren(button('Again', () => play(key)), ...(score ? [share] : []), a)
       }
       v.built!.toys?.[v.over]?.hover?.(false); v.over = -1
@@ -79,12 +94,17 @@ export function start(els: HTMLElement[]) {
         built: v.built!, fx: v.fx, end: (text) => queueMicrotask(() => v.game && quit(text)), score: (n, text, keep) => { score = n; say(text ?? (keep ? v.hud!.box.firstChild!.textContent!.replace(/^\d+/, String(n)) : String(n))) },
         on: (o, normal) => touch(v, o, normal), hit: (os) => { aim(v); const h = ray.intersectObjects(os, true)[0]?.object; return os.findIndex((o) => { for (let x: T.Object3D | null = h ?? null; x; x = x.parent) if (x === o) return true; return false }) },
       })
-      v.scene.add(v.game.root); v.built!.root.visible = !v.game.solo; v.el.classList.add('playing'); say(matchMedia('(pointer: coarse)').matches ? g.how.replace('Click', 'Tap').replace('pointer', 'finger') : g.how); row.replaceChildren(button('Stop', () => v.game && (v.game.stop && score ? v.game.stop() : quit('', false))), noise, ...(v.game.tools ?? [])); label()
+      v.scene.add(v.game.root); v.built!.root.visible = !v.game.solo; v.el.classList.add('playing'); const how = v.game.intro ?? g.how; say(matchMedia('(pointer: coarse)').matches ? how.replace('Click', 'Tap').replace('pointer', 'finger') : how); row.replaceChildren(button('Stop', () => v.game && (v.game.stop && score ? v.game.stop() : quit('', false))), noise, ...(v.game.tools ?? [])); label()
       ;(document.activeElement as HTMLElement | null)?.blur(); wake()
     }
     const h = { box, say, idle }; idle(); return h
   }
 
+  // One sharp still of a scene, 900 pixels wide, taken off screen between two frames.
+  const grab = (v: View) => {
+    const w = 900, h = Math.round(w / v.cam.aspect), c = document.createElement('canvas'); c.width = w; c.height = h
+    gl.setPixelRatio(1); gl.setSize(w, h, false); gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.clear(); res.value.set(w / 1.7, h / 1.7); gl.render(v.scene, v.cam); c.getContext('2d')!.drawImage(canvas, 0, 0); size(); return c
+  }
   const size = () => {
     W = document.documentElement.clientWidth; H = innerHeight
     const dpr = Math.min(devicePixelRatio, 2)
@@ -92,7 +112,7 @@ export function start(els: HTMLElement[]) {
   }
   const draw = (now: number) => {
     raf = 0; drawn++
-    const dt = Math.min((now - last) / 1000, 1 / 30) || 1 / 60, t = now / 1000
+    const dt = document.querySelector('.boss[open]') ? 0 : Math.min((now - last) / 1000, 1 / 30) || 1 / 60, t = now / 1000
     last = now
     // The canvas travels with the page and is moved back each frame, so scrolling never tears.
     canvas.style.transform = `translate(${scrollX}px, ${scrollY}px)`
@@ -120,6 +140,7 @@ export function start(els: HTMLElement[]) {
       res.value.set(b.width, b.height)
       if (v.cam.aspect !== b.width / b.height) { v.cam.aspect = b.width / b.height; v.cam.updateProjectionMatrix() }
       gl.render(v.scene, v.cam)
+      if (v.film) { const r = gl.getPixelRatio(); v.film(canvas, b.x * r, b.y * r, b.width * r, b.height * r) }
       if (!v.el.classList.contains('live')) v.el.classList.add('live')
     }
     // Sleep when nobody is playing: saves battery and keeps the fans quiet.
@@ -179,6 +200,7 @@ export function start(els: HTMLElement[]) {
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest?.('input, textarea, select, dialog, [contenteditable]')) return
     const v = views.find((x) => x.game)
+    if (e.key.toLowerCase() === 'b' && (v || location.pathname === '/play/')) return void import('../boss').then((m) => m.boss())
     if (v) {
       if (e.key === 'Escape') return v.el.querySelector<HTMLButtonElement>('.hud button')?.click()
       if (v.game!.key && (/^(Arrow| )/.test(e.key) || /^[wasd1-4]$/i.test(e.key))) { e.preventDefault(); v.game!.key(e.key.length === 1 ? e.key.toLowerCase() : e.key); wake() }
