@@ -1,0 +1,16 @@
+---
+import { searchWins, rating } from '../data/site'
+---
+<ul class="boards">
+  {searchWins.map(([engine, rows]) => <li><h3>{engine}</h3><ol>{rows.map(([place, q, lang]) => <li><b>{place}</b><span lang={lang}>{q}</span></li>)}</ol></li>)}
+  <li class="hot"><h3>Google reviews</h3><p class="stars">{rating}<small>out of 5, across both clinics</small></p></li>
+</ul>
+<p class="note">Google Maps: checked logged out on 26 December 2026, from several starting points around Delhi. Google Search: average position in India, 16 to 25 December 2026, and first place can be the link inside Google’s own AI answer. Bing: its own report for the last four weeks, from a handful of searches. These are the best results, not every search, and places move.</p>
+<style>
+  .boards { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(0.9rem, 1.6vw, 1.4rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); align-items: start; }
+  .boards > li { margin: 0; padding: clamp(1.25rem, 2vw, 1.75rem); border-radius: var(--r); background: var(--lift); border: 2px solid var(--ink); } .boards > .hot { background: var(--hot); }
+  h3 { font-size: 1.35rem; margin-bottom: 0.9rem; } ol { list-style: none; padding: 0; margin: 0; }
+  ol li { display: flex; gap: 0.9rem; align-items: baseline; margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--line); line-height: 1.35; font-weight: 600; } ol b { flex: none; width: 2.6rem; font: 800 1.55rem/1 var(--display); color: var(--txt); }
+  .stars { font: 800 clamp(4rem, 7vw, 6rem)/0.9 var(--display); letter-spacing: -0.04em; } small { display: block; margin-top: 0.7rem; font: 600 1rem/1.4 Figtree, sans-serif; letter-spacing: 0; }
+  .note { margin-top: 1.25rem; max-width: 60rem; }
+</style>
