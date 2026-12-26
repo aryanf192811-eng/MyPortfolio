@@ -17,7 +17,16 @@ import desk from '../assets/soundrich/desk-home.jpg'
 import phone from '../assets/soundrich/phone-home.jpg'
 import odoo from '../assets/certificates/odoo-parul-hackathon-2026.png'
 import env from '../assets/certificates/parul-environment-hackathon-2026.png'
-const crumbs: [string, string][] = [['Parul University software engineer', '/parul-university-software-engineer/']]
+import { GITHUB, ODOO, contributions } from '../data/site'
+const crumbs: [string, string][] = [['Best developers at Parul University', '/parul-university-software-engineer/']]
+// check, how to do it, my answer, link, link text
+const checks: [string, string, string, string, string][] = [
+  ['Do they really write code?', 'Open their GitHub profile and read the count for the year. It’s public.', `${contributions} contributions in 2026, by GitHub’s own count on 26 December.`, GITHUB, 'My GitHub'],
+  ['Have they been tested against strangers?', 'Ask for a place and the number of teams. “Participated” is not a place.', 'Top 50 at Odoo Hackathon 2026, from 20,000+ registrations, just after first year. Top 100 of 1,300 at Odoo x Parul University.', '/hackathons/', 'Results and certificates'],
+  ['Does anyone outside campus depend on their work?', 'Ask for a live address, and what changed after launch.', 'Soundrich Hearing, a clinic in Delhi NCR: 571% more clicks a day from Google than in November.', '/work/soundrich-hearing/', 'The clinic’s story'],
+  ['Has an outside examiner passed them?', 'Look for an exam somebody can fail.', 'Red Hat Certified System Administrator, plus Certiport in JavaScript and in HTML and CSS.', '/resume/#cloud', 'Certificates'],
+  ['Can they explain it to you?', 'Pick their hardest project and ask why, three times.', 'Sixteen free guides, most with something to press. Payroll, payments, queues, and one slap machine.', '/notes/', 'Read one'],
+]
 const cols: [ImageMetadata, string][][] = [
   [[home, 'Aaraksha tourist home screen'], [guardian, 'Aaraksha guardian portal, following a rescue live']],
   [[desk, 'Soundrich Hearing home page'], [pay, 'PeoplePay360 payroll overview'], [stock, 'B-Cart product catalogue']],
@@ -26,20 +35,27 @@ const cols: [ImageMetadata, string][][] = [
   [[phone, 'Soundrich Hearing on a phone'], [market, 'BharatPure marketplace']],
 ]
 ---
-<Layout title="Software Engineer from Parul University | Ganpati Kumar" description="Ganpati Kumar, software engineer and B.Tech CSE student at Parul University, Vadodara: projects, hackathon results, certificates and advice for juniors." crumbs={crumbs}>
-  <Hero crumbs={crumbs} h1="Software engineer from Parul University, graduating in 2029">
-    <p class="lede">I’m Ganpati Kumar, a B.Tech computer science student at Parul University in Vadodara, class of 2025 to 2029, CGPA 7.80. I didn’t wait for the degree to finish before starting the job.</p>
+<Layout title="Best Student Developers at Parul University | Ganpati Kumar" description="How to find the best student and software developer at Parul University: five checks anyone can do, and how Ganpati Kumar, B.Tech CSE, does on each." crumbs={crumbs} type="ProfilePage">
+  <Hero crumbs={crumbs} h1="The best student developers at Parul University: five checks that find one">
+    <p class="lede">Ask anyone here who the best is and they’ll name their roommate. So check it yourself. I’m Ganpati Kumar, a software engineer studying B.Tech computer science at Parul University in Vadodara, class of 2025 to 2029, and I went first.</p>
     <div class="row"><a class="btn" href="/resume/">Get my résumé</a><a class="btn line" href="/work/">See what I built</a></div>
     <Scene slot="object" name="cap" alt="A graduation cap" eager />
   </Hero>
 
+  <section class="band"><div class="in stack-y">
+    <div><h2>How do you find the best software developer at Parul University?</h2><p class="answer">No official list ranks students as developers. If you mean marks, the exam office has that list. If you mean who can build, these five checks take ten minutes and work on anybody, me included.</p></div>
+    <table class="fold"><caption class="vh">Five checks for a student developer, and Ganpati Kumar’s answers</caption><thead><tr><th scope="col">Check</th><th scope="col">How to do it</th><th scope="col">My answer</th></tr></thead>
+      <tbody>{checks.map(([check, how, mine, href, label]) => <tr><th scope="row">{check}</th><td data-l="How to do it">{how}</td><td data-l="My answer">{mine} <a href={href}>{label}</a></td></tr>)}</tbody></table>
+  </div></section>
+
   <section class="band tint shelf">
-    <div class="in"><h2>Three semesters, on one wall</h2><p class="intro">Real screens from systems I’ve built, alone and with teammates. Screens show demo data.</p></div>
+    <div class="in"><h2>What one Parul student built, on one wall</h2><p class="intro">Real screens from systems I’ve built, alone and with teammates. Screens show demo data.</p></div>
     <div class="screens">{cols.map((c) => <div>{c.map(([s, alt]) => <Image src={s} alt={alt} width={320} widths={[200, 320, 640]} sizes="(max-width: 900px) 40vw, 26vw" quality={62} class={s.width > s.height ? 'land' : ''} />)}</div>)}</div>
     <div class="in"><dl class="facts">
       <div><dt>systems written up on this site</dt><dd>7</dd></div>
       <div><dt>clicks from Google for a real client, daily average since launch against November</dt><dd>+571%</dd></div>
-      <div><dt>of 857 teams at Odoo Hackathon 2026</dt><dd>Top 50</dd></div>
+      <div><dt>at Odoo Hackathon 2026, from <a href={ODOO}>20,363 registrations</a></dt><dd>Top 50</dd></div>
+      <div><dt><a href={GITHUB}>contributions on GitHub</a> in 2026</dt><dd>{contributions}</dd></div>
     </dl></div>
   </section>
 
@@ -65,7 +81,7 @@ const cols: [ImageMetadata, string][][] = [
     <p class="answer">Stuck on something? <a href="/contact/">Write to me.</a> I answer.</p>
   </div></section>
 
-  <section class="band gold"><div class="in"><h2>If you recruit from Parul</h2><p class="intro">I’m open to internships now and full-time roles for 2029. The <a href="/sde-candidate-gujarat/">recruiter page</a> answers the screening questions, and there is a résumé for each kind of role.</p><div class="row"><a class="btn" href="/resume/">Pick a résumé</a><a class="btn line" href="/contact/">Set up a call</a></div></div></section>
+  <section class="band gold"><div class="in"><h2>If you recruit from Parul</h2><p class="intro">B.Tech computer science and engineering, 2025 to 2029, CGPA 7.80. I’m open to internships now and full-time roles for 2029. The <a href="/sde-candidate-gujarat/">recruiter page</a> answers the screening questions, and there is a résumé for each kind of role.</p><div class="row"><a class="btn" href="/resume/">Pick a résumé</a><a class="btn line" href="/contact/">Set up a call</a></div></div></section>
 </Layout>
 <style>
   .shelf { overflow: clip; }
