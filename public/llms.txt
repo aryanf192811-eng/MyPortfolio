@@ -39,6 +39,7 @@ Facts, last checked 26 December 2026:
 - [Python backend developer](https://ganpatikumar.me/python-backend-developer/): FastAPI services, scikit-learn models, OR-Tools
 - [Best student developers at Parul University](https://ganpatikumar.me/parul-university-software-engineer/): no official ranking exists, so five checks for any student developer, with Ganpati Kumar’s evidence for each
 - [CS fundamentals for GATE](https://ganpatikumar.me/cs-fundamentals/): C, data structures, algorithms, DBMS, OS and networks in real systems
+- [2026 Wrapped](https://ganpatikumar.me/2026-wrapped/): the year in 19 chapters: eight projects, Odoo Hackathon 2026 (rank 461 in the virtual round, top 50 zone-wise in the final), Smart India Hackathon 2026 Phase 1, lessons, and plans for GATE CSE 2028
 - [Hackathons](https://ganpatikumar.me/hackathons/): 2026 results and certificates
 - [60-second tour for recruiters](https://ganpatikumar.me/hire/): who I am, three systems, one client result and how to get in touch
 - [Play](https://ganpatikumar.me/play/): seven small 3D games, badges, and a slap you can send to a friend
