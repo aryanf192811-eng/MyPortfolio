@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets'
+import { contributions } from '../data/site'
 import Layout from '../layouts/Layout.astro'
 import Hero from '../components/Hero.astro'
 import Scene from '../components/Scene.astro'
@@ -14,13 +15,13 @@ const crumbs: [string, string][] = [['SDE candidate in Gujarat', '/sde-candidate
 const rows: [string, string][] = [
   ['Role', 'Software development engineer: backend first, full-stack when needed'], ['Level', 'Intern now; full-time from 2029'], ['Place', 'Vadodara, Ahmedabad, Gandhinagar, or remote'],
   ['Degree', 'B.Tech CSE, Parul University, 2025 to 2029, CGPA 7.80'], ['Languages', 'JavaScript, TypeScript, Python, C++, C, SQL. Learning Java'], ['Backend', 'Node.js, Express, FastAPI, PostgreSQL. Working with Django'],
-  ['Certificates', 'RHCSA, AWS Academy Cloud Foundations, Certiport JavaScript, Certiport HTML and CSS'], ['Real client', 'Soundrich Hearing, since March 2026'],
+  ['Certificates', 'RHCSA, AWS Academy Cloud Foundations, Certiport JavaScript, Certiport HTML and CSS'], ['Real client', 'Soundrich Hearing, since March 2026'], ['GitHub', `${contributions} contributions in 2026`],
 ]
 const qs: { q: string; a: string; src: ImageMetadata; alt: string }[] = [
   { q: 'Describe a system you designed', a: 'Aaraksha: four portals that share one live picture of an emergency, with a text-message path for when there is no internet. 173 endpoints, 45 tables, 37 real-time events. <a href="/work/aaraksha/">The story</a>', src: map, alt: 'Aaraksha live map in the control room' },
   { q: 'Tell me about a hard bug you found', a: 'An early Aaraksha answered every text with “Help is coming”, even one it could not read. I found it and split the replies three ways. Now a message it can’t understand gets told exactly what to send. <a href="/work/aaraksha/">Try the parser</a>', src: safety, alt: 'Aaraksha safety centre with the SOS button' },
   { q: 'Have you worked with a real customer?', a: 'Yes. I moved a clinic’s live website off WordPress and kept about 530 old addresses working. Clicks from Google are up 571%, daily average since launch against November. <a href="/work/soundrich-hearing/">The case study</a>', src: desk, alt: 'Soundrich Hearing home page' },
-  { q: 'Have you worked in a team?', a: 'PeoplePay360 was three of us against a hackathon clock, and we reached the top 50 of 857 teams. BharatPure was a team entry. I also run an agency with two co-founders. <a href="/hackathons/">The hackathons</a>', src: pay, alt: 'A PeoplePay360 payslip, worked out line by line' },
+  { q: 'Have you worked in a team?', a: 'PeoplePay360 was three of us against a hackathon clock, and we reached the top 50 from 20,000+ registrations. BharatPure was a team entry. I also run an agency with two co-founders. <a href="/hackathons/">The hackathons</a>', src: pay, alt: 'A PeoplePay360 payslip, worked out line by line' },
   { q: 'How do you know your code works?', a: 'I run it and count. BharatPure passes 189 of 189 backend regression checks, and the Soundrich site has 480 browser tests. <a href="/work/bharatpure/">See BharatPure</a>', src: trace, alt: 'BharatPure batch history from harvest to quality test' },
 ]
 ---
