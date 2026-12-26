@@ -23,13 +23,14 @@ const list: Record<string, { name: string; how: string; unit: string; scene?: st
 const best = (k: string) => Number(memory.get(`best-${k}`)) || 0
 
 export let drawn = 0 // frames so far; a note about this very file shows it live
-export function start(els: HTMLElement[]) {
+export async function start(els: HTMLElement[]) {
+  if (els.some((e) => e.dataset.scene?.startsWith('film-'))) Object.assign(scenes, (await import('./scenes/films')).films) // only story pages pay for these
   const canvas = document.createElement('canvas')
   canvas.className = 'gl'; canvas.setAttribute('aria-hidden', 'true')
   const gl = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' })
   gl.outputColorSpace = T.LinearSRGBColorSpace; gl.setScissorTest(true); gl.setClearColor(0, 0)
   document.body.append(canvas)
-  let W = 0, H = 0, raf = 0, last = 0, awake = 0, combo = 0, poked = 0, typed = -1e4
+  let W = 0, H = 0, raf = 0, last = 0, sharp = Math.min(devicePixelRatio, 2), late = 0, busy = false, awake = 0, combo = 0, poked = 0, typed = -1e4
   const mouse = { x: innerWidth / 2, y: innerHeight / 2 }, ray = new T.Raycaster(), at = new T.Vector2(), plane = new T.Plane(), q = new T.Quaternion()
 
   const views: View[] = els.map((el) => {
@@ -106,14 +107,15 @@ export function start(els: HTMLElement[]) {
     gl.setPixelRatio(1); gl.setSize(w, h, false); gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.clear(); res.value.set(w / 1.7, h / 1.7); gl.render(v.scene, v.cam); c.getContext('2d')!.drawImage(canvas, 0, 0); size(); return c
   }
   const size = () => {
-    W = document.documentElement.clientWidth; H = innerHeight
-    const dpr = Math.min(devicePixelRatio, 2)
-    gl.setPixelRatio(dpr); gl.setSize(W, H, false); wake()
+    W = canvas.clientWidth; H = canvas.clientHeight // its own size, so a phone's sliding address bar neither stretches nor rebuilds it
+    gl.setPixelRatio(sharp); gl.setSize(W, H, false); wake()
   }
   const draw = (now: number) => {
     raf = 0; drawn++
     const dt = document.querySelector('.boss[open]') ? 0 : Math.min((now - last) / 1000, 1 / 30) || 1 / 60, t = now / 1000
-    last = now
+    // A device that can't keep up gets fewer pixels, not fewer frames.
+    if (busy && sharp > 1) { late = now - last > 30 ? late + 1 : Math.max(0, late - 0.5); if (late > 24) { late = 0; sharp = Math.max(1, sharp * 0.8); size() } }
+    last = now; busy = false
     // The canvas travels with the page and is moved back each frame, so scrolling never tears.
     canvas.style.transform = `translate(${scrollX}px, ${scrollY}px)`
     gl.setScissor(0, 0, W, H); gl.clear()
@@ -138,13 +140,14 @@ export function start(els: HTMLElement[]) {
       const y = H - b.bottom
       gl.setViewport(b.x, y, b.width, b.height); gl.setScissor(b.x, y, b.width, b.height)
       res.value.set(b.width, b.height)
-      if (v.cam.aspect !== b.width / b.height) { v.cam.aspect = b.width / b.height; v.cam.updateProjectionMatrix() }
+      if (built.shoot) built.shoot(v.cam, b.width, b.height)
+      else if (v.cam.aspect !== b.width / b.height) { v.cam.aspect = b.width / b.height; v.cam.updateProjectionMatrix() }
       gl.render(v.scene, v.cam)
       if (v.film) { const r = gl.getPixelRatio(); v.film(canvas, b.x * r, b.y * r, b.width * r, b.height * r) }
       if (!v.el.classList.contains('live')) v.el.classList.add('live')
     }
     // Sleep when nobody is playing: saves battery and keeps the fans quiet.
-    if (any && (now < awake || views.some((v) => v.drag || v.game || v.fx.alive || v.lift.moving || v.built?.springs?.some((s) => s.moving)))) kick()
+    if (any && (now < awake || views.some((v) => v.drag || v.game || v.fx.alive || v.lift.moving || v.built?.springs?.some((s) => s.moving)))) { busy = true; kick() }
     else if (any && !still) setTimeout(kick, 90) // idle: about ten frames a second
   }
   const kick = () => { if (!document.hidden) raf ||= requestAnimationFrame(draw) }
@@ -215,7 +218,7 @@ export function start(els: HTMLElement[]) {
   const io = new IntersectionObserver((es) => { for (const e of es) views.find((v) => v.el === e.target)!.seen = e.isIntersecting; wake() }, { rootMargin: '80px' })
   els.forEach((e) => io.observe(e))
   addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; wake() }, { passive: true })
-  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', size); addEventListener('three:paint', wake); document.addEventListener('visibilitychange', wake)
+  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => canvas.clientWidth === W && canvas.clientHeight === H ? wake() : size()); addEventListener('three:paint', wake); document.addEventListener('visibilitychange', wake)
   size()
 }
 const UP = new T.Vector3(0, 1, 0), C_STAR = '#ffe08a'
