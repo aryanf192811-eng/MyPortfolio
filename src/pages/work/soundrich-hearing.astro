@@ -6,6 +6,7 @@ import Stack from '../../components/Stack.astro'
 import Scene from '../../components/Scene.astro'
 import Growth from '../../components/Growth.astro'
 import AiWins from '../../components/AiWins.astro'
+import Wins from '../../components/Wins.astro'
 import home from '../../assets/soundrich/desk-home.jpg'
 import desk from '../../assets/soundrich/desk-price-finder.jpg'
 import phone from '../../assets/soundrich/phone-signia.jpg'
@@ -70,7 +71,9 @@ const ranks: [string, string, string][] = [
   </div></section>
 
   <section class="band tint"><div class="in stack-y">
-    <h2>Where Google puts them now</h2>
+    <h2>First on the map, too</h2>
+    <Wins />
+    <h2>Average positions on Google</h2>
     <ol class="ladder">{ranks.map(([q, p, from]) => <li style={`--p:${p}`}><b>{p}</b><span>{q}</span>{from && <small>{from}</small>}</li>)}</ol>
     <p class="note">Average position in India, 16 to 24 December 2026, against 26 November to 15 December. For the Signia price searches this includes the link inside Google’s own AI answer.</p>
   </div></section>
